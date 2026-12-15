@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4E342E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
+  <link rel="manifest" href="./manifest.json?v=20261216" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
+  <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Doce Gastronomia — Encomendas & Cardápio" />
+  <meta property="og:description" content="Faça sua encomenda de bolos, travessas, doces e sobremesas com recibo digital." />
+  <meta property="og:image" content="./og-doce-gastronomia.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="./og-doce-gastronomia.png" />
+  <title>Doce Gastronomia — Encomendas & ERP</title>
+  <style>
+    :root {
+      --menta-claro: #E8F6F1;
+      --menta: #76C7AE;
+      --menta-escuro: #459A81;
+      --marrom: #4E342E;
+      --marrom-claro: #795548;
+      --rosa-claro: #FCE8EE;
+      --rosa: #F497B6;
+      --rosa-escuro: #D86C91;
+      --terracota: #C83E1D;
+      --fundo: #FAF7F5;
+      --branco: #FFFFFF;
+      --borda: #E6DDD8;
+      --texto: #3E2723;
+      --sucesso: #2E7D32;
+      --alerta: #EF6C00;
+      --perigo: #C62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--fundo);
+      color: var(--texto);
+      padding-bottom: 110px;
+    }
+
+    .update-banner {
+      display: none;
+      background: #E8F5E9;
+      color: #1B5E20;
+      border-bottom: 1px solid #A5D6A7;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .update-banner.ativo {
+      display: block;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--marrom) 0%, var(--marrom-claro) 100%);
+      color: var(--branco);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(78, 52, 46, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #CBE8DF;
+      border: 2px solid var(--rosa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 1.4rem;
+    }
+
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand span {
+      background: var(--rosa);
+      color: var(--marrom);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav {
+      background: var(--branco);
+      border-bottom: 2px solid var(--menta-claro);
+      display: flex;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 10px 12px 12px;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--menta-escuro) var(--menta-claro);
+    }
+
+    nav::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    nav::-webkit-scrollbar-track {
+      background: var(--menta-claro);
+      border-radius: 10px;
+    }
+
+    nav::-webkit-scrollbar-thumb {
+      background: var(--menta-escuro);
+      border-radius: 10px;
+    }
+
+    nav button {
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      color: var(--marrom);
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    nav button:hover { background: var(--rosa-claro); }
+
+    nav button.active {
+      background: var(--menta);
+      color: var(--marrom);
+      border-color: var(--menta-escuro);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(118, 199, 174, 0.4);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--branco);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--borda);
+      box-shadow: 0 4px 12px rgba(78, 52, 46, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card-stat {
+      border-left: 5px solid var(--menta);
+      margin-bottom: 0;
+    }
+
+    .card-stat.rosa { border-left-color: var(--rosa); }
+    .card-stat.marrom { border-left-color: var(--marrom); }
+    .card-stat.terracota { border-left-color: var(--terracota); }
+
+    .card-stat h3 {
+      font-size: 0.8rem;
+      color: var(--marrom-claro);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-stat .valor {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--marrom);
+    }
+
+    h2.section-title {
+      font-size: 1.12rem;
+      color: var(--marrom);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--rosa-claro);
+      padding-bottom: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--marrom);
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: var(--fundo);
+      color: var(--texto);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--menta-escuro);
+      background: var(--branco);
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .btn-menta { background: var(--menta); color: var(--marrom); }
+    .btn-menta:hover { background: var(--menta-escuro); color: var(--branco); }
+
+    .btn-rosa { background: var(--rosa); color: var(--marrom); }
+    .btn-rosa:hover { background: var(--rosa-escuro); color: var(--branco); }
+
+    .btn-marrom { background: var(--marrom); color: var(--branco); }
+    .btn-marrom:hover { background: var(--marrom-claro); }
+
+    .btn-uber { background: #111827; color: #FFFFFF; }
+    .btn-uber:hover { background: #374151; }
+
+    .btn-wpp {
+      background: #E8F5E9;
+      color: #1B5E20;
+      border: 1px solid #A5D6A7;
+    }
+    .btn-wpp:hover { background: #2E7D32; color: var(--branco); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.45);
+      color: var(--branco);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.15); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger { background: #FFEBEE; color: var(--perigo); }
+    .btn-danger:hover { background: var(--perigo); color: var(--branco); }
+
+    .catalogo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .opcao-item {
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .opcao-item.selecionado {
+      border: 2px solid var(--menta-escuro);
+      background: var(--menta-claro);
+    }
+
+    .opcao-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .opcao-icone {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .opcao-preco {
+      font-weight: 800;
+      color: var(--terracota);
+      font-size: 0.96rem;
+      white-space: nowrap;
+    }
+
+    .qtd-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .qtd-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-qtd {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--borda);
+      background: var(--branco);
+      color: var(--marrom);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-qtd:hover {
+      background: var(--menta);
+    }
+
+    .qtd-control input {
+      width: 56px;
+      padding: 5px 6px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .parcelas-box {
+      background: var(--menta-claro);
+      border: 1px solid var(--menta-escuro);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .parcelas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .parcela-card {
+      background: var(--branco);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--borda);
+    }
+
+    .uber-box {
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      border-left: 4px solid #111827;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .uber-box.ativo { display: block; }
+
+    .alerta-prazo {
+      background: #FFF3E0;
+      border-left: 4px solid var(--alerta);
+      color: #7C2D12;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .recibo-cliente {
+      background: var(--menta-claro);
+      border: 2px dashed var(--menta-escuro);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .recibo-cliente.ativo { display: block; }
+
+    .recibo-linha {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(78, 52, 46, 0.12);
+      font-size: 0.92rem;
+    }
+
+    .aviso-privacidade {
+      background: var(--rosa-claro);
+      border-left: 4px solid var(--rosa-escuro);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .checklist-box {
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+    }
+
+    .checklist-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .checklist-box input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--menta-escuro);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--menta-claro);
+      color: var(--marrom);
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--borda);
+      vertical-align: top;
+    }
+
+    tr:hover td { background: #FFFDFC; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-pendente { background: #FFF3E0; color: var(--alerta); }
+    .badge-producao { background: var(--rosa-claro); color: var(--rosa-escuro); }
+    .badge-pronto { background: var(--menta-claro); color: var(--menta-escuro); }
+    .badge-entregue { background: #E8F5E9; color: var(--sucesso); }
+    .badge-baixo { background: #FFEBEE; color: var(--perigo); }
+
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .kanban-col {
+      background: var(--branco);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--borda);
+    }
+
+    .kanban-col h3 {
+      font-size: 1rem;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--menta-claro);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .prod-item {
+      background: var(--fundo);
+      border-left: 4px solid var(--rosa);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .prod-item.em-andamento { border-left-color: var(--menta-escuro); }
+    .prod-item.concluido { border-left-color: var(--marrom); opacity: 0.85; }
+
+    .prod-item h4 { font-size: 0.95rem; color: var(--marrom); margin-bottom: 4px; }
+    .prod-item p { font-size: 0.83rem; color: var(--marrom-claro); margin-bottom: 8px; }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-bottom: 1px solid var(--borda);
+      gap: 10px;
+    }
+
+    .shop-item.checked span {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    .shop-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .shop-left input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--menta-escuro);
+      cursor: pointer;
+    }
+
+    .calc-box {
+      background: var(--rosa-claro);
+      border: 1px solid var(--rosa);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .calc-box div strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--marrom);
+    }
+
+    .bottom-scroll-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--marrom);
+      color: var(--branco);
+      padding: 8px 12px;
+      border-top: 2px solid var(--menta);
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.16);
+      z-index: 200;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      scrollbar-color: var(--menta) var(--marrom-claro);
+    }
+
+    .bottom-scroll-bar.ativo {
+      display: flex;
+    }
+
+    .bottom-scroll-bar button {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--branco);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bottom-scroll-bar button:hover {
+      background: var(--menta);
+      color: var(--marrom);
+    }
+
+    #areaAdminWrapper { display: none; }
+
+    @media (max-width: 600px) {
+      .brand h1 { font-size: 1.05rem; }
+      .card-stat .valor { font-size: 1.3rem; }
+    }
+  
+    .vitrine-brand-hero {
+      background: #FFF8F5;
+      border: 1.5px solid #EBDCD5;
+      border-radius: 16px;
+      padding: 18px 16px 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(78, 52, 46, 0.06);
+    }
+    .vitrine-brand-hero img {
+      max-width: 260px;
+      width: 72%;
+      height: auto;
+      display: inline-block;
+    }
+    .vitrine-brand-sub {
+      font-size: 0.85rem;
+      color: var(--marrom-claro);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .install-card-pwa {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--menta-claro);
+      border: 1.5px solid var(--menta);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .install-card-pwa.visivel {
+      display: flex;
+    }
+    .install-card-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-card-info img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--marrom-claro);
+      flex-shrink: 0;
+    }
+    .recibo-brand-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFF8F5;
+      border: 1px solid #EBDCD5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .recibo-brand-topo img.recibo-wm {
+      height: 40px;
+      width: auto;
+    }
+    .recibo-brand-topo img.recibo-selo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div id="autoUpdateBanner" class="update-banner">
+    🔄 Nova versão detectada no GitHub — atualizando automaticamente...
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo-circle">
+        <img
+          src="./logo-doce-gastronomia.png"
+          alt="Logo Doce Gastronomia"
+          onerror="this.style.display='none'; this.parentElement.innerHTML='🧁';"
+        />
+      </div>
+      <h1>Doce Gastronomia</h1>
+      <span id="badgeModo">Cliente</span>
+    </div>
+    <div class="backup-actions">
+      <button class="btn btn-outline" id="btnInstalarApp" style="display:none;" onclick="instalarPWA()">📲 Instalar App</button>
+      <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">🔒 Área da Confeiteira</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">⬇️ Backup</button>
+      <label class="btn btn-outline admin-only" style="display:none; cursor:pointer;">
+        ⬆️ Restaurar
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(event)" />
+      </label>
+    </div>
+  </header>
+
+  <main id="telaClienteWrapper">
+    <div class="vitrine-brand-hero">
+      <img src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
+      <div class="vitrine-brand-sub">Bolos • Travessas • Doces &amp; Sobremesas Artesanais</div>
+    </div>
+
+    <div id="cardInstalarApp" class="install-card-pwa">
+      <div class="install-card-info">
+        <img src="./icon-192x192.png" alt="Ícone Doce Gastronomia" />
+        <div>
+          <strong style="display:block; color:var(--marrom); font-size:0.92rem;">Instalar App Doce Gastronomia</strong>
+          <span style="font-size:0.8rem; color:var(--marrom-claro);">Adicione à tela inicial para encomendar com 1 toque.</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.84rem;" onclick="instalarPWA()">📲 Baixar App</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🎂 Faça sua Encomenda — Escolha suas Opções</h2>
+      <div class="aviso-privacidade">
+        🔒 <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo. Outros clientes não têm acesso aos pedidos registrados aqui.
+      </div>
+
+      <form onsubmit="enviarPedidoCliente(event)">
+        <label style="display:block; margin-bottom:8px;">1. Selecione os produtos e quantidades desejadas:</label>
+        <div class="catalogo-grid" id="catalogoClienteGrid"></div>
+
+        <div class="calc-box" style="margin-bottom:14px;">
+          <div>
+            <small>Total Estimado dos Produtos:</small>
+            <strong id="cliResumoTotal">R$ 0,00</strong>
+          </div>
+          <div>
+            <small>Itens Escolhidos:</small>
+            <strong id="cliResumoQtd">0 item(ns)</strong>
+          </div>
+        </div>
+
+        <label style="display:block; margin-bottom:8px;">2. Personalização guiada (Massa, Recheio e Cobertura):</label>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Massa</label>
+            <select id="cliMassa">
+              <option value="Baunilha / Branca">Baunilha / Branca</option>
+              <option value="Chocolate 50%">Chocolate 50%</option>
+              <option value="Red Velvet">Red Velvet</option>
+              <option value="Não se aplica">Não se aplica</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Recheio</label>
+            <select id="cliRecheio">
+              <option value="Leite Ninho">Leite Ninho</option>
+              <option value="Brigadeiro Gourmet">Brigadeiro Gourmet</option>
+              <option value="Ninho com Morango">Ninho com Morango</option>
+              <option value="Doce de Leite / Ameixa">Doce de Leite / Ameixa</option>
+              <option value="Não se aplica">Não se aplica</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cobertura / Finalização</label>
+            <select id="cliCobertura">
+              <option value="Chantininho Estabilizado">Chantininho Estabilizado</option>
+              <option value="Ganache de Chocolate">Ganache de Chocolate</option>
+              <option value="Calda / Confeitos">Calda / Confeitos</option>
+              <option value="Padrão da Receita">Padrão da Receita</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Seu WhatsApp (com DDD) *</label>
+            <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM()" />
+          </div>
+          <div class="form-group">
+            <label>Seu Nome Completo *</label>
+            <input type="text" id="cliNome" required placeholder="Nome completo" />
+          </div>
+          <div class="form-group">
+            <label>Modalidade de Recebimento *</label>
+            <select id="cliModalidade" onchange="alternarEnderecoUber()">
+              <option value="Retirada no Local">🛍️ Retirada no Local</option>
+              <option value="Entrega via Uber">🚗 Entrega via Uber</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Data e Hora Desejada *</label>
+            <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas()" />
+          </div>
+          <div class="form-group">
+            <label>Condição de Pagamento</label>
+            <select id="cliTipoPagamento" onchange="atualizarParcelasAutomaticas()">
+              <option value="50_50">Padrão: 50% na hora + 50% na entrega</option>
+              <option value="combinado_confeiteira">Outra combinação (tratar direto com a confeiteira)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observações Extras</label>
+            <input type="text" id="cliObs" placeholder="Ex: Sem confeitos / Mensagem na placa" />
+          </div>
+        </div>
+
+        <div class="parcelas-box">
+          <strong>💳 Pagamento Básico Automático (50% na hora + 50% na entrega):</strong>
+          <div class="parcelas-grid">
+            <div class="parcela-card">
+              <small>1ª Parcela — 50% na hora (Hoje)</small>
+              <div id="parc1Detalhe" style="font-weight:800; color:var(--marrom); margin-top:4px;">R$ 0,00 — Hoje</div>
+            </div>
+            <div class="parcela-card">
+              <small>2ª Parcela — 50% na entrega</small>
+              <div id="parc2Detalhe" style="font-weight:800; color:var(--terracota); margin-top:4px;">R$ 0,00 — Aguardando data</div>
+            </div>
+          </div>
+          <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
+            ℹ️ Outras formas de pagamento ou datas diferentes devem ser combinadas diretamente com a confeiteira.
+          </p>
+        </div>
+
+        <div id="boxEnderecoUber" class="uber-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <p style="font-size:0.85rem;">
+              🚗 <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.
+            </p>
+            <button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber()">🚕 Abrir App Uber</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:0;">
+            <div class="form-group">
+              <label>Endereço Completo (Rua, Nº, Bairro) *</label>
+              <input type="text" id="cliEndereco" placeholder="Ex: Av. Beira Mar, 1200, Janga - Paulista" />
+            </div>
+            <div class="form-group">
+              <label>Ponto de Referência / Quem Recebe</label>
+              <input type="text" id="cliReferencia" placeholder="Ex: Portaria bloco B / Receber com Ana" />
+            </div>
+          </div>
+        </div>
+
+        <div id="alertaPrazoBox" class="alerta-prazo"></div>
+
+        <button type="submit" class="btn btn-menta">🧾 Confirmar Escolha e Gerar Recibo</button>
+      </form>
+
+      <div id="boxReciboCliente" class="recibo-cliente">
+        <div class="recibo-brand-topo">
+          <img class="recibo-wm" src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
+          <img class="recibo-selo" src="./logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
+        </div>
+        <h3 style="color:var(--marrom); margin-bottom:8px;">🧾 Recibo Digital — Doce Gastronomia</h3>
+        <div id="reciboClienteConteudo"></div>
+        <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:10px;">
+          ⚠️ <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">📲 Enviar Recibo no WhatsApp</a>
+          <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">📋 Copiar Recibo</button>
+          <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">📅 Salvar na Agenda (.ics)</button>
+          <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="areaAdminWrapper">
+    <nav id="menuNav">
+      <button class="active" onclick="abrirAba('abaResumo', this)">📊 Resumo</button>
+      <button onclick="abrirAba('abaEncomendas', this)">🎂 Encomendas & Planilha</button>
+      <button onclick="abrirAba('abaProducao', this)">👩‍🍳 Produção</button>
+      <button onclick="abrirAba('abaCompras', this)">🛒 Lista de Compras</button>
+      <button onclick="abrirAba('abaEstoque', this)">📦 Insumos & Estoque</button>
+      <button onclick="abrirAba('abaPrecificacao', this)">🧮 Precificação</button>
+      <button onclick="abrirAba('abaFinanceiro', this)">💰 Fluxo de Caixa</button>
+    </nav>
+
+    <main id="adminMain">
+      <section id="abaResumo" class="tab-section active">
+        <div class="grid-cards">
+          <div class="card card-stat">
+            <h3>Saldo em Caixa</h3>
+            <div class="valor" id="dashSaldo">R$ 0,00</div>
+          </div>
+          <div class="card card-stat rosa">
+            <h3>Encomendas Ativas</h3>
+            <div class="valor" id="dashEncomendas">0</div>
+          </div>
+          <div class="card card-stat terracota">
+            <h3>2ª Parcela na Entrega (50%)</h3>
+            <div class="valor" id="dashAReceber">R$ 0,00</div>
+          </div>
+          <div class="card card-stat marrom">
+            <h3>Na Fila de Produção</h3>
+            <div class="valor" id="dashProducao">0</div>
+          </div>
+        </div>
+
+        <div class="grid-cards">
+          <div class="card">
+            <h2 class="section-title">📅 Próximas Entregas / Uber</h2>
+            <div id="dashProximasEntregas">Nenhuma encomenda pendente.</div>
+          </div>
+          <div class="card">
+            <h2 class="section-title">🚫 Bloquear Data Lotada (Agenda Fechada)</h2>
+            <form onsubmit="bloquearDataAgenda(event)" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <input type="date" id="dataBloqueadaInput" required style="flex:1; min-width:160px;" />
+              <button type="submit" class="btn btn-sm btn-danger">🚫 Bloquear Dia</button>
+            </form>
+            <div id="listaDatasBloqueadas" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+          <div class="card">
+            <h2 class="section-title">⚠️ Alertas de Estoque Baixo</h2>
+            <div id="dashAlertasEstoque">✅ Estoque em dia!</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaEncomendas" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">
+            <span>🧁 Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-menta btn-sm" onclick="baixarModeloPlanilhaProdutos()">📥 Baixar Planilha Modelo (.CSV)</button>
+              <label class="btn btn-marrom btn-sm" style="cursor:pointer;">
+                📤 Importar Planilha (.CSV)
+                <input type="file" accept=".csv" style="display:none;" onchange="importarPlanilhaProdutosCSV(event)" />
+              </label>
+            </div>
+          </h2>
+          <form onsubmit="adicionarOpcaoCardapio(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome do Produto / Opção</label>
+                <input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" />
+              </div>
+              <div class="form-group">
+                <label>Rendimento / Descrição Curta</label>
+                <input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" />
+              </div>
+              <div class="form-group">
+                <label>Preço Unitário (R$)</label>
+                <input type="number" step="0.01" id="optPreco" required placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label>Ícone</label>
+                <select id="optIcone">
+                  <option value="🎂">🎂 Bolo</option>
+                  <option value="🎄">🎄 Ceia</option>
+                  <option value="🍮">🍮 Sobremesa</option>
+                  <option value="🍬">🍬 Doces</option>
+                  <option value="🥟">🥟 Salgados</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-rosa btn-sm">➕ Adicionar Opção Individual</button>
+          </form>
+          <div id="listaOpcoesAdmin" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">🎂 Registrar Encomenda Manualmente</h2>
+          <form onsubmit="salvarEncomenda(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Cliente</label>
+                <input type="text" id="encCliente" required placeholder="Nome do cliente" />
+              </div>
+              <div class="form-group">
+                <label>WhatsApp / Contato</label>
+                <input type="text" id="encContato" placeholder="81999998888" />
+              </div>
+              <div class="form-group">
+                <label>Modalidade</label>
+                <select id="encModalidade">
+                  <option value="Retirada no Local">🛍️ Retirada no Local</option>
+                  <option value="Entrega via Uber">🚗 Entrega via Uber</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Endereço Uber (se aplicável)</label>
+                <input type="text" id="encEndereco" placeholder="Rua, nº, bairro, ref." />
+              </div>
+              <div class="form-group">
+                <label>Data e Hora da Entrega</label>
+                <input type="datetime-local" id="encData" required />
+              </div>
+              <div class="form-group">
+                <label>Produto / Descrição</label>
+                <input type="text" id="encProduto" required placeholder="Ex: Bolo + 50 docinhos" />
+              </div>
+              <div class="form-group">
+                <label>Valor Total (R$)</label>
+                <input type="number" step="0.01" id="encTotal" required placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label>1ª Parcela / Sinal Pago (R$)</label>
+                <input type="number" step="0.01" id="encSinal" value="0" />
+              </div>
+              <div class="form-group">
+                <label>Observação Interna (Só Você Vê)</label>
+                <input type="text" id="encObsInterna" placeholder="Ex: Combinou parcelamento direto" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-menta">➕ Registrar Encomenda (Enviar p/ Produção)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <span>📋 Pedidos Efetuados (Exclusivo Confeiteira)</span>
+            <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">📊 Exportar Planilha Pedidos (.CSV)</button>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entrega / Uber</th>
+                  <th>Parcelas (50% + 50%)</th>
+                  <th>Cliente & Nota</th>
+                  <th>Pedido</th>
+                  <th>Status & Despacho</th>
+                  <th>Recibo & Lembretes</th>
+                </tr>
+              </thead>
+              <tbody id="listaEncomendas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaProducao" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">📌 Lista Consolidada de Produção</h2>
+          <div id="listaConsolidadaProducao">Nenhuma produção pendente.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">👩‍🍳 Direcionar Tarefa / Produção Extra</h2>
+          <form onsubmit="adicionarTarefaProducao(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>O que produzir?</label>
+                <input type="text" id="prodTitulo" required placeholder="Ex: 3 Massas de Bolo de Chocolate" />
+              </div>
+              <div class="form-group">
+                <label>Prazo / Turno</label>
+                <input type="text" id="prodPrazo" required placeholder="Ex: Hoje - Tarde" />
+              </div>
+              <div class="form-group">
+                <label>Vincular Receita p/ Baixa de Estoque</label>
+                <select id="prodReceitaId">
+                  <option value="">-- Sem baixa automática --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Observações</label>
+                <input type="text" id="prodObs" placeholder="Detalhes de recheio ou decoração" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-menta">➕ Adicionar à Fila</button>
+          </form>
+        </div>
+
+        <div class="kanban-grid">
+          <div class="kanban-col">
+            <h3><span>⏳ A Fazer</span> <span id="countAFazer">0</span></h3>
+            <div id="colAFazer"></div>
+          </div>
+          <div class="kanban-col">
+            <h3><span>🔥 Em Produção</span> <span id="countFazendo">0</span></h3>
+            <div id="colFazendo"></div>
+          </div>
+          <div class="kanban-col">
+            <h3><span>✅ Pronto / Finalizado</span> <span id="countPronto">0</span></h3>
+            <div id="colPronto"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaCompras" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">🛒 Gerar ou Adicionar na Lista de Compras</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+            <button class="btn btn-menta" onclick="gerarComprasDoEstoque()">🔄 Puxar Itens em Falta do Estoque</button>
+            <button class="btn btn-rosa" onclick="limparComprados()">🧹 Limpar Itens Já Comprados</button>
+          </div>
+          <form onsubmit="adicionarItemCompra(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Item para comprar</label>
+                <input type="text" id="compNome" required placeholder="Ex: Caixa para Bolo 25cm" />
+              </div>
+              <div class="form-group">
+                <label>Quantidade</label>
+                <input type="text" id="compQtd" required placeholder="Ex: 10 unidades" />
+              </div>
+              <div class="form-group">
+                <label>Custo Estimado (R$)</label>
+                <input type="number" step="0.01" id="compValor" value="0" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-marrom">➕ Adicionar Item</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0; border:none;">📝 Minha Lista de Mercado</h2>
+            <strong id="totalEstimadoCompras" style="color:var(--marrom);">Estimativa: R$ 0,00</strong>
+          </div>
+          <div id="listaComprasContainer"></div>
+        </div>
+      </section>
+
+      <section id="abaEstoque" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">📦 Cadastrar Insumo / Ingrediente</h2>
+          <form onsubmit="salvarInsumo(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome do Insumo</label>
+                <input type="text" id="insNome" required placeholder="Ex: Leite Condensado" />
+              </div>
+              <div class="form-group">
+                <label>Unidade</label>
+                <select id="insUnidade">
+                  <option value="g">Gramas (g)</option>
+                  <option value="ml">Mililitros (ml)</option>
+                  <option value="un">Unidade (un)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Qtd. da Embalagem</label>
+                <input type="number" step="0.01" id="insQtdEmb" required placeholder="Ex: 395" />
+              </div>
+              <div class="form-group">
+                <label>Preço Pago (R$)</label>
+                <input type="number" step="0.01" id="insPreco" required placeholder="Ex: 6.50" />
+              </div>
+              <div class="form-group">
+                <label>Estoque Atual (em emb.)</label>
+                <input type="number" step="0.1" id="insEstoqueAtual" required value="1" />
+              </div>
+              <div class="form-group">
+                <label>Estoque Mínimo (alerta)</label>
+                <input type="number" step="0.1" id="insEstoqueMin" required value="2" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-menta">💾 Salvar Insumo</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">🥫 Controle de Estoque</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Insumo</th>
+                  <th>Embalagem</th>
+                  <th>Preço</th>
+                  <th>Custo Unit.</th>
+                  <th>Estoque</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="listaInsumos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaPrecificacao" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">🧮 Calculadora de Ficha Técnica</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome da Receita / Produto</label>
+              <input type="text" id="recNome" placeholder="Ex: Brigadeiro Gourmet (Cento)" />
+            </div>
+            <div class="form-group">
+              <label>Rendimento (porções/unidades)</label>
+              <input type="number" id="recRendimento" value="1" min="1" oninput="calcularReceita()" />
+            </div>
+            <div class="form-group">
+              <label>Custos Fixos / Gás / Embalagem (%)</label>
+              <input type="number" id="recCustosFixos" value="25" oninput="calcularReceita()" />
+            </div>
+            <div class="form-group">
+              <label>Margem de Lucro Desejada (%)</label>
+              <input type="number" id="recMargem" value="100" oninput="calcularReceita()" />
+            </div>
+          </div>
+
+          <div class="form-grid" style="align-items:end; background:var(--fundo); padding:12px; border-radius:12px;">
+            <div class="form-group">
+              <label>Selecionar Insumo Cadastrado</label>
+              <select id="recSelectInsumo"></select>
+            </div>
+            <div class="form-group">
+              <label>Quantidade usada na receita (g, ml ou un)</label>
+              <input type="number" step="0.01" id="recQtdUsada" placeholder="Ex: 395" />
+            </div>
+            <button type="button" class="btn btn-rosa" onclick="adicionarIngredienteReceita()">➕ Adicionar Ingrediente</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ingrediente</th>
+                  <th>Qtd Usada</th>
+                  <th>Custo na Receita</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tabelaIngReceita"></tbody>
+            </table>
+          </div>
+
+          <div class="calc-box">
+            <div>
+              <small>Custo Ingredientes:</small>
+              <strong id="resCustoIng">R$ 0,00</strong>
+            </div>
+            <div>
+              <small>Custo Total (+ Fixos):</small>
+              <strong id="resCustoTotal">R$ 0,00</strong>
+            </div>
+            <div>
+              <small>Preço Sugerido (Total):</small>
+              <strong id="resPrecoSugerido">R$ 0,00</strong>
+            </div>
+            <div>
+              <small>Preço por Unidade:</small>
+              <strong id="resPrecoUnit">R$ 0,00</strong>
+            </div>
+            <button type="button" class="btn btn-marrom" onclick="salvarFichaTecnica()">💾 Salvar Receita</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">📖 Receitas Salvas</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Receita</th>
+                  <th>Rendimento</th>
+                  <th>Custo Total</th>
+                  <th>Venda Sugerida</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="listaReceitasSalvas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaFinanceiro" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">💰 Novo Lançamento Financeiro</h2>
+          <form onsubmit="salvarLancamento(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Tipo</label>
+                <select id="finTipo">
+                  <option value="entrada">🟢 Entrada (Venda / Pix)</option>
+                  <option value="saida">🔴 Saída (Compra / Conta)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Descrição</label>
+                <input type="text" id="finDesc" required placeholder="Ex: Compra de embalagens" />
+              </div>
+              <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" id="finValor" required placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label>Data</label>
+                <input type="date" id="finData" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-menta">➕ Lançar</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">🧾 Extrato de Movimentações</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="listaFinanceiro"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="bottomScrollBar" class="bottom-scroll-bar">
+    <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Topo</button>
+    <button type="button" onclick="rolarPagina(360)">↓ Rolar</button>
+    <button type="button" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">⤓ Fim</button>
+    <button type="button" onclick="irParaAbaAdmin('abaResumo')">📊 Resumo</button>
+    <button type="button" onclick="irParaAbaAdmin('abaEncomendas')">🎂 Encomendas</button>
+    <button type="button" onclick="irParaAbaAdmin('abaProducao')">👩‍🍳 Produção</button>
+    <button type="button" onclick="irParaAbaAdmin('abaCompras')">🛒 Compras</button>
+    <button type="button" onclick="irParaAbaAdmin('abaEstoque')">📦 Estoque</button>
+    <button type="button" onclick="irParaAbaAdmin('abaPrecificacao')">🧮 Precificação</button>
+    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">💰 Caixa</button>
+  </div>
+
+  <script>
+    const PIN_CONFEITEIRA = "2026";
+    const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
+
+    let modoAdmin = false;
+    let ultimoReciboTexto = "";
+    let ultimoDadosEvento = null;
+    let deferredPromptPWA = null;
+    let swRegistrationRef = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPromptPWA = e;
+      document.getElementById('btnInstalarApp').style.display = 'inline-flex';
+      const cardInst = document.getElementById('cardInstalarApp');
+      if (cardInst) cardInst.classList.add('visivel');
+    });
+
+    function instalarPWA() {
+      if (!deferredPromptPWA) return;
+      deferredPromptPWA.prompt();
+      deferredPromptPWA.userChoice.then(() => {
+        deferredPromptPWA = null;
+        document.getElementById('btnInstalarApp').style.display = 'none';
+      });
+    }
+
+    function acionarRecargaAtualizacao() {
+      const banner = document.getElementById('autoUpdateBanner');
+      if (banner) banner.classList.add('ativo');
+      setTimeout(() => {
+        window.location.reload();
+      }, 600);
+    }
+
+    if ('serviceWorker' in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        acionarRecargaAtualizacao();
+      });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'APP_UPDATED') {
+          acionarRecargaAtualizacao();
+        }
+      });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=20261215').then((reg) => {
+          swRegistrationRef = reg;
+          reg.update().catch(() => {});
+
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && swRegistrationRef) {
+          swRegistrationRef.update().catch(() => {});
+          if (swRegistrationRef.active) {
+            swRegistrationRef.active.postMessage({ type: 'CHECK_FOR_UPDATE' });
+          }
+        }
+      });
+
+      setInterval(() => {
+        if (swRegistrationRef) {
+          swRegistrationRef.update().catch(() => {});
+        }
+      }, 60000);
+    }
+
+    let db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
+      opcoesCardapio: [
+        { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00 },
+        { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00 },
+        { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00 },
+        { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00 },
+        { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00 }
+      ],
+      insumos: [
+        { id: 1, nome: 'Leite Condensado', unidade: 'g', qtdEmb: 395, preco: 6.50, atual: 5, min: 3 },
+        { id: 2, nome: 'Creme de Leite', unidade: 'g', qtdEmb: 200, preco: 3.80, atual: 2, min: 4 },
+        { id: 3, nome: 'Chocolate em Pó 50%', unidade: 'g', qtdEmb: 500, preco: 22.00, atual: 1, min: 2 }
+      ],
+      encomendas: [],
+      producao: [],
+      compras: [],
+      receitas: [],
+      financeiro: [],
+      datasBloqueadas: []
+    };
+
+    if (!db.opcoesCardapio) db.opcoesCardapio = [];
+    if (!db.datasBloqueadas) db.datasBloqueadas = [];
+
+    let ingredientesTemp = [];
+
+    function salvarDB() {
+      localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+      atualizarTudo();
+    }
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function hojeISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function formatarDataSimples(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('T')[0].split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function normalizarFoneBR(f) {
+      let d = (f || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (!d.startsWith('55') && (d.length === 10 || d.length === 11)) {
+        d = '55' + d;
+      }
+      return d;
+    }
+
+    function rolarPagina(delta) {
+      window.scrollBy({ top: delta, behavior: 'smooth' });
+    }
+
+    function irParaAbaAdmin(abaId) {
+      const btn = Array.from(document.querySelectorAll('#menuNav button')).find(b =>
+        b.getAttribute('onclick')?.includes(`'${abaId}'`)
+      );
+      abrirAba(abaId, btn);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const LINHA_TOPO = '────────────────────';
+    const LINHA_TITULO = '┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈';
+
+    function montarMensagemReciboVisualLaw(dados) {
+      const linhaEntrega = dados.modalidade === 'Entrega via Uber'
+        ? `• *Entrega via Uber:* ${dados.endereco || 'A combinar'}`
+        : `• *Retirada no Local*`;
+
+      const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
+        ? `• *Pagamento:* Combinado diretamente com a confeiteira`
+        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n` +
+          `• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
+
+      return (
+        `🧾 *RECIBO DE ENCOMENDA*\n` +
+        `🧁 *Doce Gastronomia*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `👤 *DADOS DO PEDIDO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Cliente:* ${dados.cliente}\n` +
+        `• *Itens:* ${dados.produto}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `📅 *ENTREGA & PAGAMENTO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Data e Hora:* ${dados.dataEntStr}\n` +
+        `${linhaEntrega}\n` +
+        `${linhaPagamento}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `💰 *RESUMO FINANCEIRO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Valor Total:* ${formatarMoeda(dados.total)}\n` +
+        `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
+        `✅ Pedido registrado com sucesso! Obrigada pela preferência. 🤍`
+      );
+    }
+
+    function montarMensagemLembreteVisualLaw(dados) {
+      const linhaEntrega = dados.modalidade === 'Entrega via Uber'
+        ? `• *Entrega via Uber:* ${dados.endereco || 'A confirmar'}`
+        : `• *Retirada no Local*`;
+
+      return (
+        `🔔 *LEMBRETE DE ENCOMENDA*\n` +
+        `🧁 *Doce Gastronomia*\n\n` +
+        `Olá, *${dados.cliente}*! Tudo bem? ✨\n` +
+        `Passando para confirmar sua encomenda na nossa programação:\n\n` +
+        `${LINHA_TOPO}\n` +
+        `📦 *SEU PEDIDO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Itens:* ${dados.produto}\n` +
+        `• *Data e Hora:* 📅 *${dados.dataEntStr}*\n` +
+        `${linhaEntrega}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Vencimento na entrega:* *${dados.dataPagStr}*\n` +
+        `• *Saldo restante:* *${formatarMoeda(dados.falta)}*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
+        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
+        `Qualquer dúvida, estou à disposição! 🤍`
+      );
+    }
+
+    function obterTotalSelecionadoCliente() {
+      let total = 0;
+      let qtdTotal = 0;
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const id = Number(inp.dataset.id);
+        const qtd = Math.max(0, parseInt(inp.value) || 0);
+        const op = db.opcoesCardapio.find(x => x.id === id);
+        if (op && qtd > 0) {
+          total += op.preco * qtd;
+          qtdTotal += qtd;
+        }
+      });
+      return { total, qtdTotal };
+    }
+
+    function atualizarParcelasAutomaticas() {
+      const { total } = obterTotalSelecionadoCliente();
+      const tipoPag = document.getElementById('cliTipoPagamento').value;
+      const dataEntVal = document.getElementById('cliDataEntrega').value;
+      const dataEntStr = dataEntVal ? formatarDataSimples(dataEntVal) : 'Data da entrega';
+
+      const alertaBox = document.getElementById('alertaPrazoBox');
+      if (dataEntVal) {
+        const dataApenas = dataEntVal.split('T')[0];
+        if (db.datasBloqueadas.includes(dataApenas)) {
+          alertaBox.style.display = 'block';
+          alertaBox.innerHTML = `🚫 <strong>Data indisponível:</strong> o dia <strong>${formatarDataSimples(dataApenas)}</strong> está com agenda esgotada. Escolha outra data ou fale diretamente com a confeiteira.`;
+        } else {
+          const diffHoras = (new Date(dataEntVal).getTime() - Date.now()) / (1000 * 60 * 60);
+          if (diffHoras < 48) {
+            alertaBox.style.display = 'block';
+            alertaBox.innerHTML = `⏳ <strong>Atenção ao prazo:</strong> a data escolhida tem menos de 48 horas de antecedência. Confirme a disponibilidade de agenda com a confeiteira.`;
+          } else {
+            alertaBox.style.display = 'none';
+          }
+        }
+      } else {
+        alertaBox.style.display = 'none';
+      }
+
+      if (tipoPag === 'combinado_confeiteira') {
+        document.getElementById('parc1Detalhe').innerText = 'A combinar com a confeiteira';
+        document.getElementById('parc2Detalhe').innerText = 'A combinar com a confeiteira';
+      } else {
+        const metade = total / 2;
+        document.getElementById('parc1Detalhe').innerText = `${formatarMoeda(metade)} — Hoje (${formatarDataSimples(hojeISO())})`;
+        document.getElementById('parc2Detalhe').innerText = `${formatarMoeda(metade)} — Na entrega (${dataEntStr})`;
+      }
+    }
+
+    function alterarQtdCard(id, delta) {
+      const inp = document.querySelector(`#catalogoClienteGrid input[type="number"][data-id="${id}"]`);
+      if (!inp) return;
+      inp.value = Math.max(0, (parseInt(inp.value) || 0) + delta);
+      recalcularEscolhaCliente();
+    }
+
+    function alternarEnderecoUber() {
+      const mod = document.getElementById('cliModalidade').value;
+      const box = document.getElementById('boxEnderecoUber');
+      const endInput = document.getElementById('cliEndereco');
+      if (mod === 'Entrega via Uber') {
+        box.classList.add('ativo');
+        endInput.required = true;
+        abrirAplicativoUber();
+      } else {
+        box.classList.remove('ativo');
+        endInput.required = false;
+      }
+    }
+
+    function abrirAplicativoUber() {
+      const endereco = encodeURIComponent(document.getElementById('cliEndereco').value.trim() || '');
+      const uberAppUrl = endereco
+        ? `uber://?action=setPickup&dropoff[formatted_address]=${endereco}`
+        : `uber://`;
+      const uberWebUrl = endereco
+        ? `https://m.uber.com/ul/?action=setPickup&dropoff[formatted_address]=${endereco}`
+        : `https://m.uber.com/ul/`;
+
+      window.open(uberAppUrl, '_blank');
+      setTimeout(() => {
+        window.open(uberWebUrl, '_blank');
+      }, 450);
+    }
+
+    function buscarClienteCRM() {
+      const foneAtual = normalizarFoneBR(document.getElementById('cliContato').value);
+      if (foneAtual.length < 10) return;
+      const anterior = db.encomendas.slice().reverse().find(e => normalizarFoneBR(e.contato) === foneAtual);
+      if (anterior) {
+        if (!document.getElementById('cliNome').value.trim() && anterior.cliente) {
+          document.getElementById('cliNome').value = anterior.cliente;
+        }
+        if (anterior.modalidade === 'Entrega via Uber' && anterior.endereco && anterior.endereco !== 'Retirada no Local') {
+          document.getElementById('cliModalidade').value = 'Entrega via Uber';
+          document.getElementById('boxEnderecoUber').classList.add('ativo');
+          document.getElementById('cliEndereco').required = true;
+          if (!document.getElementById('cliEndereco').value.trim()) {
+            document.getElementById('cliEndereco').value = anterior.endereco;
+          }
+        }
+      }
+    }
+
+    function alternarModoAdmin() {
+      if (modoAdmin) {
+        modoAdmin = false;
+        document.getElementById('areaAdminWrapper').style.display = 'none';
+        document.getElementById('bottomScrollBar').classList.remove('ativo');
+        document.getElementById('telaClienteWrapper').style.display = 'block';
+        document.getElementById('badgeModo').innerText = 'Cliente';
+        document.getElementById('btnToggleAdmin').innerText = '🔒 Área da Confeiteira';
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        return;
+      }
+
+      const senha = prompt('Digite o PIN exclusivo da confeiteira:');
+      if (senha === PIN_CONFEITEIRA) {
+        modoAdmin = true;
+        document.getElementById('telaClienteWrapper').style.display = 'none';
+        document.getElementById('areaAdminWrapper').style.display = 'block';
+        document.getElementById('bottomScrollBar').classList.add('ativo');
+        document.getElementById('badgeModo').innerText = 'Confeiteira (ERP)';
+        document.getElementById('btnToggleAdmin').innerText = '👤 Voltar p/ Tela do Cliente';
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
+        atualizarTudo();
+      } else if (senha !== null) {
+        alert('PIN incorreto.');
+      }
+    }
+
+    function abrirAba(id, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('#menuNav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function renderizarCatalogoCliente() {
+      const grid = document.getElementById('catalogoClienteGrid');
+      grid.innerHTML = db.opcoesCardapio.map(op => `
+        <div class="opcao-item" id="cardOp_${op.id}">
+          <div class="opcao-topo">
+            <div style="display:flex; gap:8px; align-items:flex-start;">
+              <span class="opcao-icone">${op.icone || '🧁'}</span>
+              <div>
+                <strong>${op.nome}</strong>
+                <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ''}</p>
+              </div>
+            </div>
+            <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
+          </div>
+          <div class="qtd-control">
+            <label style="font-size:0.78rem;">Qtd:</label>
+            <div class="qtd-btns">
+              <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
+              <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente()" />
+              <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function recalcularEscolhaCliente() {
+      const { total, qtdTotal } = obterTotalSelecionadoCliente();
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const id = Number(inp.dataset.id);
+        const qtd = Math.max(0, parseInt(inp.value) || 0);
+        const card = document.getElementById(`cardOp_${id}`);
+        if (card) card.classList.toggle('selecionado', qtd > 0);
+      });
+      document.getElementById('cliResumoTotal').innerText = formatarMoeda(total);
+      document.getElementById('cliResumoQtd').innerText = `${qtdTotal} item(ns)`;
+      atualizarParcelasAutomaticas();
+    }
+
+    function enviarPedidoCliente(e) {
+      e.preventDefault();
+      const escolhidos = [];
+      let total = 0;
+
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const id = Number(inp.dataset.id);
+        const qtd = Math.max(0, parseInt(inp.value) || 0);
+        const op = db.opcoesCardapio.find(x => x.id === id);
+        if (op && qtd > 0) {
+          escolhidos.push(`${qtd}x ${op.nome}`);
+          total += op.preco * qtd;
+        }
+      });
+
+      if (escolhidos.length === 0) {
+        alert('Por favor, selecione a quantidade de pelo menos 1 opção.');
+        return;
+      }
+
+      const foneDestino = normalizarFoneBR(document.getElementById('cliContato').value);
+      if (foneDestino.length < 10) {
+        alert('Informe um número de WhatsApp válido com DDD.');
+        return;
+      }
+
+      const data = document.getElementById('cliDataEntrega').value;
+      const dataApenas = data.split('T')[0];
+      if (db.datasBloqueadas.includes(dataApenas)) {
+        alert(`A data ${formatarDataSimples(dataApenas)} está bloqueada por agenda esgotada. Escolha outra data.`);
+        return;
+      }
+
+      const id = Date.now();
+      const cliente = document.getElementById('cliNome').value.trim();
+      const contato = document.getElementById('cliContato').value.trim();
+      const modalidade = document.getElementById('cliModalidade').value;
+      const enderecoRaw = document.getElementById('cliEndereco').value.trim();
+      const refRaw = document.getElementById('cliReferencia').value.trim();
+      const endereco = modalidade === 'Entrega via Uber'
+        ? `${enderecoRaw}${refRaw ? ' (' + refRaw + ')' : ''}`
+        : 'Retirada no Local';
+
+      const tipoPagamento = document.getElementById('cliTipoPagamento').value;
+      const dataPagamento = dataApenas;
+      const sinal = tipoPagamento === 'combinado_confeiteira' ? 0 : Number((total / 2).toFixed(2));
+      const restante = Math.max(0, Number((total - sinal).toFixed(2)));
+
+      const massa = document.getElementById('cliMassa').value;
+      const recheio = document.getElementById('cliRecheio').value;
+      const cobertura = document.getElementById('cliCobertura').value;
+      const obsExtra = document.getElementById('cliObs').value.trim();
+
+      const detalhesPers = [
+        massa !== 'Não se aplica' ? `Massa: ${massa}` : '',
+        recheio !== 'Não se aplica' ? `Recheio: ${recheio}` : '',
+        cobertura !== 'Padrão da Receita' ? `Cobertura: ${cobertura}` : '',
+        obsExtra
+      ].filter(Boolean).join(' • ');
+
+      const produto = escolhidos.join(', ') + (detalhesPers ? ` [${detalhesPers}]` : '');
+
+      db.encomendas.push({
+        id,
+        cliente,
+        contato,
+        modalidade,
+        endereco,
+        data,
+        dataPagamento,
+        tipoPagamento,
+        produto,
+        total,
+        sinal,
+        sinalConfirmado: false,
+        obsInterna: '',
+        checklist: [false, false, false, false],
+        status: 'Pendente'
+      });
+
+      db.producao.push({
+        id: id + 1,
+        encomendaId: id,
+        titulo: `${produto} (${cliente})`,
+        prazo: `${new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} • ${modalidade}`,
+        obs: modalidade === 'Entrega via Uber' ? `Uber: ${endereco}` : 'Retirada no local',
+        receitaId: null,
+        etapa: 'afazer'
+      });
+
+      salvarDB();
+
+      const dataEntStr = new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const dataPagStr = formatarDataSimples(dataPagamento);
+
+      document.getElementById('reciboClienteConteudo').innerHTML = `
+        <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${cliente}</span></div>
+        <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${produto}</span></div>
+        <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${modalidade}${modalidade === 'Entrega via Uber' ? ' — ' + endereco : ''}</span></div>
+        <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
+        <div class="recibo-linha"><span><strong>1ª Parcela (50% hoje):</strong></span><span>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(sinal) + ' (' + formatarDataSimples(hojeISO()) + ')'}</span></div>
+        <div class="recibo-linha"><span><strong>2ª Parcela (50% entrega):</strong></span><span><strong>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(restante) + ' (' + dataPagStr + ')'}</strong></span></div>
+        <div class="recibo-linha"><span><strong>Total Produtos:</strong></span><span>${formatarMoeda(total)}</span></div>
+      `;
+
+      ultimoReciboTexto = montarMensagemReciboVisualLaw({
+        cliente,
+        produto,
+        modalidade,
+        endereco,
+        tipoPagamento,
+        dataEntStr,
+        dataPagStr,
+        total,
+        sinal,
+        falta: restante
+      });
+
+      ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
+      document.getElementById('btnEnviarReciboWpp').href = `https://api.whatsapp.com/send?phone=${foneDestino}&text=${encodeURIComponent(ultimoReciboTexto)}`;
+      document.getElementById('boxReciboCliente').classList.add('ativo');
+
+      e.target.reset();
+      alternarEnderecoUber();
+      recalcularEscolhaCliente();
+    }
+
+    function copiarTextoRecibo() {
+      if (!ultimoReciboTexto) return;
+      navigator.clipboard.writeText(ultimoReciboTexto).then(() => {
+        alert('Recibo copiado! Agora é só colar no WhatsApp.');
+      });
+    }
+
+    function baixarEventoCalendarioICS() {
+      if (!ultimoDadosEvento || !ultimoDadosEvento.data) return;
+      const dt = new Date(ultimoDadosEvento.data);
+      const pad = n => String(n).padStart(2, '0');
+      const startStr = `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      const endDt = new Date(dt.getTime() + 60 * 60 * 1000);
+      const endStr = `${endDt.getFullYear()}${pad(endDt.getMonth() + 1)}${pad(endDt.getDate())}T${pad(endDt.getHours())}${pad(endDt.getMinutes())}00`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Doce Gastronomia//Encomendas//PT',
+        'BEGIN:VEVENT',
+        `DTSTART:${startStr}`,
+        `DTEND:${endStr}`,
+        `SUMMARY:Doce Gastronomia — ${ultimoDadosEvento.cliente}`,
+        `DESCRIPTION:${ultimoDadosEvento.produto} (${ultimoDadosEvento.modalidade})`,
+        `LOCATION:${ultimoDadosEvento.endereco || 'Doce Gastronomia'}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `doce-gastronomia-${ultimoDadosEvento.cliente.toLowerCase().replace(/\s+/g, '-')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function bloquearDataAgenda(e) {
+      e.preventDefault();
+      const d = document.getElementById('dataBloqueadaInput').value;
+      if (!d) return;
+      if (!db.datasBloqueadas.includes(d)) {
+        db.datasBloqueadas.push(d);
+        db.datasBloqueadas.sort();
+        salvarDB();
+      }
+      document.getElementById('dataBloqueadaInput').value = '';
+    }
+
+    function desbloquearDataAgenda(d) {
+      db.datasBloqueadas = db.datasBloqueadas.filter(x => x !== d);
+      salvarDB();
+    }
+
+    function baixarModeloPlanilhaProdutos() {
+      const linhas = [
+        'nome;desc;preco',
+        ...db.opcoesCardapio.map(op =>
+          `"${String(op.nome).replace(/"/g, '""')}";"${String(op.desc || '').replace(/"/g, '""')}";"${Number(op.preco).toFixed(2).replace('.', ',')}"`
+        )
+      ];
+      const csv = '\uFEFF' + linhas.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'modelo-produtos-doce-gastronomia.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarPlanilhaProdutosCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const texto = e.target.result;
+        const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (linhas.length < 2) {
+          alert('A planilha parece vazia.');
+          return;
+        }
+        const separador = linhas[0].includes(';') ? ';' : ',';
+        const novosProdutos = [];
+        for (let i = 1; i < linhas.length; i++) {
+          const cols = linhas[i].split(separador).map(c => c.replace(/^"|"$/g, '').trim());
+          if (!cols[0]) continue;
+          const precoStr = (cols[2] || '0').replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
+          novosProdutos.push({
+            id: Date.now() + i,
+            icone: '🧁',
+            nome: cols[0],
+            desc: cols[1] || '',
+            preco: parseFloat(precoStr) || 0
+          });
+        }
+        if (novosProdutos.length > 0) {
+          db.opcoesCardapio = novosProdutos;
+          salvarDB();
+          alert(`${novosProdutos.length} produto(s) importado(s) com sucesso!`);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function adicionarOpcaoCardapio(e) {
+      e.preventDefault();
+      db.opcoesCardapio.push({
+        id: Date.now(),
+        icone: document.getElementById('optIcone').value,
+        nome: document.getElementById('optNome').value.trim(),
+        desc: document.getElementById('optDesc').value.trim(),
+        preco: parseFloat(document.getElementById('optPreco').value) || 0
+      });
+      e.target.reset();
+      salvarDB();
+    }
+
+    function removerOpcaoCardapio(id) {
+      db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
+      salvarDB();
+    }
+
+    function salvarEncomenda(e) {
+      e.preventDefault();
+      const id = Date.now();
+      const cliente = document.getElementById('encCliente').value;
+      const contato = document.getElementById('encContato').value;
+      const modalidade = document.getElementById('encModalidade').value;
+      const endereco = document.getElementById('encEndereco').value.trim() || (modalidade === 'Entrega via Uber' ? 'A confirmar' : 'Retirada no Local');
+      const data = document.getElementById('encData').value;
+      const dataPagamento = data.split('T')[0];
+      const produto = document.getElementById('encProduto').value;
+      const total = parseFloat(document.getElementById('encTotal').value) || 0;
+      const sinal = parseFloat(document.getElementById('encSinal').value) || 0;
+      const obsInterna = document.getElementById('encObsInterna').value.trim();
+
+      db.encomendas.push({
+        id,
+        cliente,
+        contato,
+        modalidade,
+        endereco,
+        data,
+        dataPagamento,
+        tipoPagamento: '50_50',
+        produto,
+        total,
+        sinal,
+        sinalConfirmado: sinal > 0,
+        obsInterna,
+        checklist: [false, false, false, false],
+        status: 'Pendente'
+      });
+
+      db.producao.push({
+        id: id + 1,
+        encomendaId: id,
+        titulo: `${produto} (${cliente})`,
+        prazo: `${new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} • ${modalidade}`,
+        obs: modalidade === 'Entrega via Uber' ? `Uber: ${endereco}` : 'Retirada no local',
+        receitaId: null,
+        etapa: 'afazer'
+      });
+
+      if (sinal > 0) {
+        db.financeiro.push({
+          id: id + 2,
+          tipo: 'entrada',
+          desc: `1ª Parcela (50% Sinal): ${cliente}`,
+          valor: sinal,
+          data: hojeISO()
+        });
+      }
+
+      e.target.reset();
+      salvarDB();
+      alert('Encomenda salva e enviada para a fila de produção!');
+    }
+
+    function confirmarSinal50(id) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (!enc) return;
+      const valorSinal = enc.sinal > 0 ? enc.sinal : Number((enc.total / 2).toFixed(2));
+      enc.sinal = valorSinal;
+      enc.sinalConfirmado = true;
+      db.financeiro.push({
+        id: Date.now(),
+        tipo: 'entrada',
+        desc: `1ª Parcela Confirmada (50%): ${enc.cliente}`,
+        valor: valorSinal,
+        data: hojeISO()
+      });
+      salvarDB();
+    }
+
+    function atualizarObsInterna(id, valor) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (enc) {
+        enc.obsInterna = valor;
+        localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+      }
+    }
+
+    function alternarChecklist(id, idx) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (!enc) return;
+      if (!Array.isArray(enc.checklist)) enc.checklist = [false, false, false, false];
+      enc.checklist[idx] = !enc.checklist[idx];
+      salvarDB();
+    }
+
+    function concluirEntrega(id) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (!enc) return;
+      const restante = Math.max(0, enc.total - enc.sinal);
+      enc.status = 'Entregue';
+      enc.sinal = enc.total;
+      enc.sinalConfirmado = true;
+
+      if (restante > 0) {
+        db.financeiro.push({
+          id: Date.now(),
+          tipo: 'entrada',
+          desc: `2ª Parcela na Entrega (50%): ${enc.cliente}`,
+          valor: restante,
+          data: hojeISO()
+        });
+      }
+      salvarDB();
+    }
+
+    function excluirEncomenda(id) {
+      if (confirm('Excluir esta encomenda?')) {
+        db.encomendas = db.encomendas.filter(x => x.id !== id);
+        salvarDB();
+      }
+    }
+
+    function exportarPlanilhaPedidosCSV() {
+      const cabecalho = [
+        'Cliente',
+        'WhatsApp',
+        'Modalidade',
+        'Endereco_Uber',
+        'Pedido',
+        'Data_Hora_Entrega',
+        'Data_2a_Parcela_Entrega',
+        'Valor_Total',
+        '1a_Parcela_50_Pago',
+        '2a_Parcela_50_Restante',
+        'Observacao_Interna',
+        'Status_Pedido'
+      ];
+
+      const linhas = db.encomendas.map(e => {
+        const falta = Math.max(0, e.total - e.sinal);
+        return [
+          e.cliente,
+          e.contato || '',
+          e.modalidade || 'Retirada no Local',
+          e.endereco || '',
+          e.produto,
+          new Date(e.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+          formatarDataSimples(e.dataPagamento || e.data),
+          Number(e.total).toFixed(2).replace('.', ','),
+          Number(e.sinal).toFixed(2).replace('.', ','),
+          Number(falta).toFixed(2).replace('.', ','),
+          e.obsInterna || '',
+          e.status
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
+      });
+
+      const csv = '\uFEFF' + [cabecalho.join(';'), ...linhas].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `planilha-pedidos-doce-gastronomia-${hojeISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function adicionarTarefaProducao(e) {
+      e.preventDefault();
+      const recIdRaw = document.getElementById('prodReceitaId').value;
+      db.producao.push({
+        id: Date.now(),
+        titulo: document.getElementById('prodTitulo').value,
+        prazo: document.getElementById('prodPrazo').value,
+        obs: document.getElementById('prodObs').value,
+        receitaId: recIdRaw ? Number(recIdRaw) : null,
+        estoqueBaixado: false,
+        etapa: 'afazer'
+      });
+      e.target.reset();
+      salvarDB();
+    }
+
+    function aplicarBaixaEstoqueReceita(receitaId) {
+      const rec = db.receitas.find(r => r.id === Number(receitaId));
+      if (!rec || !Array.isArray(rec.ingredientes)) return;
+      rec.ingredientes.forEach(ing => {
+        const ins = db.insumos.find(x => x.nome.toLowerCase() === ing.nome.toLowerCase());
+        if (ins && ins.qtdEmb > 0) {
+          const embUsadas = ing.qtd / ins.qtdEmb;
+          ins.atual = Math.max(0, Number((ins.atual - embUsadas).toFixed(2)));
+        }
+      });
+    }
+
+    function moverProducao(id, novaEtapa) {
+      const item = db.producao.find(x => x.id === id);
+      if (!item) return;
+      item.etapa = novaEtapa;
+
+      if (novaEtapa === 'pronto' && item.receitaId && !item.estoqueBaixado) {
+        aplicarBaixaEstoqueReceita(item.receitaId);
+        item.estoqueBaixado = true;
+      }
+
+      if (item.encomendaId) {
+        const enc = db.encomendas.find(e => e.id === item.encomendaId);
+        if (enc && enc.status !== 'Entregue') {
+          enc.status = novaEtapa === 'fazendo' ? 'Em Produção' : (novaEtapa === 'pronto' ? 'Pronto' : 'Pendente');
+        }
+      }
+      salvarDB();
+    }
+
+    function excluirProducao(id) {
+      db.producao = db.producao.filter(x => x.id !== id);
+      salvarDB();
+    }
+
+    function gerarComprasDoEstoque() {
+      let adicionados = 0;
+      db.insumos.forEach(ins => {
+        if (ins.atual <= ins.min) {
+          const jaExiste = db.compras.some(c => c.nome.toLowerCase() === ins.nome.toLowerCase() && !c.comprado);
+          if (!jaExiste) {
+            const falta = Math.max(1, Math.ceil((ins.min * 2) - ins.atual));
+            db.compras.push({
+              id: Date.now() + Math.random(),
+              nome: ins.nome,
+              qtd: `${falta} emb. (${ins.qtdEmb}${ins.unidade})`,
+              valor: falta * ins.preco,
+              comprado: false
+            });
+            adicionados++;
+          }
+        }
+      });
+      salvarDB();
+      alert(adicionados > 0 ? `${adicionados} item(ns) em falta adicionados à lista!` : 'Nenhum item novo abaixo do estoque mínimo.');
+    }
+
+    function adicionarItemCompra(e) {
+      e.preventDefault();
+      db.compras.push({
+        id: Date.now(),
+        nome: document.getElementById('compNome').value,
+        qtd: document.getElementById('compQtd').value,
+        valor: parseFloat(document.getElementById('compValor').value) || 0,
+        comprado: false
+      });
+      e.target.reset();
+      salvarDB();
+    }
+
+    function toggleCompra(id) {
+      const item = db.compras.find(x => x.id === id);
+      if (item) {
+        item.comprado = !item.comprado;
+        salvarDB();
+      }
+    }
+
+    function limparComprados() {
+      db.compras = db.compras.filter(x => !x.comprado);
+      salvarDB();
+    }
+
+    function salvarInsumo(e) {
+      e.preventDefault();
+      db.insumos.push({
+        id: Date.now(),
+        nome: document.getElementById('insNome').value,
+        unidade: document.getElementById('insUnidade').value,
+        qtdEmb: parseFloat(document.getElementById('insQtdEmb').value),
+        preco: parseFloat(document.getElementById('insPreco').value),
+        atual: parseFloat(document.getElementById('insEstoqueAtual').value),
+        min: parseFloat(document.getElementById('insEstoqueMin').value)
+      });
+      e.target.reset();
+      salvarDB();
+    }
+
+    function alterarEstoque(id, delta) {
+      const ins = db.insumos.find(x => x.id === id);
+      if (ins) {
+        ins.atual = Math.max(0, Number((ins.atual + delta).toFixed(2)));
+        salvarDB();
+      }
+    }
+
+    function excluirInsumo(id) {
+      if (confirm('Remover este insumo?')) {
+        db.insumos = db.insumos.filter(x => x.id !== id);
+        salvarDB();
+      }
+    }
+
+    function adicionarIngredienteReceita() {
+      const insId = Number(document.getElementById('recSelectInsumo').value);
+      const qtd = parseFloat(document.getElementById('recQtdUsada').value);
+      const ins = db.insumos.find(x => x.id === insId);
+      if (!ins || !qtd || qtd <= 0) return alert('Selecione um insumo e informe a quantidade.');
+
+      const custoUnit = ins.preco / ins.qtdEmb;
+      const custo = custoUnit * qtd;
+      ingredientesTemp.push({ nome: ins.nome, qtd, unidade: ins.unidade, custo });
+      document.getElementById('recQtdUsada').value = '';
+      renderizarIngredientesTemp();
+      calcularReceita();
+    }
+
+    function removerIngTemp(idx) {
+      ingredientesTemp.splice(idx, 1);
+      renderizarIngredientesTemp();
+      calcularReceita();
+    }
+
+    function renderizarIngredientesTemp() {
+      const tbody = document.getElementById('tabelaIngReceita');
+      tbody.innerHTML = ingredientesTemp.map((item, i) => `
+        <tr>
+          <td>${item.nome}</td>
+          <td>${item.qtd}${item.unidade}</td>
+          <td>${formatarMoeda(item.custo)}</td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="removerIngTemp(${i})">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function calcularReceita() {
+      const custoIng = ingredientesTemp.reduce((acc, item) => acc + item.custo, 0);
+      const fixosPct = parseFloat(document.getElementById('recCustosFixos').value) || 0;
+      const margemPct = parseFloat(document.getElementById('recMargem').value) || 0;
+      const rendimento = Math.max(1, parseInt(document.getElementById('recRendimento').value) || 1);
+
+      const custoTotal = custoIng * (1 + fixosPct / 100);
+      const precoSugerido = custoTotal * (1 + margemPct / 100);
+      const precoUnit = precoSugerido / rendimento;
+
+      document.getElementById('resCustoIng').innerText = formatarMoeda(custoIng);
+      document.getElementById('resCustoTotal').innerText = formatarMoeda(custoTotal);
+      document.getElementById('resPrecoSugerido').innerText = formatarMoeda(precoSugerido);
+      document.getElementById('resPrecoUnit').innerText = formatarMoeda(precoUnit);
+
+      return { custoTotal, precoSugerido, rendimento };
+    }
+
+    function salvarFichaTecnica() {
+      const nome = document.getElementById('recNome').value.trim();
+      if (!nome || ingredientesTemp.length === 0) return alert('Informe o nome da receita e adicione ingredientes.');
+      const calc = calcularReceita();
+      db.receitas.push({
+        id: Date.now(),
+        nome,
+        rendimento: calc.rendimento,
+        custoTotal: calc.custoTotal,
+        precoSugerido: calc.precoSugerido,
+        ingredientes: ingredientesTemp.slice()
+      });
+      document.getElementById('recNome').value = '';
+      ingredientesTemp = [];
+      renderizarIngredientesTemp();
+      calcularReceita();
+      salvarDB();
+      alert('Receita salva com sucesso!');
+    }
+
+    function excluirReceita(id) {
+      db.receitas = db.receitas.filter(x => x.id !== id);
+      salvarDB();
+    }
+
+    function salvarLancamento(e) {
+      e.preventDefault();
+      db.financeiro.push({
+        id: Date.now(),
+        tipo: document.getElementById('finTipo').value,
+        desc: document.getElementById('finDesc').value,
+        valor: parseFloat(document.getElementById('finValor').value),
+        data: document.getElementById('finData').value
+      });
+      e.target.reset();
+      document.getElementById('finData').value = hojeISO();
+      salvarDB();
+    }
+
+    function excluirLancamento(id) {
+      db.financeiro = db.financeiro.filter(x => x.id !== id);
+      salvarDB();
+    }
+
+    function atualizarTudo() {
+      renderizarCatalogoCliente();
+
+      document.getElementById('listaOpcoesAdmin').innerHTML = db.opcoesCardapio.map(op => `
+        <span class="badge badge-pronto" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
+          ${op.icone || '🧁'} ${op.nome} (${formatarMoeda(op.preco)})
+          <button type="button" style="border:none; background:none; color:var(--perigo); font-weight:bold; cursor:pointer;" onclick="removerOpcaoCardapio(${op.id})">✕</button>
+        </span>
+      `).join('');
+
+      document.getElementById('listaDatasBloqueadas').innerHTML = db.datasBloqueadas.length
+        ? db.datasBloqueadas.map(d => `
+            <span class="badge badge-baixo" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
+              ${formatarDataSimples(d)}
+              <button type="button" style="border:none; background:none; color:var(--perigo); font-weight:bold; cursor:pointer;" onclick="desbloquearDataAgenda('${d}')">✕</button>
+            </span>
+          `).join('')
+        : '<small style="color:var(--marrom-claro);">Nenhuma data bloqueada no momento.</small>';
+
+      const entradas = db.financeiro.filter(f => f.tipo === 'entrada').reduce((a, b) => a + b.valor, 0);
+      const saidas = db.financeiro.filter(f => f.tipo === 'saida').reduce((a, b) => a + b.valor, 0);
+      document.getElementById('dashSaldo').innerText = formatarMoeda(entradas - saidas);
+
+      const ativas = db.encomendas.filter(e => e.status !== 'Entregue');
+      document.getElementById('dashEncomendas').innerText = ativas.length;
+
+      const totalAReceber = ativas.reduce((acc, e) => acc + Math.max(0, e.total - e.sinal), 0);
+      document.getElementById('dashAReceber').innerText = formatarMoeda(totalAReceber);
+
+      const emProd = db.producao.filter(p => p.etapa !== 'pronto');
+      document.getElementById('dashProducao').innerText = emProd.length;
+
+      document.getElementById('dashProximasEntregas').innerHTML = ativas.length
+        ? ativas.slice(0, 6).map(e => `<p style="padding:8px 0; border-bottom:1px solid var(--borda);"><strong>${new Date(e.data).toLocaleDateString('pt-BR')}</strong> (${e.modalidade || 'Retirada'}) — ${e.cliente}: ${e.produto}</p>`).join('')
+        : 'Nenhuma encomenda pendente.';
+
+      const baixos = db.insumos.filter(i => i.atual <= i.min);
+      document.getElementById('dashAlertasEstoque').innerHTML = baixos.length
+        ? baixos.map(i => `<p style="padding:8px 0; border-bottom:1px solid var(--borda); color:var(--perigo);">⚠️ <strong>${i.nome}</strong>: restam ${i.atual} emb. (mín: ${i.min})</p>`).join('')
+        : '✅ Estoque em dia!';
+
+      document.getElementById('listaEncomendas').innerHTML = db.encomendas
+        .sort((a, b) => new Date(a.data) - new Date(b.data))
+        .map(e => {
+          const falta = Math.max(0, e.total - e.sinal);
+          let badgeClass = 'badge-pendente';
+          if (e.status === 'Em Produção') badgeClass = 'badge-producao';
+          if (e.status === 'Pronto') badgeClass = 'badge-pronto';
+          if (e.status === 'Entregue') badgeClass = 'badge-entregue';
+
+          const foneCliente = normalizarFoneBR(e.contato);
+          const dataEntStr = new Date(e.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+          const dataPagStr = formatarDataSimples(e.dataPagamento || e.data);
+          const mod = e.modalidade || 'Retirada no Local';
+          const chk = Array.isArray(e.checklist) ? e.checklist : [false, false, false, false];
+          const feitos = chk.filter(Boolean).length;
+
+          const msgRecibo = encodeURIComponent(montarMensagemReciboVisualLaw({
+            cliente: e.cliente,
+            produto: e.produto,
+            modalidade: mod,
+            endereco: e.endereco,
+            tipoPagamento: e.tipoPagamento || '50_50',
+            dataEntStr,
+            dataPagStr,
+            total: e.total,
+            sinal: e.sinal,
+            falta
+          }));
+
+          const msgLembrete = encodeURIComponent(montarMensagemLembreteVisualLaw({
+            cliente: e.cliente,
+            produto: e.produto,
+            modalidade: mod,
+            endereco: e.endereco,
+            dataEntStr,
+            dataPagStr,
+            falta
+          }));
+
+          return `
+            <tr>
+              <td>
+                <strong>${dataEntStr}</strong><br>
+                <small>${mod === 'Entrega via Uber' ? '🚗 Uber: ' + (e.endereco || '') : '🛍️ Retirada'}</small>
+              </td>
+              <td>
+                Total: <strong>${formatarMoeda(e.total)}</strong><br>
+                1ª (50%): ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? '✅' : ''}<br>
+                2ª (${dataPagStr}): <strong style="color:${falta > 0 ? 'var(--alerta)' : 'var(--sucesso)'}">${formatarMoeda(falta)}</strong>
+              </td>
+              <td>
+                <strong>${e.cliente}</strong><br>
+                <small>${e.contato || ''}</small><br>
+                <input type="text" value="${e.obsInterna || ''}" placeholder="Nota interna..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem;" onchange="atualizarObsInterna(${e.id}, this.value)" />
+              </td>
+              <td>${e.produto}</td>
+              <td>
+                <span class="badge ${badgeClass}">${e.status}</span>
+                <div class="checklist-box">
+                  <strong>Despacho (${feitos}/4):</strong>
+                  <label><input type="checkbox" ${chk[0] ? 'checked' : ''} onchange="alternarChecklist(${e.id}, 0)" /> Topper/vela</label>
+                  <label><input type="checkbox" ${chk[1] ? 'checked' : ''} onchange="alternarChecklist(${e.id}, 1)" /> Caixa lacrada</label>
+                  <label><input type="checkbox" ${chk[2] ? 'checked' : ''} onchange="alternarChecklist(${e.id}, 2)" /> Foto enviada</label>
+                  <label><input type="checkbox" ${chk[3] ? 'checked' : ''} onchange="alternarChecklist(${e.id}, 3)" /> 2ª parcela ok</label>
+                </div>
+              </td>
+              <td style="display:flex; flex-direction:column; gap:5px;">
+                ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">🧾 Recibo</a>` : ''}
+                ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">🔔 Lembrete</a>` : ''}
+                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">💵 Confirmar 50%</button>` : ''}
+                ${e.status !== 'Entregue' ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">✅ Quitar/Entregar</button>` : ''}
+                <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">🗑️</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+      const pendentesProd = db.producao.filter(p => p.etapa !== 'pronto');
+      document.getElementById('listaConsolidadaProducao').innerHTML = pendentesProd.length
+        ? pendentesProd.map(p => `<p style="padding:6px 0; border-bottom:1px solid var(--borda);">• <strong>${p.prazo}</strong> — ${p.titulo} ${p.estoqueBaixado ? '<span class="badge badge-pronto">Estoque baixado</span>' : ''}</p>`).join('')
+        : 'Nenhuma produção pendente.';
+
+      document.getElementById('prodReceitaId').innerHTML =
+        `<option value="">-- Sem baixa automática --</option>` +
+        db.receitas.map(r => `<option value="${r.id}">${r.nome}</option>`).join('');
+
+      const afazer = db.producao.filter(p => p.etapa === 'afazer');
+      const fazendo = db.producao.filter(p => p.etapa === 'fazendo');
+      const pronto = db.producao.filter(p => p.etapa === 'pronto');
+      document.getElementById('countAFazer').innerText = afazer.length;
+      document.getElementById('countFazendo').innerText = fazendo.length;
+      document.getElementById('countPronto').innerText = pronto.length;
+
+      document.getElementById('colAFazer').innerHTML = afazer.map(p => `
+        <div class="prod-item">
+          <h4>${p.titulo}</h4>
+          <p>⏰ ${p.prazo} ${p.obs ? '• ' + p.obs : ''}</p>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">🔥 Iniciar</button>
+            <button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('colFazendo').innerHTML = fazendo.map(p => `
+        <div class="prod-item em-andamento">
+          <h4>${p.titulo}</h4>
+          <p>⏰ ${p.prazo}</p>
+          <button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'pronto')">✅ Concluir</button>
+        </div>
+      `).join('');
+
+      document.getElementById('colPronto').innerHTML = pronto.map(p => `
+        <div class="prod-item concluido">
+          <h4>${p.titulo}</h4>
+          <p>Finalizado ${p.estoqueBaixado ? '• Estoque atualizado' : ''}</p>
+          <button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">Remover</button>
+        </div>
+      `).join('');
+
+      let totalCompras = 0;
+      document.getElementById('listaComprasContainer').innerHTML = db.compras.length
+        ? db.compras.map(c => {
+            if (!c.comprado) totalCompras += Number(c.valor || 0);
+            return `
+              <div class="shop-item ${c.comprado ? 'checked' : ''}">
+                <div class="shop-left">
+                  <input type="checkbox" ${c.comprado ? 'checked' : ''} onchange="toggleCompra(${c.id})" />
+                  <span><strong>${c.nome}</strong> — ${c.qtd}</span>
+                </div>
+                <strong>${formatarMoeda(c.valor)}</strong>
+              </div>`;
+          }).join('')
+        : 'Sua lista de compras está vazia.';
+      document.getElementById('totalEstimadoCompras').innerText = `Estimativa: ${formatarMoeda(totalCompras)}`;
+
+      document.getElementById('listaInsumos').innerHTML = db.insumos.map(i => {
+        const unit = i.preco / i.qtdEmb;
+        const baixo = i.atual <= i.min;
+        return `
+          <tr>
+            <td><strong>${i.nome}</strong> ${baixo ? '<span class="badge badge-baixo">Baixo</span>' : ''}</td>
+            <td>${i.qtdEmb}${i.unidade}</td>
+            <td>${formatarMoeda(i.preco)}</td>
+            <td>${formatarMoeda(unit)}/${i.unidade}</td>
+            <td><strong>${i.atual}</strong> emb.</td>
+            <td style="display:flex; gap:4px;">
+              <button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button>
+              <button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button>
+              <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">🗑️</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('recSelectInsumo').innerHTML = db.insumos.map(i =>
+        `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco)} / ${i.qtdEmb}${i.unidade})</option>`
+      ).join('');
+
+      document.getElementById('listaReceitasSalvas').innerHTML = db.receitas.map(r => `
+        <tr>
+          <td><strong>${r.nome}</strong></td>
+          <td>${r.rendimento} un.</td>
+          <td>${formatarMoeda(r.custoTotal)}</td>
+          <td><strong>${formatarMoeda(r.precoSugerido)}</strong></td>
+          <td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">🗑️</button></td>
+        </tr>`).join('');
+
+      document.getElementById('listaFinanceiro').innerHTML = db.financeiro
+        .sort((a, b) => new Date(b.data) - new Date(a.data))
+        .map(f => `
+          <tr>
+            <td>${new Date(f.data + 'T12:00:00').toLocaleDateString('pt-BR')}</td>
+            <td>${f.desc}</td>
+            <td>${f.tipo === 'entrada' ? '🟢 Entrada' : '🔴 Saída'}</td>
+            <td><strong>${formatarMoeda(f.valor)}</strong></td>
+            <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
+          </tr>`).join('');
+    }
+
+    function exportarDados() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `backup-doce-gastronomia-${hojeISO()}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importarDados(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          db = JSON.parse(e.target.result);
+          salvarDB();
+          alert('Dados restaurados com sucesso!');
+        } catch (err) {
+          alert('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('finData').value = hojeISO();
+    atualizarTudo();
+    atualizarParcelasAutomaticas();
+  </script>
+</body>
+</html>
