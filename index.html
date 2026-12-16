@@ -1061,6 +1061,10 @@
                   <option value="🥟">🥟 Salgados</option>
                 </select>
               </div>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Processos do Pedido (separe por vírgula ou | — já aparecem ao pedir)</label>
+                <input type="text" id="optProcessos" placeholder="Ex: Assar massa, Preparar recheio, Decorar, Embalar" />
+              </div>
             </div>
             <button type="submit" class="btn btn-rosa btn-sm">➕ Adicionar Opção Individual</button>
           </form>
@@ -1574,13 +1578,21 @@
       }, 60000);
     }
 
+    const PROCESSOS_PADRAO_CARDAPIO = {
+      101: ['Definir cardápio da ceia e porções', 'Separar insumos e embalagens', 'Preparar pratos e sobremesas', 'Conferir entrega/retirada'],
+      102: ['Assar e rechear massas', 'Alisar e decorar bolo', 'Aplicar topper/finalização', 'Embalar na caixa e despachar'],
+      103: ['Preparar base e recheio da travessa', 'Montar e levar à refrigeração', 'Finalizar cobertura e embalar'],
+      104: ['Preparar massa dos doces', 'Enrolar e banhar/confeitar', 'Organizar nas forminhas e caixa'],
+      105: ['Preparar massa e recheio', 'Modelar salgados', 'Assar ou fritar', 'Embalar para entrega/retirada']
+    };
+
     let db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
       opcoesCardapio: [
-        { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00 },
-        { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00 },
-        { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00 },
-        { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00 },
-        { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00 }
+        { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
+        { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
+        { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
+        { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
+        { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
       ],
       insumos: [
         { id: 1, nome: 'Leite Condensado', unidade: 'g', qtdEmb: 395, preco: 6.50, atual: 5, min: 3 },
@@ -1596,6 +1608,12 @@
     };
 
     if (!db.opcoesCardapio) db.opcoesCardapio = [];
+    db.opcoesCardapio = db.opcoesCardapio.map(op => ({
+      ...op,
+      processos: Array.isArray(op.processos) && op.processos.length
+        ? op.processos
+        : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
+    }));
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
 
     let ingredientesTemp = [];
@@ -1643,6 +1661,29 @@
 
     const LINHA_TOPO = '────────────────────';
     const LINHA_TITULO = '┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈';
+
+    function montarMensagemConfeiteira(dados) {
+      const destino = precisaEnderecoEntrega(dados.modalidade)
+        ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || 'A combinar'}`
+        : '🛍️ Retirada no Local';
+
+      const processosLista = Array.isArray(dados.processos) && dados.processos.length
+        ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
+        : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
+
+      return (
+        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
+        `${LINHA_TOPO}\n` +
+        `• *Cliente:* ${dados.cliente}\n` +
+        `• *Telefone:* ${dados.contato}\n` +
+        `• *Para onde é:* ${destino}\n` +
+        `• *Data/Hora:* ${dados.dataEntStr}\n` +
+        `• *Pedido:* ${dados.produto}\n\n` +
+        `🛠️ *PROCESSOS DO PEDIDO:*\n` +
+        `${processosLista}\n` +
+        `${LINHA_TOPO}`
+      );
+    }
 
     function montarMensagemReciboVisualLaw(dados) {
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
@@ -1985,19 +2026,49 @@
         status: 'Pendente'
       });
 
+      const processosPedido = [];
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const idOp = Number(inp.dataset.id);
+        const qtd = Math.max(0, parseInt(inp.value) || 0);
+        const op = db.opcoesCardapio.find(x => x.id === idOp);
+        if (op && qtd > 0 && Array.isArray(op.processos)) {
+          op.processos.forEach(proc => {
+            const label = qtd > 1 ? `${proc} (${qtd}x ${op.nome})` : `${proc} (${op.nome})`;
+            if (!processosPedido.includes(label)) {
+              processosPedido.push(label);
+            }
+          });
+        }
+      });
+
+      const dataEntStr = new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const prazoBase = `${dataEntStr} • ${modalidade}`;
+      const obsBase = precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local';
+
       db.producao.push({
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
-        prazo: `${new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} • ${modalidade}`,
-        obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
+        prazo: prazoBase,
+        obs: obsBase,
         receitaId: null,
         etapa: 'afazer'
       });
 
+      processosPedido.forEach((procLabel, idxProc) => {
+        db.producao.push({
+          id: id + 10 + idxProc,
+          encomendaId: id,
+          titulo: `🛠️ ${procLabel} — ${cliente}`,
+          prazo: prazoBase,
+          obs: obsBase,
+          receitaId: null,
+          etapa: 'afazer'
+        });
+      });
+
       salvarDB();
 
-      const dataEntStr = new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
       const dataPagStr = formatarDataSimples(dataPagamento);
 
       document.getElementById('reciboClienteConteudo').innerHTML = `
@@ -2023,10 +2094,19 @@
         falta: restante
       });
 
+      const mensagemConfeiteira = montarMensagemConfeiteira({
+        cliente,
+        contato,
+        modalidade,
+        endereco,
+        dataEntStr,
+        produto,
+        processos: processosPedido
+      });
+
       const foneConfeiteira = obterFoneConfeiteira();
-      const textoEncoded = encodeURIComponent(ultimoReciboTexto);
-      const urlConfeiteira = `https://wa.me/${foneConfeiteira}?text=${textoEncoded}`;
-      const urlPropriaCliente = `https://wa.me/${foneDestino}?text=${textoEncoded}`;
+      const urlConfeiteira = `https://wa.me/${foneConfeiteira}?text=${encodeURIComponent(mensagemConfeiteira)}`;
+      const urlPropriaCliente = `https://wa.me/${foneDestino}?text=${encodeURIComponent(ultimoReciboTexto)}`;
 
       ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
       document.getElementById('btnEnviarReciboWpp').href = urlConfeiteira;
@@ -2097,12 +2177,19 @@
       salvarDB();
     }
 
+    function parsearListaProcessos(raw) {
+      if (!raw) return ['Preparar pedido', 'Embalar e conferir'];
+      const partes = String(raw).split(/[|,;]/).map(p => p.trim()).filter(Boolean);
+      return partes.length ? partes : ['Preparar pedido', 'Embalar e conferir'];
+    }
+
     function baixarModeloPlanilhaProdutos() {
       const linhas = [
-        'nome;desc;preco',
-        ...db.opcoesCardapio.map(op =>
-          `"${String(op.nome).replace(/"/g, '""')}";"${String(op.desc || '').replace(/"/g, '""')}";"${Number(op.preco).toFixed(2).replace('.', ',')}"`
-        )
+        'nome;desc;preco;processos',
+        ...db.opcoesCardapio.map(op => {
+          const procs = Array.isArray(op.processos) ? op.processos.join(' | ') : '';
+          return `"${String(op.nome).replace(/"/g, '""')}";"${String(op.desc || '').replace(/"/g, '""')}";"${Number(op.preco).toFixed(2).replace('.', ',')}";"${procs.replace(/"/g, '""')}"`;
+        })
       ];
       const csv = '\uFEFF' + linhas.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2138,7 +2225,8 @@
             icone: '🧁',
             nome: cols[0],
             desc: cols[1] || '',
-            preco: parseFloat(precoStr) || 0
+            preco: parseFloat(precoStr) || 0,
+            processos: parsearListaProcessos(cols[3] || '')
           });
         }
         if (novosProdutos.length > 0) {
@@ -2153,12 +2241,14 @@
 
     function adicionarOpcaoCardapio(e) {
       e.preventDefault();
+      const procsInput = document.getElementById('optProcessos').value.trim();
       db.opcoesCardapio.push({
         id: Date.now(),
         icone: document.getElementById('optIcone').value,
         nome: document.getElementById('optNome').value.trim(),
         desc: document.getElementById('optDesc').value.trim(),
-        preco: parseFloat(document.getElementById('optPreco').value) || 0
+        preco: parseFloat(document.getElementById('optPreco').value) || 0,
+        processos: parsearListaProcessos(procsInput)
       });
       e.target.reset();
       salvarDB();
@@ -2558,12 +2648,15 @@
     function atualizarTudo() {
       renderizarCatalogoCliente();
 
-      document.getElementById('listaOpcoesAdmin').innerHTML = db.opcoesCardapio.map(op => `
-        <span class="badge badge-pronto" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
-          ${op.icone || '🧁'} ${op.nome} (${formatarMoeda(op.preco)})
+      document.getElementById('listaOpcoesAdmin').innerHTML = db.opcoesCardapio.map(op => {
+        const qtdProc = Array.isArray(op.processos) ? op.processos.length : 0;
+        const tituloProc = Array.isArray(op.processos) ? op.processos.join(' → ') : '';
+        return `
+        <span class="badge badge-pronto" title="${tituloProc}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
+          ${op.icone || '🧁'} ${op.nome} (${formatarMoeda(op.preco)}) • ${qtdProc} etapa(s)
           <button type="button" style="border:none; background:none; color:var(--perigo); font-weight:bold; cursor:pointer;" onclick="removerOpcaoCardapio(${op.id})">✕</button>
-        </span>
-      `).join('');
+        </span>`;
+      }).join('');
 
       document.getElementById('listaDatasBloqueadas').innerHTML = db.datasBloqueadas.length
         ? db.datasBloqueadas.map(d => `
