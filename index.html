@@ -297,7 +297,7 @@
     <div class="login-modal-card">
       <h3 style="color:var(--marrom); margin-bottom:6px;">Acesso Exclusivo da Confeiteira</h3>
       <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
-        Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para sincronizar pedidos em tempo real.
+        Entre com um dos e-mails autorizados para sincronizar pedidos em tempo real.
       </p>
       <form onsubmit="autenticarConfeiteiraFirebase(event)">
         <div class="form-group" style="margin-bottom:10px;">
@@ -447,7 +447,7 @@
         <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
         <div class="form-grid">
           <div class="form-group">
-            <label>Seu WhatsApp (com DDD) * <small style="color:var(--menta-escuro);">(Carrega seus pedidos)</small></label>
+            <label>Seu WhatsApp (com DDD) * <small style="color:var(--menta-escuro);"></label>
             <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
@@ -1597,7 +1597,7 @@
               <small style="display:block; color:var(--marrom-claro); font-size:0.77rem; margin-bottom:5px;">
                 &#128274; Pedido já aceito pela confeiteira. Para alterar ou cancelar, fale diretamente com ela:
               </small>
-              <a href="${zapTratarDireto}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a>
+              <a href="${zapTratarDireto}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira </a>
             </div>`;
         }
 
@@ -1662,7 +1662,7 @@
                 <strong>${pedido.cliente}</strong> • ${pedido.produto}${dataEntStr ? ` (${dataEntStr})` : ""}<br>
                 <strong>Entrega e retirada padrão:</strong> terça a sábado, das <strong>9h às 17h</strong>. Para outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.
               </p>
-              <div style="margin-top:8px;"><a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a></div>
+              <div style="margin-top:8px;"><a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira </a></div>
             </div>
             <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
           </div>`;
@@ -2352,7 +2352,7 @@
             <div>&#128683; <strong>Horário fora do atendimento padrão:</strong> ${validacaoHorario.motivoDetalhado}.<br>
             &#128172; <strong>Precisa retirar em outro horário?</strong> Fale diretamente com a confeiteira no WhatsApp para verificar disponibilidade e agendamento manual.</div>
             <div class="alerta-prazo-acoes">
-              <a href="${urlWhatsAppLoja(textoZapBloqueado)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a>
+              <a href="${urlWhatsAppLoja(textoZapBloqueado)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira </a>
             </div>`;
           if (btnEnviar) {
             btnEnviar.disabled = true;
@@ -2371,7 +2371,7 @@
           alertaBox.innerHTML = `
             <div>&#9200; <strong>Atenção ao prazo curto:</strong> a data escolhida tem <strong>menos de 48 horas</strong> de antecedência. Você pode enviar o pedido e confirmar disponibilidade com a confeiteira no WhatsApp.</div>
             <div class="alerta-prazo-acoes">
-              <a href="${urlWhatsAppLoja(textoZapUrgente)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Confirmar Prazo no Zap</a>
+              <a href="${urlWhatsAppLoja(textoZapUrgente)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Confirmar Prazo com a confeiteira</a>
             </div>`;
           if (btnEnviar) {
             btnEnviar.disabled = false;
@@ -3393,8 +3393,8 @@
             </td>
             <td style="display:flex; flex-direction:column; gap:5px;">
               ${aguardandoConf
-                ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>
-                   <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar Zap</button>`
+                ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar cliente</button>
+                   <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar cliente</button>`
                 : (e.status === "Recusado" && foneCliente
                     ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusaZap}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128242; Reenviar Aviso Recusa</a>`
                     : (!canceladoOuRecusado && foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.check} Avisar Confirmação</a>` : ""))}
