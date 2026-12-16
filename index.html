@@ -1506,6 +1506,48 @@
       return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO);
     }
 
+    const PROCESSOS_PADRAO_CARDAPIO = {
+      101: ['Definir cardápio da ceia e porções', 'Separar insumos e embalagens', 'Preparar pratos e sobremesas', 'Conferir entrega/retirada'],
+      102: ['Assar e rechear massas', 'Alisar e decorar bolo', 'Aplicar topper/finalização', 'Embalar na caixa e despachar'],
+      103: ['Preparar base e recheio da travessa', 'Montar e levar à refrigeração', 'Finalizar cobertura e embalar'],
+      104: ['Preparar massa dos doces', 'Enrolar e banhar/confeitar', 'Organizar nas forminhas e caixa'],
+      105: ['Preparar massa e recheio', 'Modelar salgados', 'Assar ou fritar', 'Embalar para entrega/retirada']
+    };
+
+    const CATALOGO_PADRAO_INDEX = [
+      { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
+      { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
+      { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
+      { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
+      { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
+    ];
+
+    var db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
+      opcoesCardapio: CATALOGO_PADRAO_INDEX.slice(),
+      insumos: [
+        { id: 1, nome: 'Leite Condensado', unidade: 'g', qtdEmb: 395, preco: 6.50, atual: 5, min: 3 },
+        { id: 2, nome: 'Creme de Leite', unidade: 'g', qtdEmb: 200, preco: 3.80, atual: 2, min: 4 },
+        { id: 3, nome: 'Chocolate em Pó 50%', unidade: 'g', qtdEmb: 500, preco: 22.00, atual: 1, min: 2 }
+      ],
+      encomendas: [],
+      producao: [],
+      compras: [],
+      receitas: [],
+      financeiro: [],
+      datasBloqueadas: []
+    };
+
+    if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) {
+      db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
+    }
+    db.opcoesCardapio = db.opcoesCardapio.map(op => ({
+      ...op,
+      processos: Array.isArray(op.processos) && op.processos.length
+        ? op.processos
+        : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
+    }));
+    if (!db.datasBloqueadas) db.datasBloqueadas = [];
+
     let modoAdmin = false;
     let totalEncomendasVistas = Array.isArray(db.encomendas) ? db.encomendas.length : 0;
     let contadorNovosPedidosNaoLidos = 0;
@@ -1521,7 +1563,7 @@
           audioCtxAlerta.resume().catch(() => {});
         }
         const agora = audioCtxAlerta.currentTime;
-        const notas = [587.33, 880.0]; // Ré5 -> Lá5 (campainha suave)
+        const notas = [587.33, 880.0];
         notas.forEach((freq, idx) => {
           const osc = audioCtxAlerta.createOscillator();
           const gain = audioCtxAlerta.createGain();
@@ -1592,6 +1634,7 @@
       totalEncomendasVistas = qtdAtual;
       snapshotInicialRecebido = true;
     }
+
     let ultimoReciboTexto = "";
     let ultimoDadosEvento = null;
     let deferredPromptPWA = null;
@@ -1724,44 +1767,6 @@
       }, 60000);
     }
 
-    const PROCESSOS_PADRAO_CARDAPIO = {
-      101: ['Definir cardápio da ceia e porções', 'Separar insumos e embalagens', 'Preparar pratos e sobremesas', 'Conferir entrega/retirada'],
-      102: ['Assar e rechear massas', 'Alisar e decorar bolo', 'Aplicar topper/finalização', 'Embalar na caixa e despachar'],
-      103: ['Preparar base e recheio da travessa', 'Montar e levar à refrigeração', 'Finalizar cobertura e embalar'],
-      104: ['Preparar massa dos doces', 'Enrolar e banhar/confeitar', 'Organizar nas forminhas e caixa'],
-      105: ['Preparar massa e recheio', 'Modelar salgados', 'Assar ou fritar', 'Embalar para entrega/retirada']
-    };
-
-    var db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
-      opcoesCardapio: [
-        { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
-        { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
-        { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
-        { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
-        { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
-      ],
-      insumos: [
-        { id: 1, nome: 'Leite Condensado', unidade: 'g', qtdEmb: 395, preco: 6.50, atual: 5, min: 3 },
-        { id: 2, nome: 'Creme de Leite', unidade: 'g', qtdEmb: 200, preco: 3.80, atual: 2, min: 4 },
-        { id: 3, nome: 'Chocolate em Pó 50%', unidade: 'g', qtdEmb: 500, preco: 22.00, atual: 1, min: 2 }
-      ],
-      encomendas: [],
-      producao: [],
-      compras: [],
-      receitas: [],
-      financeiro: [],
-      datasBloqueadas: []
-    };
-
-    if (!db.opcoesCardapio) db.opcoesCardapio = [];
-    db.opcoesCardapio = db.opcoesCardapio.map(op => ({
-      ...op,
-      processos: Array.isArray(op.processos) && op.processos.length
-        ? op.processos
-        : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
-    }));
-    if (!db.datasBloqueadas) db.datasBloqueadas = [];
-
     let ingredientesTemp = [];
 
     function salvarDB() {
@@ -1815,19 +1820,31 @@
         : '🛍️ Retirada no Local';
 
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
-        ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
-        : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
+        ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('
+')
+        : '  1. Preparar pedido conforme especificações
+  2. Embalar e conferir entrega/retirada';
 
       return (
-        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
-        `${LINHA_TOPO}\n` +
-        `• *Cliente:* ${dados.cliente}\n` +
-        `• *Telefone:* ${dados.contato}\n` +
-        `• *Para onde é:* ${destino}\n` +
-        `• *Data/Hora:* ${dados.dataEntStr}\n` +
-        `• *Pedido:* ${dados.produto}\n\n` +
-        `🛠️ *PROCESSOS DO PEDIDO:*\n` +
-        `${processosLista}\n` +
+        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*
+` +
+        `${LINHA_TOPO}
+` +
+        `• *Cliente:* ${dados.cliente}
+` +
+        `• *Telefone:* ${dados.contato}
+` +
+        `• *Para onde é:* ${destino}
+` +
+        `• *Data/Hora:* ${dados.dataEntStr}
+` +
+        `• *Pedido:* ${dados.produto}
+
+` +
+        `🛠️ *PROCESSOS DO PEDIDO:*
+` +
+        `${processosLista}
+` +
         `${LINHA_TOPO}`
       );
     }
@@ -1839,30 +1856,55 @@
 
       const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
         ? `• *Pagamento:* Combinado diretamente com a confeiteira`
-        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n` +
+        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}
+` +
           `• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
 
       return (
-        `🧾 *RECIBO DE ENCOMENDA*\n` +
-        `🧁 *Doce Gastronomia*\n\n` +
-        `${LINHA_TOPO}\n` +
-        `👤 *DADOS DO PEDIDO*\n` +
-        `${LINHA_TITULO}\n` +
-        `• *Cliente:* ${dados.cliente}\n` +
-        `• *Itens:* ${dados.produto}\n\n` +
-        `${LINHA_TOPO}\n` +
-        `📅 *ENTREGA & PAGAMENTO*\n` +
-        `${LINHA_TITULO}\n` +
-        `• *Data e Hora:* ${dados.dataEntStr}\n` +
-        `${linhaEntrega}\n` +
-        `${linhaPagamento}\n\n` +
-        `${LINHA_TOPO}\n` +
-        `💰 *RESUMO FINANCEIRO*\n` +
-        `${LINHA_TITULO}\n` +
-        `• *Valor Total:* ${formatarMoeda(dados.total)}\n` +
-        `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*\n\n` +
-        `${LINHA_TOPO}\n` +
-        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
+        `🧾 *RECIBO DE ENCOMENDA*
+` +
+        `🧁 *Doce Gastronomia*
+
+` +
+        `${LINHA_TOPO}
+` +
+        `👤 *DADOS DO PEDIDO*
+` +
+        `${LINHA_TITULO}
+` +
+        `• *Cliente:* ${dados.cliente}
+` +
+        `• *Itens:* ${dados.produto}
+
+` +
+        `${LINHA_TOPO}
+` +
+        `📅 *ENTREGA & PAGAMENTO*
+` +
+        `${LINHA_TITULO}
+` +
+        `• *Data e Hora:* ${dados.dataEntStr}
+` +
+        `${linhaEntrega}
+` +
+        `${linhaPagamento}
+
+` +
+        `${LINHA_TOPO}
+` +
+        `💰 *RESUMO FINANCEIRO*
+` +
+        `${LINHA_TITULO}
+` +
+        `• *Valor Total:* ${formatarMoeda(dados.total)}
+` +
+        `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*
+
+` +
+        `${LINHA_TOPO}
+` +
+        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._
+` +
         `✅ Pedido registrado com sucesso! Obrigada pela preferência. 🤍`
       );
     }
@@ -1873,24 +1915,47 @@
         : `• *🛍️ Retirada no Local*`;
 
       return (
-        `🔔 *LEMBRETE DE ENCOMENDA*\n` +
-        `🧁 *Doce Gastronomia*\n\n` +
-        `Olá, *${dados.cliente}*! Tudo bem? ✨\n` +
-        `Passando para confirmar sua encomenda na nossa programação:\n\n` +
-        `${LINHA_TOPO}\n` +
-        `📦 *SEU PEDIDO*\n` +
-        `${LINHA_TITULO}\n` +
-        `• *Itens:* ${dados.produto}\n` +
-        `• *Data e Hora:* 📅 *${dados.dataEntStr}*\n` +
-        `${linhaEntrega}\n\n` +
-        `${LINHA_TOPO}\n` +
-        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
-        `${LINHA_TITULO}\n` +
-        `• *Vencimento na entrega:* *${dados.dataPagStr}*\n` +
-        `• *Saldo restante:* *${formatarMoeda(dados.falta)}*\n\n` +
-        `${LINHA_TOPO}\n` +
-        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
-        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
+        `🔔 *LEMBRETE DE ENCOMENDA*
+` +
+        `🧁 *Doce Gastronomia*
+
+` +
+        `Olá, *${dados.cliente}*! Tudo bem? ✨
+` +
+        `Passando para confirmar sua encomenda na nossa programação:
+
+` +
+        `${LINHA_TOPO}
+` +
+        `📦 *SEU PEDIDO*
+` +
+        `${LINHA_TITULO}
+` +
+        `• *Itens:* ${dados.produto}
+` +
+        `• *Data e Hora:* 📅 *${dados.dataEntStr}*
+` +
+        `${linhaEntrega}
+
+` +
+        `${LINHA_TOPO}
+` +
+        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*
+` +
+        `${LINHA_TITULO}
+` +
+        `• *Vencimento na entrega:* *${dados.dataPagStr}*
+` +
+        `• *Saldo restante:* *${formatarMoeda(dados.falta)}*
+
+` +
+        `${LINHA_TOPO}
+` +
+        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}
+` +
+        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._
+
+` +
         `Qualquer dúvida, estou à disposição! 🤍`
       );
     }
@@ -2056,8 +2121,11 @@
     }
 
     function renderizarCatalogoCliente() {
+      const listaProdutos = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+        ? db.opcoesCardapio
+        : CATALOGO_PADRAO_INDEX;
       const grid = document.getElementById('catalogoClienteGrid');
-      grid.innerHTML = db.opcoesCardapio.map(op => `
+      grid.innerHTML = listaProdutos.map(op => `
         <div class="opcao-item" id="cardOp_${op.id}">
           <div class="opcao-topo">
             <div style="display:flex; gap:8px; align-items:flex-start;">
@@ -2094,7 +2162,6 @@
       atualizarParcelasAutomaticas();
     }
 
-    
     function enviarPedidoCliente(e) {
       e.preventDefault();
       const escolhidos = [];
@@ -2296,7 +2363,8 @@
         `LOCATION:${ultimoDadosEvento.endereco || 'Doce Gastronomia'}`,
         'END:VEVENT',
         'END:VCALENDAR'
-      ].join('\n');
+      ].join('
+');
 
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -2340,7 +2408,8 @@
           return `"${String(op.nome).replace(/"/g, '""')}";"${String(op.desc || '').replace(/"/g, '""')}";"${Number(op.preco).toFixed(2).replace('.', ',')}";"${procs.replace(/"/g, '""')}"`;
         })
       ];
-      const csv = '\uFEFF' + linhas.join('\n');
+      const csv = '﻿' + linhas.join('
+');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2358,7 +2427,8 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         const texto = e.target.result;
-        const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== '');
+        const linhas = texto.split(/?
+/).filter(l => l.trim() !== '');
         if (linhas.length < 2) {
           alert('A planilha parece vazia.');
           return;
@@ -2381,7 +2451,10 @@
         if (novosProdutos.length > 0) {
           db.opcoesCardapio = novosProdutos;
           salvarDB();
-          alert(`${novosProdutos.length} produto(s) importado(s) com sucesso!`);
+          if (typeof window.sincronizarCatalogoFirestore === 'function') {
+            window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+          }
+          alert(`${novosProdutos.length} produto(s) importado(s) e sincronizado(s) com sucesso!`);
         }
         event.target.value = '';
       };
@@ -2401,11 +2474,17 @@
       });
       e.target.reset();
       salvarDB();
+      if (typeof window.sincronizarCatalogoFirestore === 'function') {
+        window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+      }
     }
 
     function removerOpcaoCardapio(id) {
       db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
       salvarDB();
+      if (typeof window.sincronizarCatalogoFirestore === 'function') {
+        window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+      }
     }
 
     function salvarEncomenda(e) {
@@ -2558,7 +2637,8 @@
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
 
-      const csv = '\uFEFF' + [cabecalho.join(';'), ...linhas].join('\n');
+      const csv = '﻿' + [cabecalho.join(';'), ...linhas].join('
+');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3033,6 +3113,9 @@
       reader.onload = function(e) {
         try {
           db = JSON.parse(e.target.result);
+          if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) {
+            db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
+          }
           salvarDB();
           alert('Dados restaurados com sucesso!');
         } catch (err) {
@@ -3079,8 +3162,19 @@
 
     const firestoreDB = getFirestore(app);
     const encomendasCol = collection(firestoreDB, "encomendas");
+    const catalogoDocRef = doc(firestoreDB, "catalogo", "cardapio_atual");
 
-    // Salva / sincroniza encomenda no Firestore
+    window.sincronizarCatalogoFirestore = async function(listaProdutos) {
+      const itens = (Array.isArray(listaProdutos) && listaProdutos.length > 0)
+        ? listaProdutos
+        : CATALOGO_PADRAO_INDEX.slice();
+      try {
+        await setDoc(catalogoDocRef, { itens, atualizadoEm: Date.now() }, { merge: true });
+      } catch (err) {
+        console.warn("Erro ao sincronizar catálogo no Firestore:", err);
+      }
+    };
+
     window.sincronizarEncomendaFirestore = async function(encomenda) {
       if (!encomenda || !encomenda.id) return;
       try {
@@ -3090,7 +3184,6 @@
       }
     };
 
-    // Remove encomenda do Firestore
     window.removerEncomendaFirestore = async function(id) {
       if (!id) return;
       try {
@@ -3100,7 +3193,6 @@
       }
     };
 
-    // Envelopa enviarPedidoCliente para persistir também no Firestore
     const originalEnviarPedidoCliente = window.enviarPedidoCliente;
     if (typeof originalEnviarPedidoCliente === "function") {
       window.enviarPedidoCliente = function(e) {
@@ -3111,7 +3203,6 @@
       };
     }
 
-    // Envelopa salvarEncomenda para persistir também no Firestore
     const originalSalvarEncomenda = window.salvarEncomenda;
     if (typeof originalSalvarEncomenda === "function") {
       window.salvarEncomenda = function(e) {
@@ -3122,7 +3213,6 @@
       };
     }
 
-    // Envelopa excluirEncomenda para remover também no Firestore
     const originalExcluirEncomenda = window.excluirEncomenda;
     if (typeof originalExcluirEncomenda === "function") {
       window.excluirEncomenda = function(id) {
@@ -3132,7 +3222,26 @@
       };
     }
 
-    // Escuta alterações em tempo real na coleção "encomendas"
+    onSnapshot(catalogoDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const dadosCat = docSnap.data();
+        if (Array.isArray(dadosCat.itens) && dadosCat.itens.length > 0) {
+          db.opcoesCardapio = dadosCat.itens.map(op => ({
+            ...op,
+            processos: Array.isArray(op.processos) && op.processos.length
+              ? op.processos
+              : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
+          }));
+          localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+          if (typeof atualizarTudo === "function") {
+            atualizarTudo();
+          }
+        }
+      }
+    }, (err) => {
+      console.warn("Firestore catalogo onSnapshot aguardando permissão ou rede:", err);
+    });
+
     const qEncomendas = query(encomendasCol, orderBy("id", "asc"));
     onSnapshot(qEncomendas, (snapshot) => {
       const listaRemota = [];
@@ -3140,7 +3249,12 @@
         listaRemota.push(docSnap.data());
       });
 
+      const produtosPreservados = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+        ? db.opcoesCardapio
+        : CATALOGO_PADRAO_INDEX.slice();
+
       db.encomendas = listaRemota;
+      db.opcoesCardapio = produtosPreservados;
       localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
       verificarNovosPedidosNoEstado();
       if (typeof atualizarTudo === "function") {
