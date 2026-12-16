@@ -876,6 +876,22 @@
         padding: 0 !important;
       }
 
+      body.imprimindo-recibo-admin #telaClienteWrapper {
+        display: none !important;
+      }
+
+      body.imprimindo-recibo-admin #areaAdminWrapper {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body.imprimindo-recibo-admin #alertaNovoPedidoBanner,
+      body.imprimindo-recibo-admin #menuNav,
+      body.imprimindo-recibo-admin #adminMain {
+        display: none !important;
+      }
+
       #telaClienteWrapper {
         display: block !important;
         max-width: 100% !important;
@@ -890,7 +906,8 @@
         background: #FFFFFF !important;
       }
 
-      #boxReciboCliente {
+      #boxReciboCliente.ativo,
+      body.imprimindo-recibo-admin #boxReciboConfeiteiraPrint.ativo {
         display: block !important;
         position: relative !important;
         margin: 0 auto !important;
@@ -905,7 +922,8 @@
         break-inside: avoid !important;
       }
 
-      #boxReciboCliente > div:last-child {
+      #boxReciboCliente > div:last-child,
+      #boxReciboConfeiteiraPrint > div:last-child {
         display: none !important;
       }
     }
@@ -1129,13 +1147,29 @@
           <a id="btnEnviarParaMimWpp" target="_blank" rel="noopener" class="btn btn-rosa btn-sm">&#128587; Enviar Cópia p/ Meu WhatsApp</a>
           <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">&#128203; Copiar Recibo</button>
           <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">&#128197; Salvar na Agenda (.ics)</button>
-          <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">&#128424; Imprimir / PDF</button>
+          <button type="button" class="btn btn-marrom btn-sm" onclick="imprimirReciboCliente()">&#128424; Imprimir / PDF</button>
         </div>
       </div>
     </div>
   </main>
 
   <div id="areaAdminWrapper">
+    <div id="boxReciboConfeiteiraPrint" class="recibo-cliente" style="max-width:1120px; margin:14px auto 0;">
+      <div class="recibo-brand-topo">
+        <img class="recibo-wm" src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
+        <img class="recibo-selo" src="./logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
+      </div>
+      <h3 style="color:var(--marrom); margin-bottom:8px;">&#129534; Recibo da Encomenda — Doce Gastronomia</h3>
+      <div id="reciboConfeiteiraConteudo"></div>
+      <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:10px;">
+        &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">&#128424; Imprimir Agora</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="fecharReciboConfeiteira()">&#10005; Fechar Recibo</button>
+      </div>
+    </div>
+
     <div id="alertaNovoPedidoBanner" class="novo-pedido-banner" role="alert">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span style="font-size:1.35rem;">&#128276;</span>
@@ -1824,6 +1858,46 @@
     let deferredPromptPWA = null;
     let swRegistrationRef = null;
 
+    function imprimirReciboCliente() {
+      document.body.classList.remove('imprimindo-recibo-admin');
+      window.print();
+    }
+
+    function imprimirReciboEncomenda(id) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (!enc) return;
+
+      const falta = Math.max(0, enc.total - enc.sinal);
+      const dataEntStr = new Date(enc.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const dataPagStr = formatarDataSimples(enc.dataPagamento || enc.data);
+      const mod = enc.modalidade || 'Retirada no Local';
+      const tipoPag = enc.tipoPagamento || '50_50';
+
+      document.getElementById('reciboConfeiteiraConteudo').innerHTML = `
+        <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
+        <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || '-'}</span></div>
+        <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
+        <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
+        <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
+        <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
+        <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
+        <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
+        <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
+        ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
+      `;
+
+      const box = document.getElementById('boxReciboConfeiteiraPrint');
+      box.classList.add('ativo');
+      document.body.classList.add('imprimindo-recibo-admin');
+      window.print();
+    }
+
+    function fecharReciboConfeiteira() {
+      document.body.classList.remove('imprimindo-recibo-admin');
+      const box = document.getElementById('boxReciboConfeiteiraPrint');
+      if (box) box.classList.remove('ativo');
+    }
+
     function appJaEstaInstalado() {
       return (
         window.matchMedia('(display-mode: standalone)').matches ||
@@ -2211,6 +2285,7 @@
 
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
+      document.body.classList.remove('imprimindo-recibo-admin');
       document.getElementById('loginConfeiteiraModal').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'none';
       document.getElementById('areaAdminWrapper').style.display = 'block';
@@ -2224,6 +2299,9 @@
 
     function desativarInterfaceAdmin() {
       modoAdmin = false;
+      document.body.classList.remove('imprimindo-recibo-admin');
+      const boxRecAdmin = document.getElementById('boxReciboConfeiteiraPrint');
+      if (boxRecAdmin) boxRecAdmin.classList.remove('ativo');
       document.getElementById('areaAdminWrapper').style.display = 'none';
       document.getElementById('bottomScrollBar').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'block';
@@ -2487,6 +2565,7 @@
       ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
       document.getElementById('btnEnviarReciboWpp').href = urlConfeiteira;
       document.getElementById('btnEnviarParaMimWpp').href = urlPropriaCliente;
+      document.body.classList.remove('imprimindo-recibo-admin');
       document.getElementById('boxReciboCliente').classList.add('ativo');
 
       e.target.reset();
@@ -3168,6 +3247,7 @@
                 </div>
               </td>
               <td style="display:flex; flex-direction:column; gap:5px;">
+                <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
                 ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
                 ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
                 ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar 50%</button>` : ''}
