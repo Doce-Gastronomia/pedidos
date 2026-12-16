@@ -178,8 +178,8 @@
     .recibo-linha:last-child { border-bottom: none; }
     .aviso-privacidade { background: var(--rosa-claro); border-left: 4px solid var(--rosa-escuro); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
 
-    .acoes-form-cliente { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10px; align-items: stretch; }
-    .acoes-form-cliente .btn { flex: 1 1 0; min-width: 0; padding: 11px 12px; font-size: 0.86rem; white-space: nowrap; }
+ .acoes-form-cliente { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.acoes-form-cliente .btn { flex: 1 1 140px; min-width: 0; padding: 11px 12px; font-size: 0.86rem; white-space: normal; line-height: 1.25; text-align: center; }
 
     .checklist-box { background: var(--fundo); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 0.78rem; }
     .checklist-box label { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; cursor: pointer; }
@@ -255,8 +255,7 @@
       .backup-actions { width: 100%; justify-content: flex-start; }
       .backup-actions .btn-outline { font-size: 0.74rem; padding: 5px 8px; }
       .card-stat .valor { font-size: 1.3rem; }
-      .acoes-form-cliente { gap: 8px; }
-      .acoes-form-cliente .btn { padding: 10px 8px; font-size: 0.8rem; }
+   
     }
 
     .vitrine-brand-hero { background: #FFF8F5; border: 1.5px solid #EBDCD5; border-radius: 16px; padding: 18px 16px 14px; margin-bottom: 16px; text-align: center; box-shadow: 0 2px 8px rgba(78, 52, 46, 0.06); }
@@ -565,9 +564,10 @@
             </p>
           </div>
 
-          <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
-            &#8505; Entrega e retirada padrão: <strong>terça a sábado, das 9h às 17h</strong>. Para outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.
-          </p>
+         <div id="avisoCombinacaoDireta" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--borda); font-size:0.8rem; color:var(--marrom-claro);">
+            <span>&#8505; Atendimento padrão: <strong>terça a sábado, das 9h às 17h</strong>.</span>
+            <a href="https://api.whatsapp.com/send?phone=558197012935&text=Ol%C3%A1!%20Gostaria%20de%20combinar%20outro%20hor%C3%A1rio%20de%20retirada%2Fentrega." target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Outro horário? Fale com a Confeiteira</a>
+          </div>
         </div>
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
@@ -3528,14 +3528,25 @@
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "SUA_API_KEY_AQUI",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJETO_ID",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
-    };
+ // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
+
+authDomain: "doce-gastronomia-2ce46.firebaseapp.com",
+
+projectId: "doce-gastronomia-2ce46",
+
+storageBucket: "doce-gastronomia-2ce46.firebasestorage.app",
+
+messagingSenderId: "453882705937",
+
+appId: "1:453882705937:web:8ae3aaa51a1406cb8b19b0",
+
+measurementId: "G-E24Q73C2LW"
+
+}; 
 
     const firebaseConfigurado = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("SUA_API_KEY");
     let app = null, auth = null, firestore = null;
