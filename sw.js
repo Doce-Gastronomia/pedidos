@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doce-gastronomia-cache-v3';
+const CACHE_NAME = 'doce-gastronomia-cache-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
