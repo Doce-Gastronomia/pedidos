@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_5" />
+  <link rel="manifest" href="./manifest.json?v=20261216_7" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -219,6 +219,21 @@
       margin-bottom: 18px;
     }
 
+    .card-navegavel {
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .card-navegavel:hover {
+      transform: translateY(-2px);
+      border-color: var(--menta-escuro);
+      box-shadow: 0 6px 16px rgba(78, 52, 46, 0.1);
+    }
+
+    .card-navegavel:active {
+      transform: scale(0.99);
+    }
+
     .card-stat {
       border-left: 5px solid var(--menta);
       margin-bottom: 0;
@@ -233,12 +248,24 @@
       color: var(--marrom-claro);
       text-transform: uppercase;
       margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
     }
 
     .card-stat .valor {
       font-size: 1.45rem;
       font-weight: 800;
       color: var(--marrom);
+    }
+
+    .card-acao-dica {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--menta-escuro);
     }
 
     h2.section-title {
@@ -491,6 +518,13 @@
       border-radius: 10px;
       font-size: 0.85rem;
       margin-bottom: 14px;
+    }
+
+    .acoes-form-cliente {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .checklist-box {
@@ -988,10 +1022,10 @@
     <div class="card">
       <h2 class="section-title">&#127874; Faça sua Encomenda — Escolha suas Opções</h2>
       <div class="aviso-privacidade">
-        &#128274; <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo. Outros clientes não têm acesso aos pedidos registrados aqui.
+        &#128274; <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo e seu rascunho fica salvo mesmo se você atualizar a página.
       </div>
 
-      <form onsubmit="enviarPedidoCliente(event)">
+      <form id="formPedidoCliente" onsubmit="enviarPedidoCliente(event)" oninput="salvarRascunhoCliente()">
         <label style="display:block; margin-bottom:8px;">1. Selecione os produtos e quantidades desejadas:</label>
         <div class="catalogo-grid" id="catalogoClienteGrid"></div>
 
@@ -1010,7 +1044,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Massa</label>
-            <select id="cliMassa">
+            <select id="cliMassa" onchange="salvarRascunhoCliente()">
               <option value="Baunilha / Branca">Baunilha / Branca</option>
               <option value="Chocolate 50%">Chocolate 50%</option>
               <option value="Red Velvet">Red Velvet</option>
@@ -1019,7 +1053,7 @@
           </div>
           <div class="form-group">
             <label>Recheio</label>
-            <select id="cliRecheio">
+            <select id="cliRecheio" onchange="salvarRascunhoCliente()">
               <option value="Leite Ninho">Leite Ninho</option>
               <option value="Brigadeiro Gourmet">Brigadeiro Gourmet</option>
               <option value="Ninho com Morango">Ninho com Morango</option>
@@ -1029,7 +1063,7 @@
           </div>
           <div class="form-group">
             <label>Cobertura / Finalização</label>
-            <select id="cliCobertura">
+            <select id="cliCobertura" onchange="salvarRascunhoCliente()">
               <option value="Chantininho Estabilizado">Chantininho Estabilizado</option>
               <option value="Ganache de Chocolate">Ganache de Chocolate</option>
               <option value="Calda / Confeitos">Calda / Confeitos</option>
@@ -1042,7 +1076,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Seu WhatsApp (com DDD) *</label>
-            <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM()" />
+            <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
             <label>Seu Nome Completo *</label>
@@ -1050,7 +1084,7 @@
           </div>
           <div class="form-group">
             <label>Modalidade de Recebimento *</label>
-            <select id="cliModalidade" onchange="alternarEnderecoUber()">
+            <select id="cliModalidade" onchange="alternarEnderecoUber(); salvarRascunhoCliente();">
               <option value="Retirada no Local">&#128717; Retirada no Local</option>
               <option value="Entrega pelos Parceiros da Doce">&#129309; Entrega pelos Parceiros da Doce</option>
               <option value="Entrega via Uber">&#128663; Entrega via Uber</option>
@@ -1058,11 +1092,11 @@
           </div>
           <div class="form-group">
             <label>Data e Hora Desejada *</label>
-            <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas()" />
+            <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
             <label>Condição de Pagamento</label>
-            <select id="cliTipoPagamento" onchange="atualizarParcelasAutomaticas()">
+            <select id="cliTipoPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
               <option value="50_50">Padrão: 50% na hora + 50% na entrega</option>
               <option value="combinado_confeiteira">Outra combinação (tratar direto com a confeiteira)</option>
             </select>
@@ -1111,7 +1145,10 @@
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
 
-        <button type="submit" class="btn btn-menta">&#10003; Confirmar Pedido</button>
+        <div class="acoes-form-cliente">
+          <button type="submit" class="btn btn-menta">&#10003; Confirmar Pedido</button>
+          <button type="button" class="btn btn-danger" onclick="apagarCamposCliente()">&#128465; Apagar Campos</button>
+        </div>
       </form>
 
       <div id="boxReciboCliente" class="recibo-cliente">
@@ -1164,27 +1201,31 @@
     <main id="adminMain">
       <section id="abaResumo" class="tab-section active">
         <div class="grid-cards">
-          <div class="card card-stat">
-            <h3>Saldo em Caixa</h3>
+          <div class="card card-stat card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaFinanceiro')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaFinanceiro')">
+            <h3><span>Saldo em Caixa</span> <span>→</span></h3>
             <div class="valor" id="dashSaldo">R$ 0,00</div>
+            <span class="card-acao-dica">Abrir Fluxo de Caixa →</span>
           </div>
-          <div class="card card-stat rosa">
-            <h3>Encomendas Ativas</h3>
+          <div class="card card-stat rosa card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaEncomendas')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaEncomendas')">
+            <h3><span>Encomendas Ativas</span> <span>→</span></h3>
             <div class="valor" id="dashEncomendas">0</div>
+            <span class="card-acao-dica">Abrir Encomendas →</span>
           </div>
-          <div class="card card-stat terracota">
-            <h3>2ª Parcela na Entrega (50%)</h3>
+          <div class="card card-stat terracota card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaEncomendas')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaEncomendas')">
+            <h3><span>2ª Parcela na Entrega (50%)</span> <span>→</span></h3>
             <div class="valor" id="dashAReceber">R$ 0,00</div>
+            <span class="card-acao-dica">Ver parcelas em Encomendas →</span>
           </div>
-          <div class="card card-stat marrom">
-            <h3>Na Fila de Produção</h3>
+          <div class="card card-stat marrom card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaProducao')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaProducao')">
+            <h3><span>Na Fila de Produção</span> <span>→</span></h3>
             <div class="valor" id="dashProducao">0</div>
+            <span class="card-acao-dica">Abrir Produção →</span>
           </div>
         </div>
 
         <div class="grid-cards">
-          <div class="card">
-            <h2 class="section-title">&#128197; Próximas Entregas / Uber</h2>
+          <div class="card card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaEncomendas')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaEncomendas')">
+            <h2 class="section-title"><span>&#128197; Próximas Entregas / Uber</span> <small style="font-size:0.78rem; color:var(--menta-escuro);">Ir para Encomendas →</small></h2>
             <div id="dashProximasEntregas">Nenhuma encomenda pendente.</div>
           </div>
           <div class="card">
@@ -1195,8 +1236,8 @@
             </form>
             <div id="listaDatasBloqueadas" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
           </div>
-          <div class="card">
-            <h2 class="section-title">&#9888; Alertas de Estoque Baixo</h2>
+          <div class="card card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaEstoque')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaEstoque')">
+            <h2 class="section-title"><span>&#9888; Alertas de Estoque Baixo</span> <small style="font-size:0.78rem; color:var(--menta-escuro);">Ir para Estoque →</small></h2>
             <div id="dashAlertasEstoque">&#9989; Estoque em dia!</div>
           </div>
         </div>
@@ -1620,6 +1661,8 @@
     ];
     const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
+    const CHAVE_RASCUNHO_CLIENTE = "doceRascunhoCliente";
+    const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
 
     const EMOJI_CUPCAKE = "\uD83E\uDDC1";
     const EMOJI_BOLO = "\uD83C\uDF82";
@@ -1692,6 +1735,101 @@
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
+
+    function salvarRascunhoCliente() {
+      const quantidades = {};
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const id = Number(inp.dataset.id);
+        const qtd = Math.max(0, parseInt(inp.value) || 0);
+        if (qtd > 0) quantidades[String(id)] = qtd;
+      });
+
+      const rascunho = {
+        quantidades,
+        massa: document.getElementById('cliMassa')?.value || 'Baunilha / Branca',
+        recheio: document.getElementById('cliRecheio')?.value || 'Leite Ninho',
+        cobertura: document.getElementById('cliCobertura')?.value || 'Chantininho Estabilizado',
+        contato: document.getElementById('cliContato')?.value || '',
+        nome: document.getElementById('cliNome')?.value || '',
+        modalidade: document.getElementById('cliModalidade')?.value || 'Retirada no Local',
+        dataEntrega: document.getElementById('cliDataEntrega')?.value || '',
+        tipoPagamento: document.getElementById('cliTipoPagamento')?.value || '50_50',
+        obs: document.getElementById('cliObs')?.value || '',
+        endereco: document.getElementById('cliEndereco')?.value || '',
+        referencia: document.getElementById('cliReferencia')?.value || ''
+      };
+
+      localStorage.setItem(CHAVE_RASCUNHO_CLIENTE, JSON.stringify(rascunho));
+    }
+
+    function restaurarRascunhoCliente() {
+      const bruto = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
+      if (!bruto) return;
+      try {
+        const rascunho = JSON.parse(bruto);
+        if (!rascunho || typeof rascunho !== 'object') return;
+
+        if (rascunho.quantidades && typeof rascunho.quantidades === 'object') {
+          document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+            const id = String(inp.dataset.id);
+            if (rascunho.quantidades[id] !== undefined) {
+              inp.value = String(Math.max(0, parseInt(rascunho.quantidades[id]) || 0));
+            }
+          });
+        }
+
+        if (rascunho.massa && document.getElementById('cliMassa')) document.getElementById('cliMassa').value = rascunho.massa;
+        if (rascunho.recheio && document.getElementById('cliRecheio')) document.getElementById('cliRecheio').value = rascunho.recheio;
+        if (rascunho.cobertura && document.getElementById('cliCobertura')) document.getElementById('cliCobertura').value = rascunho.cobertura;
+        if (rascunho.contato !== undefined && document.getElementById('cliContato')) document.getElementById('cliContato').value = rascunho.contato;
+        if (rascunho.nome !== undefined && document.getElementById('cliNome')) document.getElementById('cliNome').value = rascunho.nome;
+        if (rascunho.modalidade && document.getElementById('cliModalidade')) {
+          document.getElementById('cliModalidade').value = rascunho.modalidade;
+          const mod = rascunho.modalidade;
+          const box = document.getElementById('boxEnderecoUber');
+          const endInput = document.getElementById('cliEndereco');
+          const guia = document.getElementById('textoGuiaEntrega');
+          const btnUber = document.getElementById('btnAbrirAppUberBox');
+          if (precisaEnderecoEntrega(mod) && box && endInput) {
+            box.classList.add('ativo');
+            endInput.required = true;
+            if (mod === 'Entrega pelos Parceiros da Doce') {
+              if (guia) guia.innerHTML = `${EMOJI_PARCEIRO} <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.`;
+              if (btnUber) btnUber.style.display = 'none';
+            } else {
+              if (guia) guia.innerHTML = `${EMOJI_CARRO} <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.`;
+              if (btnUber) btnUber.style.display = 'inline-flex';
+            }
+          }
+        }
+        if (rascunho.dataEntrega !== undefined && document.getElementById('cliDataEntrega')) {
+          document.getElementById('cliDataEntrega').value = rascunho.dataEntrega;
+        }
+        if (rascunho.tipoPagamento && document.getElementById('cliTipoPagamento')) {
+          document.getElementById('cliTipoPagamento').value = rascunho.tipoPagamento;
+        }
+        if (rascunho.obs !== undefined && document.getElementById('cliObs')) document.getElementById('cliObs').value = rascunho.obs;
+        if (rascunho.endereco !== undefined && document.getElementById('cliEndereco')) document.getElementById('cliEndereco').value = rascunho.endereco;
+        if (rascunho.referencia !== undefined && document.getElementById('cliReferencia')) document.getElementById('cliReferencia').value = rascunho.referencia;
+
+        recalcularEscolhaCliente();
+      } catch (_) {}
+    }
+
+    function limparRascunhoCliente() {
+      localStorage.removeItem(CHAVE_RASCUNHO_CLIENTE);
+    }
+
+    function apagarCamposCliente() {
+      const form = document.getElementById('formPedidoCliente');
+      if (form) form.reset();
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        inp.value = '0';
+      });
+      alternarEnderecoUber();
+      recalcularEscolhaCliente();
+      limparRascunhoCliente();
+    }
 
     function dispararSomAlertaNovoPedido() {
       try {
@@ -1828,6 +1966,10 @@
       window.print();
     }
 
+    function ehTelaCelular() {
+      return window.innerWidth <= 600 || /android|iphone|ipad|ipod|mobile/i.test(window.navigator.userAgent || '');
+    }
+
     function imprimirReciboEncomenda(id) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -1839,22 +1981,33 @@
       const tipoPag = enc.tipoPagamento || '50_50';
       const baseUrl = new URL('./', window.location.href).href;
 
-      const popup = window.open(
-        '',
-        'ReciboConfeiteiraPopup',
-        'width=540,height=720,scrollbars=yes,resizable=yes'
-      );
+      const noCelular = ehTelaCelular();
+      const larguraPopup = noCelular ? Math.max(screen.availWidth || window.innerWidth, 360) : 560;
+      const alturaPopup = noCelular ? Math.max(screen.availHeight || window.innerHeight, 640) : 740;
+      const specsPopup = noCelular
+        ? `left=0,top=0,width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes,fullscreen=yes`
+        : `width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes`;
+
+      const popup = window.open('', 'ReciboConfeiteiraPopup', specsPopup);
 
       if (!popup) {
         alert('O navegador bloqueou a janela pop-up. Permita pop-ups para este site e clique em Imprimir novamente.');
         return;
       }
 
+      try {
+        if (noCelular && popup.moveTo && popup.resizeTo) {
+          popup.moveTo(0, 0);
+          popup.resizeTo(screen.availWidth || window.innerWidth, screen.availHeight || window.innerHeight);
+        }
+      } catch (_) {}
+
       popup.document.open();
       popup.document.write(`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Recibo — ${enc.cliente}</title>
   <style>
     * {
@@ -1865,18 +2018,27 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    body {
-      background: #FAF7F5;
+    html, body {
+      background: #E8F6F1;
       color: #3E2723;
+      min-height: 100vh;
+      width: 100%;
+    }
+    body {
       padding: 18px;
     }
     .recibo-popup-card {
       background: #E8F6F1;
       border: 2px dashed #459A81;
       border-radius: 14px;
-      padding: 16px;
-      max-width: 520px;
+      padding: 18px;
+      max-width: 560px;
+      width: 100%;
       margin: 0 auto;
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .recibo-brand-topo {
       display: flex;
@@ -1901,34 +2063,36 @@
     h3 {
       color: #4E342E;
       margin-bottom: 10px;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
     }
     .recibo-linha {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      padding: 6px 0;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(78, 52, 46, 0.14);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
     }
     .aviso-rodape {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: #795548;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .acoes-popup {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-top: 14px;
+      margin-top: 16px;
     }
     .btn-pop {
-      padding: 9px 14px;
+      padding: 12px 16px;
       border: none;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.92rem;
       cursor: pointer;
+      flex: 1;
+      min-width: 130px;
     }
     .btn-imprimir-pop {
       background: #4E342E;
@@ -1938,16 +2102,40 @@
       background: #FFEBEE;
       color: #C62828;
     }
-    @media print {
+    @media (max-width: 600px) {
       body {
+        padding: 0;
+        background: #E8F6F1;
+      }
+      .recibo-popup-card {
+        max-width: 100%;
+        width: 100vw;
+        min-height: 100vh;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 18px 16px 24px;
+      }
+      .recibo-linha {
+        font-size: 1rem;
+        padding: 10px 0;
+      }
+    }
+    @media print {
+      html, body {
         background: #FFFFFF !important;
         padding: 0 !important;
+        min-height: 0 !important;
       }
       .recibo-popup-card {
         background: #FFFFFF !important;
         border: 2px dashed #459A81 !important;
+        border-radius: 14px !important;
         max-width: 100% !important;
+        width: 100% !important;
+        min-height: 0 !important;
         margin: 0 !important;
+        padding: 16px !important;
       }
       .acoes-popup {
         display: none !important;
@@ -1957,24 +2145,26 @@
 </head>
 <body>
   <div class="recibo-popup-card">
-    <div class="recibo-brand-topo">
-      <img class="recibo-wm" src="${baseUrl}wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
-      <img class="recibo-selo" src="${baseUrl}logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
+    <div>
+      <div class="recibo-brand-topo">
+        <img class="recibo-wm" src="${baseUrl}wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
+        <img class="recibo-selo" src="${baseUrl}logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
+      </div>
+      <h3>&#129534; Recibo da Encomenda — Doce Gastronomia</h3>
+      <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
+      <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || '-'}</span></div>
+      <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
+      <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
+      <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
+      <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
+      <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
+      <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
+      <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
+      ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
+      <p class="aviso-rodape">
+        &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+      </p>
     </div>
-    <h3>&#129534; Recibo da Encomenda — Doce Gastronomia</h3>
-    <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
-    <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || '-'}</span></div>
-    <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
-    <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
-    <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
-    <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
-    <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
-    <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
-    <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
-    ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
-    <p class="aviso-rodape">
-      &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
-    </p>
     <div class="acoes-popup">
       <button type="button" class="btn-pop btn-imprimir-pop" onclick="window.print()">&#128424; Imprimir</button>
       <button type="button" class="btn-pop btn-fechar-pop" onclick="window.close()">&#10005; Fechar</button>
@@ -2055,6 +2245,12 @@
     }
 
     function acionarRecargaAtualizacao() {
+      if (typeof salvarRascunhoCliente === 'function' && !modoAdmin) {
+        salvarRascunhoCliente();
+      }
+      if (modoAdmin) {
+        sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, '1');
+      }
       const banner = document.getElementById('autoUpdateBanner');
       if (banner) banner.classList.add('ativo');
       setTimeout(() => {
@@ -2077,7 +2273,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_5').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_7').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2301,6 +2497,7 @@
       if (!inp) return;
       inp.value = Math.max(0, (parseInt(inp.value) || 0) + delta);
       recalcularEscolhaCliente();
+      salvarRascunhoCliente();
     }
 
     function precisaEnderecoEntrega(mod) {
@@ -2373,11 +2570,12 @@
 
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
+      sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || '1');
       document.getElementById('loginConfeiteiraModal').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'none';
       document.getElementById('areaAdminWrapper').style.display = 'block';
       document.getElementById('bottomScrollBar').classList.add('ativo');
-      document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado})`;
+      document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado || 'Ativa'})`;
       document.getElementById('btnToggleAdmin').innerText = 'Voltar p/ Tela do Cliente';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
       solicitarPermissaoNotificacaoSistema();
@@ -2386,12 +2584,14 @@
 
     function desativarInterfaceAdmin() {
       modoAdmin = false;
+      sessionStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
       document.getElementById('areaAdminWrapper').style.display = 'none';
       document.getElementById('bottomScrollBar').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'block';
       document.getElementById('badgeModo').innerText = 'Cliente';
       document.getElementById('btnToggleAdmin').innerText = 'Área da Confeiteira';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+      restaurarRascunhoCliente();
     }
 
     function abrirModalLoginConfeiteira() {
@@ -2456,7 +2656,7 @@
             <label style="font-size:0.78rem;">Qtd:</label>
             <div class="qtd-btns">
               <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
-              <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente()" />
+              <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente(); salvarRascunhoCliente();" />
               <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
             </div>
           </div>
@@ -2653,6 +2853,7 @@
       boxRecibo.classList.add('ativo');
 
       e.target.reset();
+      limparRascunhoCliente();
       alternarEnderecoUber();
       recalcularEscolhaCliente();
       boxRecibo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3220,7 +3421,11 @@
     }
 
     function atualizarTudo() {
+      const rascunhoAtual = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
       renderizarCatalogoCliente();
+      if (rascunhoAtual) {
+        restaurarRascunhoCliente();
+      }
 
       document.getElementById('listaOpcoesAdmin').innerHTML = db.opcoesCardapio.map(op => {
         const qtdProc = Array.isArray(op.processos) ? op.processos.length : 0;
@@ -3474,7 +3679,12 @@
     document.getElementById('finData').value = hojeISO();
     inicializarCardInstalacao();
     atualizarTudo();
+    restaurarRascunhoCliente();
     atualizarParcelasAutomaticas();
+    const sessaoSalvaConfeiteira = sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
+    if (sessaoSalvaConfeiteira) {
+      ativarInterfaceAdmin(sessaoSalvaConfeiteira === '1' ? 'Confeiteira' : sessaoSalvaConfeiteira);
+    }
   </script>
 
   <script type="module">
@@ -3517,6 +3727,7 @@
 
     let unsubscribeEncomendas = null;
     let usuarioAutorizadoAtual = null;
+    let authStateInicialResolvido = false;
 
     function emailEhAutorizado(email) {
       if (!email) return false;
@@ -3566,16 +3777,21 @@
       if (user && emailEhAutorizado(user.email)) {
         usuarioAutorizadoAtual = user;
         iniciarListenerEncomendasAutorizado();
+        if (sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA) && !modoAdmin) {
+          ativarInterfaceAdmin(user.email);
+        }
       } else {
         usuarioAutorizadoAtual = null;
         pararListenerEncomendas();
         if (user && !emailEhAutorizado(user.email)) {
           signOut(auth).catch(() => {});
         }
-        if (modoAdmin) {
+        const tinhaSessaoConfeiteira = Boolean(sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA));
+        if (authStateInicialResolvido && modoAdmin && !tinhaSessaoConfeiteira) {
           desativarInterfaceAdmin();
         }
       }
+      authStateInicialResolvido = true;
     });
 
     window.autenticarConfeiteiraFirebase = async function(e) {
