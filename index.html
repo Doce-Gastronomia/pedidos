@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_7" />
+  <link rel="manifest" href="./manifest.json?v=20261216_9" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -1267,7 +1267,7 @@
               </div>
               <div class="form-group">
                 <label>Preço Unitário (R$)</label>
-                <input type="number" step="0.01" id="optPreco" required placeholder="0.00" />
+                <input type="text" inputmode="numeric" id="optPreco" required placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>Ícone</label>
@@ -1323,11 +1323,11 @@
               </div>
               <div class="form-group">
                 <label>Valor Total (R$)</label>
-                <input type="number" step="0.01" id="encTotal" required placeholder="0.00" />
+                <input type="text" inputmode="numeric" id="encTotal" required placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>1ª Parcela / Sinal Pago (R$)</label>
-                <input type="number" step="0.01" id="encSinal" value="0" />
+                <input type="text" inputmode="numeric" id="encSinal" value="0,00" placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>Observação Interna (Só Você Vê)</label>
@@ -1429,7 +1429,7 @@
               </div>
               <div class="form-group">
                 <label>Custo Estimado (R$)</label>
-                <input type="number" step="0.01" id="compValor" value="0" />
+                <input type="text" inputmode="numeric" id="compValor" value="0,00" placeholder="0,00" />
               </div>
             </div>
             <button type="submit" class="btn btn-marrom">&#10133; Adicionar Item</button>
@@ -1468,7 +1468,7 @@
               </div>
               <div class="form-group">
                 <label>Preço Pago (R$)</label>
-                <input type="number" step="0.01" id="insPreco" required placeholder="Ex: 6.50" />
+                <input type="text" inputmode="numeric" id="insPreco" required placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>Estoque Atual (em emb.)</label>
@@ -1609,7 +1609,7 @@
               </div>
               <div class="form-group">
                 <label>Valor (R$)</label>
-                <input type="number" step="0.01" id="finValor" required placeholder="0.00" />
+                <input type="text" inputmode="numeric" id="finValor" required placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>Data</label>
@@ -1735,6 +1735,58 @@
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
+
+    function formatarValorEntradaMoeda(valorBruto) {
+      if (typeof valorBruto === 'number' && !isNaN(valorBruto)) {
+        return Number(valorBruto).toLocaleString('pt-BR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+      const digitos = String(valorBruto || '').replace(/\D/g, '');
+      if (!digitos) return '0,00';
+      const numero = parseInt(digitos, 10) / 100;
+      return numero.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function lerMoedaInput(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const digitos = String(el.value || '').replace(/\D/g, '');
+      if (!digitos) return 0;
+      return parseInt(digitos, 10) / 100;
+    }
+
+    function definirMoedaInput(id, valorNumero) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = formatarValorEntradaMoeda(Number(valorNumero || 0));
+    }
+
+    function inicializarFormatacaoMoedaCampos() {
+      const idsMoeda = ['optPreco', 'encTotal', 'encSinal', 'compValor', 'insPreco', 'finValor'];
+      idsMoeda.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.value) {
+          el.value = formatarValorEntradaMoeda(el.value);
+        }
+        el.addEventListener('input', () => {
+          el.value = formatarValorEntradaMoeda(el.value);
+        });
+        el.addEventListener('focus', () => {
+          setTimeout(() => {
+            try {
+              const len = el.value.length;
+              el.setSelectionRange(len, len);
+            } catch (_) {}
+          }, 0);
+        });
+      });
+    }
 
     function salvarRascunhoCliente() {
       const quantidades = {};
@@ -1982,11 +2034,11 @@
       const baseUrl = new URL('./', window.location.href).href;
 
       const noCelular = ehTelaCelular();
-      const larguraPopup = noCelular ? Math.max(screen.availWidth || window.innerWidth, 360) : 560;
-      const alturaPopup = noCelular ? Math.max(screen.availHeight || window.innerHeight, 640) : 740;
-      const specsPopup = noCelular
-        ? `left=0,top=0,width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes,fullscreen=yes`
-        : `width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes`;
+      const larguraPopup = noCelular ? 390 : 440;
+      const alturaPopup = noCelular ? 520 : 560;
+      const leftPos = Math.max(12, Math.round(((screen.availWidth || window.innerWidth) - larguraPopup) / 2));
+      const topPos = Math.max(12, Math.round(((screen.availHeight || window.innerHeight) - alturaPopup) / 2));
+      const specsPopup = `left=${leftPos},top=${topPos},width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes`;
 
       const popup = window.open('', 'ReciboConfeiteiraPopup', specsPopup);
 
@@ -1994,13 +2046,6 @@
         alert('O navegador bloqueou a janela pop-up. Permita pop-ups para este site e clique em Imprimir novamente.');
         return;
       }
-
-      try {
-        if (noCelular && popup.moveTo && popup.resizeTo) {
-          popup.moveTo(0, 0);
-          popup.resizeTo(screen.availWidth || window.innerWidth, screen.availHeight || window.innerHeight);
-        }
-      } catch (_) {}
 
       popup.document.open();
       popup.document.write(`<!DOCTYPE html>
@@ -2019,80 +2064,78 @@
       print-color-adjust: exact;
     }
     html, body {
-      background: #E8F6F1;
+      background: #FAF7F5;
       color: #3E2723;
-      min-height: 100vh;
-      width: 100%;
     }
     body {
-      padding: 18px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
     .recibo-popup-card {
       background: #E8F6F1;
       border: 2px dashed #459A81;
-      border-radius: 14px;
-      padding: 18px;
-      max-width: 560px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      max-width: 420px;
       width: 100%;
-      margin: 0 auto;
-      min-height: calc(100vh - 36px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
     }
     .recibo-brand-topo {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background: #FFF8F5;
       border: 1px solid #EBDCD5;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
     }
     .recibo-brand-topo img.recibo-wm {
-      height: 40px;
+      height: 28px;
       width: auto;
     }
     .recibo-brand-topo img.recibo-selo {
-      width: 42px;
-      height: 42px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
     }
     h3 {
       color: #4E342E;
-      margin-bottom: 10px;
-      font-size: 1.08rem;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
     }
     .recibo-linha {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 0;
+      gap: 8px;
+      padding: 5px 0;
       border-bottom: 1px solid rgba(78, 52, 46, 0.14);
-      font-size: 0.94rem;
+      font-size: 0.81rem;
+      line-height: 1.3;
     }
     .aviso-rodape {
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       color: #795548;
-      margin-top: 12px;
+      margin-top: 8px;
+      line-height: 1.3;
     }
     .acoes-popup {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 16px;
+      margin-top: 10px;
     }
     .btn-pop {
-      padding: 12px 16px;
+      padding: 8px 12px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.82rem;
       cursor: pointer;
       flex: 1;
-      min-width: 130px;
+      min-width: 110px;
     }
     .btn-imprimir-pop {
       background: #4E342E;
@@ -2104,38 +2147,31 @@
     }
     @media (max-width: 600px) {
       body {
-        padding: 0;
-        background: #E8F6F1;
+        padding: 8px;
       }
       .recibo-popup-card {
-        max-width: 100%;
-        width: 100vw;
-        min-height: 100vh;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        padding: 18px 16px 24px;
+        max-width: 94vw;
+        padding: 10px 12px;
       }
       .recibo-linha {
-        font-size: 1rem;
-        padding: 10px 0;
+        font-size: 0.79rem;
+        padding: 4px 0;
       }
     }
     @media print {
       html, body {
         background: #FFFFFF !important;
         padding: 0 !important;
-        min-height: 0 !important;
+        display: block !important;
       }
       .recibo-popup-card {
         background: #FFFFFF !important;
         border: 2px dashed #459A81 !important;
-        border-radius: 14px !important;
-        max-width: 100% !important;
+        border-radius: 12px !important;
+        max-width: 460px !important;
         width: 100% !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 16px !important;
+        margin: 0 auto !important;
+        padding: 14px !important;
       }
       .acoes-popup {
         display: none !important;
@@ -2273,7 +2309,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_7').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_9').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2989,10 +3025,11 @@
         icone: document.getElementById('optIcone').value,
         nome: document.getElementById('optNome').value.trim(),
         desc: document.getElementById('optDesc').value.trim(),
-        preco: parseFloat(document.getElementById('optPreco').value) || 0,
+        preco: lerMoedaInput('optPreco'),
         processos: parsearListaProcessos(procsInput)
       });
       e.target.reset();
+      definirMoedaInput('optPreco', 0);
       salvarDB();
       if (typeof window.sincronizarCatalogoFirestore === 'function') {
         window.sincronizarCatalogoFirestore(db.opcoesCardapio);
@@ -3017,8 +3054,8 @@
       const data = document.getElementById('encData').value;
       const dataPagamento = data.split('T')[0];
       const produto = document.getElementById('encProduto').value;
-      const total = parseFloat(document.getElementById('encTotal').value) || 0;
-      const sinal = parseFloat(document.getElementById('encSinal').value) || 0;
+      const total = lerMoedaInput('encTotal');
+      const sinal = lerMoedaInput('encSinal');
       const obsInterna = document.getElementById('encObsInterna').value.trim();
 
       const novaEnc = {
@@ -3063,6 +3100,8 @@
       }
 
       e.target.reset();
+      definirMoedaInput('encTotal', 0);
+      definirMoedaInput('encSinal', 0);
       salvarDB();
 
       if (typeof window.sincronizarEncomendaFirestore === 'function') {
@@ -3276,10 +3315,11 @@
         id: Date.now(),
         nome: document.getElementById('compNome').value,
         qtd: document.getElementById('compQtd').value,
-        valor: parseFloat(document.getElementById('compValor').value) || 0,
+        valor: lerMoedaInput('compValor'),
         comprado: false
       });
       e.target.reset();
+      definirMoedaInput('compValor', 0);
       salvarDB();
     }
 
@@ -3303,11 +3343,12 @@
         nome: document.getElementById('insNome').value,
         unidade: document.getElementById('insUnidade').value,
         qtdEmb: parseFloat(document.getElementById('insQtdEmb').value),
-        preco: parseFloat(document.getElementById('insPreco').value),
+        preco: lerMoedaInput('insPreco'),
         atual: parseFloat(document.getElementById('insEstoqueAtual').value),
         min: parseFloat(document.getElementById('insEstoqueMin').value)
       });
       e.target.reset();
+      definirMoedaInput('insPreco', 0);
       salvarDB();
     }
 
@@ -3407,10 +3448,11 @@
         id: Date.now(),
         tipo: document.getElementById('finTipo').value,
         desc: document.getElementById('finDesc').value,
-        valor: parseFloat(document.getElementById('finValor').value),
+        valor: lerMoedaInput('finValor'),
         data: document.getElementById('finData').value
       });
       e.target.reset();
+      definirMoedaInput('finValor', 0);
       document.getElementById('finData').value = hojeISO();
       salvarDB();
     }
@@ -3677,6 +3719,7 @@
     }
 
     document.getElementById('finData').value = hojeISO();
+    inicializarFormatacaoMoedaCampos();
     inicializarCardInstalacao();
     atualizarTudo();
     restaurarRascunhoCliente();
