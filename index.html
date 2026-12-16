@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_15" />
+  <link rel="manifest" href="./manifest.json?v=20261216_16" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -125,6 +125,19 @@
       padding: 3px 8px;
       border-radius: 12px;
       text-transform: uppercase;
+    }
+
+    .sync-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #E8F5E9;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: none;
+      align-items: center;
+      gap: 4px;
     }
 
     .backup-actions {
@@ -392,6 +405,11 @@
     .opcao-item.selecionado {
       border: 2px solid var(--menta-escuro);
       background: var(--menta-claro);
+    }
+
+    .opcao-item.pausado-admin {
+      opacity: 0.65;
+      border-style: dashed;
     }
 
     .opcao-topo {
@@ -1047,6 +1065,7 @@
       </div>
       <h1>Doce Gastronomia</h1>
       <span id="badgeModo">Cliente</span>
+      <span id="badgeNuvemSync" class="sync-pill">&#9729;&#65039; Nuvem Ativa</span>
     </div>
     <div class="backup-actions">
       <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">&#128274; Área da Confeiteira</button>
@@ -1300,6 +1319,7 @@
     <nav id="menuNav">
       <button class="active" onclick="abrirAba('abaResumo', this)">&#128202; Resumo</button>
       <button id="btnNavEncomendas" onclick="abrirAba('abaEncomendas', this)">&#127874; Encomendas &amp; Planilha <span id="badgeNovosPedidos" class="pill-novos-pedidos">0</span></button>
+      <button onclick="abrirAba('abaProdutos', this)">&#129473; Produtos</button>
       <button onclick="abrirAba('abaProducao', this)">&#128105;&#8205;&#127859; Produção</button>
       <button onclick="abrirAba('abaCompras', this)">&#128722; Lista de Compras</button>
       <button onclick="abrirAba('abaEstoque', this)">&#128230; Insumos &amp; Estoque</button>
@@ -1352,10 +1372,10 @@
         </div>
       </section>
 
-      <section id="abaEncomendas" class="tab-section">
+      <section id="abaProdutos" class="tab-section">
         <div class="card">
           <h2 class="section-title">
-            <span>&#129473; Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
+            <span>&#129473; Cadastro &amp; Gestão de Produtos (Cardápio Sincronizado na Nuvem)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-menta btn-sm" onclick="baixarModeloPlanilhaProdutos()">&#11015; Baixar Planilha Modelo (.CSV)</button>
               <label class="btn btn-marrom btn-sm" style="cursor:pointer;">
@@ -1367,7 +1387,7 @@
           <form onsubmit="adicionarOpcaoCardapio(event)">
             <div class="form-grid">
               <div class="form-group">
-                <label>Nome do Produto / Opção</label>
+                <label>Nome do Produto / Opção *</label>
                 <input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" />
               </div>
               <div class="form-group">
@@ -1375,7 +1395,7 @@
                 <input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" />
               </div>
               <div class="form-group">
-                <label>Preço Unitário (R$)</label>
+                <label>Preço Unitário (R$) *</label>
                 <input type="text" inputmode="numeric" id="optPreco" required placeholder="0,00" />
               </div>
               <div class="form-group">
@@ -1389,15 +1409,37 @@
                 </select>
               </div>
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label>Processos do Pedido (separe por vírgula ou | — já aparecem ao pedir)</label>
+                <label>Etapas de Produção Automáticas (separe por vírgula ou |)</label>
                 <input type="text" id="optProcessos" placeholder="Ex: Assar massa, Preparar recheio, Decorar, Embalar" />
               </div>
             </div>
-            <button type="submit" class="btn btn-rosa btn-sm">&#10133; Adicionar Opção Individual</button>
+            <button type="submit" class="btn btn-menta">&#10133; Cadastrar Produto no Cardápio</button>
           </form>
-          <div id="listaOpcoesAdmin" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
 
+        <div class="card">
+          <h2 class="section-title">&#128203; Produtos Cadastrados (Edição em Tempo Real)</h2>
+          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
+            Qualquer alteração feita aqui atualiza automaticamente na nuvem e aparece imediatamente na tela dos clientes.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ícone &amp; Produto</th>
+                  <th>Descrição / Rendimento</th>
+                  <th>Preço (R$)</th>
+                  <th>Etapas de Produção</th>
+                  <th>Status &amp; Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaProdutosAdmin"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="abaEncomendas" class="tab-section">
         <div class="card">
           <h2 class="section-title">&#127874; Registrar Encomenda Manualmente</h2>
           <form onsubmit="salvarEncomenda(event)">
@@ -1477,7 +1519,7 @@
 
         <div class="card">
           <h2 class="section-title">
-            <span>&#128203; Pedidos Efetuados (Exclusivo Confeiteira)</span>
+            <span>&#128203; Pedidos Efetuados (Sincronizados na Nuvem)</span>
             <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">&#128202; Exportar Planilha Pedidos (.CSV)</button>
           </h2>
           <div class="table-wrap">
@@ -1811,6 +1853,7 @@
     <button type="button" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">⤓ Fim</button>
     <button type="button" onclick="irParaAbaAdmin('abaResumo')">Resumo</button>
     <button type="button" onclick="irParaAbaAdmin('abaEncomendas')">Encomendas</button>
+    <button type="button" onclick="irParaAbaAdmin('abaProdutos')">Produtos</button>
     <button type="button" onclick="irParaAbaAdmin('abaProducao')">Produção</button>
     <button type="button" onclick="irParaAbaAdmin('abaCompras')">Compras</button>
     <button type="button" onclick="irParaAbaAdmin('abaEstoque')">Estoque</button>
@@ -1878,11 +1921,11 @@
     };
 
     const CATALOGO_PADRAO_INDEX = [
-      { id: 101, icone: EMOJI_CEIA, nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
-      { id: 102, icone: EMOJI_BOLO, nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
-      { id: 103, icone: EMOJI_PUDIM, nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
-      { id: 104, icone: EMOJI_DOCE, nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
-      { id: 105, icone: EMOJI_SALGADO, nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
+      { id: 101, ativo: true, icone: EMOJI_CEIA, nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
+      { id: 102, ativo: true, icone: EMOJI_BOLO, nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
+      { id: 103, ativo: true, icone: EMOJI_PUDIM, nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
+      { id: 104, ativo: true, icone: EMOJI_DOCE, nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
+      { id: 105, ativo: true, icone: EMOJI_SALGADO, nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
     ];
 
     var db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
@@ -1910,6 +1953,7 @@
     }
     db.opcoesCardapio = db.opcoesCardapio.map(op => ({
       ...op,
+      ativo: op.ativo !== false,
       processos: Array.isArray(op.processos) && op.processos.length
         ? op.processos
         : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
@@ -2249,7 +2293,7 @@
       const corpo = `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`;
 
       try {
-        const notif = new Notification("Novo pedido", {
+        const notif = new Notification("Novo pedido — Doce Gastronomia", {
           body: corpo,
           icon: "./icon-192x192.png",
           tag: `novo-pedido-${pedido?.id || Date.now()}`,
@@ -2322,7 +2366,7 @@
         }
       });
 
-      if (snapshotInicialRecebido && novosEncontrados.length > 0) {
+      if (snapshotInicialRecebido && novosEncontrados.length > 0 && modoAdmin) {
         exibirAlertaNovoPedido(novosEncontrados[novosEncontrados.length - 1]);
       }
 
@@ -2644,7 +2688,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_15').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_16').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2682,10 +2726,13 @@
 
     let ingredientesTemp = [];
 
-    function salvarDB() {
+    function salvarDB(pularSyncNuvem = false) {
       localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
       verificarNovosPedidosNoEstado();
       atualizarTudo();
+      if (!pularSyncNuvem && typeof window.sincronizarTudoERPFirestore === 'function') {
+        window.sincronizarTudoERPFirestore();
+      }
     }
 
     function formatarMoeda(v) {
@@ -2853,7 +2900,7 @@
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
         const id = Number(inp.dataset.id);
         const qtd = Math.max(0, parseInt(inp.value) || 0);
-        const op = db.opcoesCardapio.find(x => x.id === id);
+        const op = db.opcoesCardapio.find(x => x.id === id && x.ativo !== false);
         if (op && qtd > 0) {
           total += op.preco * qtd;
           qtdTotal += qtd;
@@ -3032,6 +3079,8 @@
       document.getElementById('areaAdminWrapper').style.display = 'block';
       document.getElementById('bottomScrollBar').classList.add('ativo');
       document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado || 'Ativa'})`;
+      const pillNuvem = document.getElementById('badgeNuvemSync');
+      if (pillNuvem) pillNuvem.style.display = 'inline-flex';
       document.getElementById('btnToggleAdmin').innerText = 'Voltar p/ Tela do Cliente';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
       solicitarPermissaoNotificacaoSistema();
@@ -3045,6 +3094,8 @@
       document.getElementById('bottomScrollBar').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'block';
       document.getElementById('badgeModo').innerText = 'Cliente';
+      const pillNuvem = document.getElementById('badgeNuvemSync');
+      if (pillNuvem) pillNuvem.style.display = 'none';
       document.getElementById('btnToggleAdmin').innerText = 'Área da Confeiteira';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
       restaurarRascunhoCliente();
@@ -3092,10 +3143,15 @@
     }
 
     function renderizarCatalogoCliente() {
-      const listaProdutos = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+      const baseLista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
         ? db.opcoesCardapio
         : CATALOGO_PADRAO_INDEX;
+      const listaProdutos = baseLista.filter(op => op.ativo !== false);
       const grid = document.getElementById('catalogoClienteGrid');
+      if (!listaProdutos.length) {
+        grid.innerHTML = `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto disponível no cardápio no momento.</div>`;
+        return;
+      }
       grid.innerHTML = listaProdutos.map(op => `
         <div class="opcao-item" id="cardOp_${op.id}">
           <div class="opcao-topo">
@@ -3142,7 +3198,7 @@
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
         const id = Number(inp.dataset.id);
         const qtd = Math.max(0, parseInt(inp.value) || 0);
-        const op = db.opcoesCardapio.find(x => x.id === id);
+        const op = db.opcoesCardapio.find(x => x.id === id && x.ativo !== false);
         if (op && qtd > 0) {
           escolhidos.push(`${qtd}x ${op.nome}`);
           total += op.preco * qtd;
@@ -3270,7 +3326,8 @@
       const prazoBase = `${dataEntStr} • ${modalidade}`;
       const obsBase = precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local';
 
-      db.producao.push({
+      const novasTarefasProducao = [];
+      const tarefaPrincipal = {
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
@@ -3278,10 +3335,12 @@
         obs: obsBase,
         receitaId: null,
         etapa: 'afazer'
-      });
+      };
+      db.producao.push(tarefaPrincipal);
+      novasTarefasProducao.push(tarefaPrincipal);
 
       processosPedido.forEach((procLabel, idxProc) => {
-        db.producao.push({
+        const subTarefa = {
           id: id + 10 + idxProc,
           encomendaId: id,
           titulo: `${EMOJI_FERRAMENTA} ${procLabel} — ${cliente}`,
@@ -3289,13 +3348,18 @@
           obs: obsBase,
           receitaId: null,
           etapa: 'afazer'
-        });
+        };
+        db.producao.push(subTarefa);
+        novasTarefasProducao.push(subTarefa);
       });
 
-      salvarDB();
+      salvarDB(true);
 
       if (typeof window.sincronizarEncomendaFirestore === 'function') {
         window.sincronizarEncomendaFirestore(novaEncomenda);
+      }
+      if (typeof window.sincronizarTarefasProducaoFirestore === 'function') {
+        window.sincronizarTarefasProducaoFirestore(novasTarefasProducao);
       }
 
       const dataPagStr = formatarDataSimples(dataPagamento);
@@ -3483,6 +3547,7 @@
           const precoStr = (cols[2] || '0').replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
           novosProdutos.push({
             id: Date.now() + i,
+            ativo: true,
             icone: EMOJI_CUPCAKE,
             nome: cols[0],
             desc: cols[1] || '',
@@ -3496,7 +3561,7 @@
           if (typeof window.sincronizarCatalogoFirestore === 'function') {
             window.sincronizarCatalogoFirestore(db.opcoesCardapio);
           }
-          alert(`${novosProdutos.length} produto(s) importado(s) e sincronizado(s) com sucesso!`);
+          alert(`${novosProdutos.length} produto(s) importado(s) e sincronizado(s) na nuvem!`);
         }
         event.target.value = '';
       };
@@ -3508,6 +3573,7 @@
       const procsInput = document.getElementById('optProcessos').value.trim();
       db.opcoesCardapio.push({
         id: Date.now(),
+        ativo: true,
         icone: document.getElementById('optIcone').value,
         nome: document.getElementById('optNome').value.trim(),
         desc: document.getElementById('optDesc').value.trim(),
@@ -3522,7 +3588,35 @@
       }
     }
 
+    function editarProdutoCardapio(id, campo, valor) {
+      const prod = db.opcoesCardapio.find(x => x.id === id);
+      if (!prod) return;
+      if (campo === 'preco') {
+        const num = parseFloat(String(valor).replace(/\./g, '').replace(',', '.'));
+        if (!isNaN(num) && num >= 0) prod.preco = Number(num.toFixed(2));
+      } else if (campo === 'processos') {
+        prod.processos = parsearListaProcessos(valor);
+      } else {
+        prod[campo] = String(valor || '').trim();
+      }
+      salvarDB();
+      if (typeof window.sincronizarCatalogoFirestore === 'function') {
+        window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+      }
+    }
+
+    function alternarAtivoProdutoCardapio(id) {
+      const prod = db.opcoesCardapio.find(x => x.id === id);
+      if (!prod) return;
+      prod.ativo = prod.ativo === false ? true : false;
+      salvarDB();
+      if (typeof window.sincronizarCatalogoFirestore === 'function') {
+        window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+      }
+    }
+
     function removerOpcaoCardapio(id) {
+      if (!confirm('Remover este produto definitivamente do cardápio?')) return;
       db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
       salvarDB();
       if (typeof window.sincronizarCatalogoFirestore === 'function') {
@@ -3607,7 +3701,7 @@
         window.sincronizarEncomendaFirestore(novaEnc);
       }
 
-      alert('Encomenda salva e enviada para a fila de produção!');
+      alert('Encomenda salva e sincronizada na nuvem com a fila de produção!');
     }
 
     function atualizarLinkNubankEncomenda(id, valor) {
@@ -3644,7 +3738,7 @@
       const enc = db.encomendas.find(x => x.id === id);
       if (enc) {
         enc.obsInterna = valor;
-        localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+        salvarDB();
         if (typeof window.sincronizarEncomendaFirestore === 'function') {
           window.sincronizarEncomendaFirestore(enc);
         }
@@ -3686,13 +3780,27 @@
     }
 
     function excluirEncomenda(id) {
-      if (confirm('Excluir esta encomenda?')) {
-        idsEncomendasConhecidos.delete(String(id));
-        db.encomendas = db.encomendas.filter(x => x.id !== id);
-        salvarDB();
-        if (typeof window.removerEncomendaFirestore === 'function') {
-          window.removerEncomendaFirestore(id);
-        }
+      const enc = db.encomendas.find(x => String(x.id) === String(id));
+      const nomeCli = enc ? enc.cliente : 'esta encomenda';
+      const tarefasVinculadas = db.producao.filter(p => String(p.encomendaId) === String(id));
+      const qtdTarefas = tarefasVinculadas.length;
+
+      const msgConfirm = qtdTarefas > 0
+        ? `Tem certeza que deseja apagar permanentemente a encomenda de "${nomeCli}" e as ${qtdTarefas} tarefa(s) vinculada(s) na Produção?\n\nEsta ação será sincronizada na nuvem e não poderá ser desfeita.`
+        : `Tem certeza que deseja apagar permanentemente a encomenda de "${nomeCli}"?\n\nEsta ação será sincronizada na nuvem e não poderá ser desfeita.`;
+
+      if (!confirm(msgConfirm)) return;
+
+      idsEncomendasConhecidos.delete(String(id));
+      db.encomendas = db.encomendas.filter(x => String(x.id) !== String(id));
+      db.producao = db.producao.filter(p => String(p.encomendaId) !== String(id));
+      salvarDB();
+
+      if (typeof window.removerEncomendaFirestore === 'function') {
+        window.removerEncomendaFirestore(id);
+      }
+      if (typeof window.removerTarefasProducaoPorEncomendaFirestore === 'function') {
+        window.removerTarefasProducaoPorEncomendaFirestore(id, tarefasVinculadas.map(t => t.id));
       }
     }
 
@@ -3799,8 +3907,12 @@
     }
 
     function excluirProducao(id) {
+      if (!confirm('Remover esta tarefa da fila de produção?')) return;
       db.producao = db.producao.filter(x => x.id !== id);
       salvarDB();
+      if (typeof window.removerTarefaProducaoFirestore === 'function') {
+        window.removerTarefaProducaoFirestore(id);
+      }
     }
 
     function gerarComprasDoEstoque() {
@@ -3950,10 +4062,11 @@
       renderizarIngredientesTemp();
       calcularReceita();
       salvarDB();
-      alert('Receita salva com sucesso!');
+      alert('Receita salva e sincronizada na nuvem!');
     }
 
     function excluirReceita(id) {
+      if (!confirm('Remover esta receita salva?')) return;
       db.receitas = db.receitas.filter(x => x.id !== id);
       salvarDB();
     }
@@ -3974,6 +4087,7 @@
     }
 
     function excluirLancamento(id) {
+      if (!confirm('Remover este lançamento financeiro?')) return;
       db.financeiro = db.financeiro.filter(x => x.id !== id);
       salvarDB();
     }
@@ -3987,15 +4101,37 @@
         restaurarRascunhoCliente();
       }
 
-      document.getElementById('listaOpcoesAdmin').innerHTML = db.opcoesCardapio.map(op => {
-        const qtdProc = Array.isArray(op.processos) ? op.processos.length : 0;
-        const tituloProc = Array.isArray(op.processos) ? op.processos.join(' → ') : '';
-        return `
-        <span class="badge badge-pronto" title="${tituloProc}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
-          ${op.icone || EMOJI_CUPCAKE} ${op.nome} (${formatarMoeda(op.preco)}) • ${qtdProc} etapa(s)
-          <button type="button" style="border:none; background:none; color:var(--perigo); font-weight:bold; cursor:pointer;" onclick="removerOpcaoCardapio(${op.id})">✕</button>
-        </span>`;
-      }).join('');
+      const tbodyProdutos = document.getElementById('tabelaProdutosAdmin');
+      if (tbodyProdutos) {
+        tbodyProdutos.innerHTML = db.opcoesCardapio.map(op => {
+          const ativo = op.ativo !== false;
+          const procsStr = Array.isArray(op.processos) ? op.processos.join(' | ') : '';
+          return `
+            <tr style="${ativo ? '' : 'opacity:0.65; background:#FFF8F8;'}">
+              <td>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-size:1.25rem;">${op.icone || EMOJI_CUPCAKE}</span>
+                  <input type="text" value="${String(op.nome || '').replace(/"/g, '&quot;')}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" />
+                </div>
+              </td>
+              <td>
+                <input type="text" value="${String(op.desc || '').replace(/"/g, '&quot;')}" placeholder="Rendimento / detalhes" onchange="editarProdutoCardapio(${op.id}, 'desc', this.value)" />
+              </td>
+              <td style="min-width:115px;">
+                <input type="text" inputmode="numeric" value="${Number(op.preco || 0).toFixed(2).replace('.', ',')}" onchange="editarProdutoCardapio(${op.id}, 'preco', this.value)" />
+              </td>
+              <td style="min-width:200px;">
+                <input type="text" value="${procsStr.replace(/"/g, '&quot;')}" placeholder="Etapa 1 | Etapa 2" onchange="editarProdutoCardapio(${op.id}, 'processos', this.value)" />
+              </td>
+              <td style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
+                <span class="badge ${ativo ? 'badge-pronto' : 'badge-baixo'}">${ativo ? 'Ativo no Cardápio' : 'Pausado / Esgotado'}</span>
+                <button type="button" class="btn btn-sm ${ativo ? 'btn-rosa' : 'btn-menta'}" onclick="alternarAtivoProdutoCardapio(${op.id})">${ativo ? 'Pausar Item' : 'Ativar Item'}</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="removerOpcaoCardapio(${op.id})">Excluir</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
 
       document.getElementById('listaDatasBloqueadas').innerHTML = db.datasBloqueadas.length
         ? db.datasBloqueadas.map(d => `
@@ -4029,6 +4165,7 @@
         : `${EMOJI_CHECK} Estoque em dia!`;
 
       document.getElementById('listaEncomendas').innerHTML = db.encomendas
+        .slice()
         .sort((a, b) => new Date(a.data) - new Date(b.data))
         .map(e => {
           const falta = Math.max(0, e.total - e.sinal);
@@ -4223,6 +4360,7 @@
         </tr>`).join('');
 
       document.getElementById('listaFinanceiro').innerHTML = db.financeiro
+        .slice()
         .sort((a, b) => new Date(b.data) - new Date(a.data))
         .map(f => `
           <tr>
@@ -4262,7 +4400,10 @@
           }
           popularOpcoesParcelasCliente();
           salvarDB();
-          alert('Dados restaurados com sucesso!');
+          if (typeof window.sincronizarCatalogoFirestore === 'function') {
+            window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+          }
+          alert('Dados restaurados e sincronizados na nuvem com sucesso!');
         } catch (err) {
           alert('Arquivo de backup inválido.');
         }
@@ -4319,11 +4460,16 @@
     const auth = getAuth(app);
     const firestoreDB = getFirestore(app);
     const encomendasCol = collection(firestoreDB, "encomendas");
+    const producaoCol = collection(firestoreDB, "producao");
     const catalogoDocRef = doc(firestoreDB, "catalogo", "cardapio_atual");
+    const erpEstadoDocRef = doc(firestoreDB, "erp_confeitaria", "estado_geral");
 
     let unsubscribeEncomendas = null;
+    let unsubscribeProducao = null;
+    let unsubscribeERP = null;
     let usuarioAutorizadoAtual = null;
     let authStateInicialResolvido = false;
+    let aplicandoSnapshotNuvem = false;
 
     function emailEhAutorizado(email) {
       if (!email) return false;
@@ -4334,51 +4480,108 @@
       return usuarioAutorizadoAtual;
     };
 
-    function iniciarListenerEncomendasAutorizado() {
-      if (unsubscribeEncomendas) return;
-      unsubscribeEncomendas = onSnapshot(encomendasCol, (snapshot) => {
-        const listaRemota = [];
-        snapshot.forEach((docSnap) => {
-          const dadosDoc = docSnap.data();
-          if (dadosDoc && dadosDoc.id) {
-            listaRemota.push(dadosDoc);
+    function iniciarListenersNuvemAutorizados() {
+      if (!unsubscribeEncomendas) {
+        unsubscribeEncomendas = onSnapshot(encomendasCol, (snapshot) => {
+          const listaRemota = [];
+          snapshot.forEach((docSnap) => {
+            const dadosDoc = docSnap.data();
+            if (dadosDoc && dadosDoc.id) {
+              listaRemota.push(dadosDoc);
+            }
+          });
+          listaRemota.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+
+          db.encomendas = listaRemota;
+          localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+          verificarNovosPedidosNoEstado();
+          if (typeof atualizarTudo === "function") {
+            atualizarTudo();
           }
+        }, (err) => {
+          console.warn("Firestore encomendas onSnapshot bloqueado:", err);
         });
-        listaRemota.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+      }
 
-        const produtosPreservados = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
-          ? db.opcoesCardapio
-          : CATALOGO_PADRAO_INDEX.slice();
+      if (!unsubscribeProducao) {
+        unsubscribeProducao = onSnapshot(producaoCol, (snapshot) => {
+          const listaProdRemota = [];
+          snapshot.forEach((docSnap) => {
+            const dadosDoc = docSnap.data();
+            if (dadosDoc && dadosDoc.id) {
+              listaProdRemota.push(dadosDoc);
+            }
+          });
+          listaProdRemota.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
 
-        db.encomendas = listaRemota;
-        db.opcoesCardapio = produtosPreservados;
-        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-        verificarNovosPedidosNoEstado();
-        if (typeof atualizarTudo === "function") {
-          atualizarTudo();
-        }
-      }, (err) => {
-        console.warn("Firestore encomendas onSnapshot bloqueado:", err);
-      });
+          db.producao = listaProdRemota;
+          localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+          if (typeof atualizarTudo === "function") {
+            atualizarTudo();
+          }
+        }, (err) => {
+          console.warn("Firestore producao onSnapshot bloqueado:", err);
+        });
+      }
+
+      if (!unsubscribeERP) {
+        unsubscribeERP = onSnapshot(erpEstadoDocRef, (docSnap) => {
+          if (!docSnap.exists()) {
+            window.sincronizarTudoERPFirestore();
+            return;
+          }
+          const dados = docSnap.data() || {};
+          aplicandoSnapshotNuvem = true;
+          try {
+            if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+            if (Array.isArray(dados.compras)) db.compras = dados.compras;
+            if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+            if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+            if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+            if (dados.configNubank && typeof dados.configNubank === "object") {
+              db.configNubank = {
+                chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO,
+                repassarTaxa: dados.configNubank.repassarTaxa !== false,
+                taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO }
+              };
+            }
+            localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+            if (typeof popularOpcoesParcelasCliente === "function") popularOpcoesParcelasCliente();
+            if (typeof atualizarTudo === "function") atualizarTudo();
+          } finally {
+            aplicandoSnapshotNuvem = false;
+          }
+        }, (err) => {
+          console.warn("Firestore ERP onSnapshot bloqueado:", err);
+        });
+      }
     }
 
-    function pararListenerEncomendas() {
+    function pararListenersNuvem() {
       if (typeof unsubscribeEncomendas === "function") {
         unsubscribeEncomendas();
         unsubscribeEncomendas = null;
+      }
+      if (typeof unsubscribeProducao === "function") {
+        unsubscribeProducao();
+        unsubscribeProducao = null;
+      }
+      if (typeof unsubscribeERP === "function") {
+        unsubscribeERP();
+        unsubscribeERP = null;
       }
     }
 
     onAuthStateChanged(auth, (user) => {
       if (user && emailEhAutorizado(user.email)) {
         usuarioAutorizadoAtual = user;
-        iniciarListenerEncomendasAutorizado();
+        iniciarListenersNuvemAutorizados();
         if (sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA) && !modoAdmin) {
           ativarInterfaceAdmin(user.email);
         }
       } else {
         usuarioAutorizadoAtual = null;
-        pararListenerEncomendas();
+        pararListenersNuvem();
         if (user && !emailEhAutorizado(user.email)) {
           signOut(auth).catch(() => {});
         }
@@ -4410,7 +4613,7 @@
       try {
         const cred = await signInWithEmailAndPassword(auth, email, senha);
         usuarioAutorizadoAtual = cred.user;
-        iniciarListenerEncomendasAutorizado();
+        iniciarListenersNuvemAutorizados();
         document.getElementById("loginSenhaConfeiteira").value = "";
         ativarInterfaceAdmin(cred.user.email);
       } catch (err) {
@@ -4425,8 +4628,37 @@
     window.sairContaConfeiteira = async function() {
       await signOut(auth).catch(() => {});
       usuarioAutorizadoAtual = null;
-      pararListenerEncomendas();
+      pararListenersNuvem();
       desativarInterfaceAdmin();
+    };
+
+    window.sincronizarTudoERPFirestore = async function() {
+      if (aplicandoSnapshotNuvem || !usuarioAutorizadoAtual) return;
+      try {
+        await setDoc(erpEstadoDocRef, {
+          insumos: db.insumos || [],
+          compras: db.compras || [],
+          receitas: db.receitas || [],
+          financeiro: db.financeiro || [],
+          datasBloqueadas: db.datasBloqueadas || [],
+          configNubank: db.configNubank || {
+            chavePix: CHAVE_PIX_DOCE_PADRAO,
+            repassarTaxa: true,
+            taxas: { ...TAXAS_NUBANK_LINK_PADRAO }
+          },
+          atualizadoEm: Date.now()
+        }, { merge: true });
+
+        if (Array.isArray(db.producao)) {
+          await Promise.all(
+            db.producao.map(tarefa =>
+              setDoc(doc(firestoreDB, "producao", String(tarefa.id)), tarefa, { merge: true })
+            )
+          );
+        }
+      } catch (err) {
+        console.warn("Erro ao sincronizar ERP na nuvem:", err);
+      }
     };
 
     window.sincronizarCatalogoFirestore = async function(listaProdutos) {
@@ -4449,6 +4681,19 @@
       }
     };
 
+    window.sincronizarTarefasProducaoFirestore = async function(tarefas) {
+      if (!Array.isArray(tarefas) || tarefas.length === 0) return;
+      try {
+        await Promise.all(
+          tarefas.map(t =>
+            setDoc(doc(firestoreDB, "producao", String(t.id)), t, { merge: true })
+          )
+        );
+      } catch (err) {
+        console.warn("Erro ao sincronizar tarefas de produção no Firestore:", err);
+      }
+    };
+
     window.removerEncomendaFirestore = async function(id) {
       if (!id) return;
       try {
@@ -4458,12 +4703,33 @@
       }
     };
 
+    window.removerTarefaProducaoFirestore = async function(id) {
+      if (!id) return;
+      try {
+        await deleteDoc(doc(firestoreDB, "producao", String(id)));
+      } catch (err) {
+        console.warn("Erro ao remover tarefa de produção no Firestore:", err);
+      }
+    };
+
+    window.removerTarefasProducaoPorEncomendaFirestore = async function(encomendaId, idsTarefas) {
+      if (!Array.isArray(idsTarefas) || idsTarefas.length === 0) return;
+      try {
+        await Promise.all(
+          idsTarefas.map(tid => deleteDoc(doc(firestoreDB, "producao", String(tid))))
+        );
+      } catch (err) {
+        console.warn("Erro ao remover tarefas vinculadas no Firestore:", err);
+      }
+    };
+
     onSnapshot(catalogoDocRef, (docSnap) => {
       if (docSnap.exists()) {
         const dadosCat = docSnap.data();
         if (Array.isArray(dadosCat.itens) && dadosCat.itens.length > 0) {
           db.opcoesCardapio = dadosCat.itens.map(op => ({
             ...op,
+            ativo: op.ativo !== false,
             processos: Array.isArray(op.processos) && op.processos.length
               ? op.processos
               : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
@@ -4477,6 +4743,25 @@
     }, (err) => {
       console.warn("Firestore catalogo onSnapshot aguardando permissão ou rede:", err);
     });
+
+    onSnapshot(erpEstadoDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const dados = docSnap.data() || {};
+        if (Array.isArray(dados.datasBloqueadas)) {
+          db.datasBloqueadas = dados.datasBloqueadas;
+        }
+        if (dados.configNubank && typeof dados.configNubank === "object") {
+          db.configNubank = {
+            chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO,
+            repassarTaxa: dados.configNubank.repassarTaxa !== false,
+            taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO }
+          };
+        }
+        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+        if (typeof popularOpcoesParcelasCliente === "function") popularOpcoesParcelasCliente();
+        if (typeof atualizarTudo === "function") atualizarTudo();
+      }
+    }, () => {});
   </script>
 </body>
 </html>
