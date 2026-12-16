@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_4" />
+  <link rel="manifest" href="./manifest.json?v=20261216_5" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -842,6 +842,72 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      .update-banner,
+      .login-modal-backdrop,
+      header,
+      nav,
+      .vitrine-brand-hero,
+      .install-card-pwa,
+      #telaClienteWrapper > .card > form,
+      #telaClienteWrapper > .card > h2,
+      #telaClienteWrapper > .card > .aviso-privacidade,
+      #areaAdminWrapper,
+      #bottomScrollBar {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #telaClienteWrapper {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #telaClienteWrapper > .card {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+
+      #boxReciboCliente {
+        display: block !important;
+        position: relative !important;
+        margin: 0 auto !important;
+        max-width: 680px !important;
+        background: #E8F6F1 !important;
+        border: 2px dashed #459A81 !important;
+        border-radius: 14px !important;
+        padding: 16px !important;
+        page-break-before: avoid !important;
+        break-before: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      #boxReciboCliente > div:last-child {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -1811,7 +1877,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_4').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_5').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
