@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_19" />
+  <link rel="manifest" href="./manifest.json?v=20261216_20" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -40,7 +40,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
-    body { background-color: var(--fundo); color: var(--texto); padding-bottom: 110px; }
+    body { background-color: var(--fundo); color: var(--texto); padding-bottom: 95px; }
 
     .update-banner { display: none; background: #E8F5E9; color: #1B5E20; border-bottom: 1px solid #A5D6A7; padding: 8px 16px; font-size: 0.84rem; font-weight: 700; text-align: center; }
     .update-banner.ativo { display: block; }
@@ -138,10 +138,11 @@
     .nubank-resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 10px; }
     .nubank-mini-card { background: var(--branco); border: 1px solid var(--rosa); border-radius: 10px; padding: 8px 10px; }
 
+    .retirada-local-box { background: var(--menta-claro); border: 1px solid var(--menta); border-left: 4px solid var(--menta-escuro); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
     .uber-box { background: #F3F4F6; border: 1px solid #D1D5DB; border-left: 4px solid #111827; border-radius: 12px; padding: 12px; margin-bottom: 14px; display: none; }
     .uber-box.ativo { display: block; }
 
-    .alerta-prazo { background: #FFF3E0; border-left: 4px solid var(--alerta); color: #7C2D12; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
+    .alerta-prazo { background: #FFEBEE; border: 1.5px solid #EF9A9A; border-left: 4px solid var(--perigo); color: #7F1D1D; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
     .alerta-prazo-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 
     .recibo-cliente { background: var(--menta-claro); border: 2px dashed var(--menta-escuro); border-radius: 16px; padding: 16px; margin-top: 16px; display: none; }
@@ -194,10 +195,15 @@
     .calc-box div strong { display: block; font-size: 1.15rem; color: var(--marrom); }
     .taxas-grid-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
 
-    .loja-footer { max-width: 1120px; margin: 22px auto 12px; padding: 16px 18px; background: var(--branco); border: 1.5px solid var(--borda); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 10px rgba(78, 52, 46, 0.04); }
-    .loja-footer-info strong { display: block; color: var(--marrom); font-size: 0.95rem; }
-    .loja-footer-info small { color: var(--marrom-claro); font-size: 0.8rem; }
-    .loja-footer-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Rodapé delicado e sutil sem card */
+    .rodape-delicado { max-width: 1120px; margin: 14px auto 8px; padding: 14px 16px; border-top: 1px dashed rgba(121, 85, 72, 0.25); text-align: center; color: var(--marrom-claro); font-size: 0.82rem; }
+    .rodape-delicado-links { display: inline-flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+    .rodape-delicado-links a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 600; font-size: 0.84rem; padding: 5px 12px; border-radius: 999px; transition: 0.2s; }
+    .rodape-link-zap { color: #1B5E20; background: rgba(232, 245, 233, 0.75); border: 1px solid rgba(165, 214, 167, 0.7); }
+    .rodape-link-zap:hover { background: #2E7D32; color: #FFFFFF; }
+    .rodape-link-insta { color: #9D174D; background: rgba(252, 232, 238, 0.75); border: 1px solid rgba(249, 168, 212, 0.7); }
+    .rodape-link-insta:hover { background: #D86C91; color: #FFFFFF; }
+    .rodape-delicado-sub { font-size: 0.76rem; color: var(--marrom-claro); opacity: 0.88; }
 
     .bottom-scroll-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--marrom); color: var(--branco); padding: 8px 12px; border-top: 2px solid var(--menta); box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.16); z-index: 200; align-items: center; gap: 8px; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; scrollbar-color: var(--menta) var(--marrom-claro); }
     .bottom-scroll-bar.ativo { display: flex; }
@@ -245,7 +251,7 @@
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
       .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .install-card-pwa, .status-cliente-card,
       #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade,
-      #areaAdminWrapper, .loja-footer, #bottomScrollBar {
+      #areaAdminWrapper, .rodape-delicado, #bottomScrollBar {
         display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
       }
       #telaClienteWrapper { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
@@ -398,13 +404,21 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Data e Hora Desejada *</label>
+            <label>Data e Hora Desejada (Ter a Sáb, 9h às 17h30) *</label>
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
             <label>Observações Extras</label>
             <input type="text" id="cliObs" placeholder="Ex: Sem confeitos / Mensagem na placa" />
           </div>
+        </div>
+
+        <div id="boxRetiradaLocal" class="retirada-local-box">
+          <div>
+            &#128205; <strong>Endereço para Retirada na Loja:</strong><br>
+            <span>Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-menta" onclick="copiarEnderecoLoja()">&#128203; Copiar Endereço</button>
         </div>
 
         <div id="boxEnderecoUber" class="uber-box">
@@ -417,11 +431,11 @@
           <div class="form-grid" style="margin-bottom:0;">
             <div class="form-group">
               <label>Endereço Completo (Rua, Nº, Bairro) *</label>
-              <input type="text" id="cliEndereco" placeholder="Ex: Av. Beira Mar, 1200, Janga - Paulista" />
+              <input type="text" id="cliEndereco" placeholder="Ex: Rua Principal, 120, Nossa Sra. do Ó - Ipojuca" />
             </div>
             <div class="form-group">
               <label>Ponto de Referência / Quem Recebe *</label>
-              <input type="text" id="cliReferencia" placeholder="Ex: Portaria bloco B / Receber com Ana" />
+              <input type="text" id="cliReferencia" placeholder="Ex: Próximo à praça / Receber com Ana" />
             </div>
           </div>
         </div>
@@ -493,14 +507,14 @@
           </div>
 
           <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
-            &#8505; Atendimento padrão: terça a sábado, das 9h às 17h30. Fora desse horário ou para combinações especiais, converse diretamente com a doceira no WhatsApp.
+            &#8505; Funcionamento da loja: <strong>terça a sábado, das 9h às 17h30</strong> (fechado aos domingos e segundas).
           </p>
         </div>
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
 
         <div class="acoes-form-cliente">
-          <button type="submit" class="btn btn-menta">&#10003; Enviar Pedido</button>
+          <button type="submit" id="btnEnviarPedidoCliente" class="btn btn-menta">&#10003; Enviar Pedido</button>
           <button type="button" class="btn btn-danger" onclick="apagarCamposCliente()">&#128465; Apagar Campos</button>
         </div>
       </form>
@@ -669,7 +683,7 @@
               <div class="form-group">
                 <label>Modalidade</label>
                 <select id="encModalidade">
-                  <option value="Retirada no Local">&#128717; Retirada no Local</option>
+                  <option value="Retirada no Local">&#128717; Retirada no Local (Rua da Macaíba, 211)</option>
                   <option value="Entrega pelos Parceiros da Doce">&#129309; Entrega pelos Parceiros da Doce</option>
                   <option value="Entrega via Uber">&#128663; Entrega via Uber</option>
                 </select>
@@ -941,14 +955,14 @@
     </main>
   </div>
 
-  <footer class="loja-footer" id="rodapeLoja">
-    <div class="loja-footer-info">
-      <strong>Doce Gastronomia &#127874;&#10024;</strong>
-      <small>Atendimento padrão: terça a sábado, das 9h às 17h30 • Fora desse horário, fale com a doceira no Zap.</small>
+  <!-- Rodapé delicado sem card -->
+  <footer class="rodape-delicado" id="rodapeLoja">
+    <div class="rodape-delicado-links">
+      <a id="linkRodapeZap" href="https://api.whatsapp.com/send?phone=558197012935" target="_blank" rel="noopener" class="rodape-link-zap">&#128242; WhatsApp</a>
+      <a id="linkRodapeInsta" href="https://www.instagram.com/doceegastronomia/" target="_blank" rel="noopener" class="rodape-link-insta">&#128248; @docegastronomia</a>
     </div>
-    <div class="loja-footer-links">
-      <a id="linkRodapeZap" href="https://api.whatsapp.com/send?phone=558197012935" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">&#128242; WhatsApp da Loja</a>
-      <a id="linkRodapeInsta" href="https://www.instagram.com/docegastronomia3/" target="_blank" rel="noopener" class="btn btn-insta btn-sm">&#128248; Instagram @docegastronomia3</a>
+    <div class="rodape-delicado-sub">
+      Doce Gastronomia • Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE • Ter a Sáb, 9h às 17h30
     </div>
   </footer>
 
@@ -971,7 +985,8 @@
     const EMAILS_CONFEITEIRA_AUTORIZADOS = ["belgleiner@gmail.com", "docegastronomia3@gmail.com"];
     const CHAVE_PIX_DOCE_PADRAO = "81997012935";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
-    const INSTAGRAM_LOJA_URL = window.INSTAGRAM_LOJA_URL || "https://www.instagram.com/docegastronomia3/";
+    const INSTAGRAM_LOJA_URL = window.INSTAGRAM_LOJA_URL || "https://www.instagram.com/doceegastronomia/";
+    const ENDERECO_LOJA_RETIRADA = "Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE";
     const CHAVE_RASCUNHO_CLIENTE = "doceRascunhoCliente";
     const CHAVE_ULTIMO_PEDIDO_CLIENTE = "doceUltimoPedidoClienteId";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
@@ -987,7 +1002,7 @@
       calendario: "\uD83D\uDCC5", dinheiro: "\uD83D\uDCB0", check: "\u2705", ampulheta: "\u23F3",
       sino: "\uD83D\uDD14", carro: "\uD83D\uDE97", parceiro: "\uD83E\uDD1D", sacola: "\uD83D\uDECD\uFE0F",
       chave: "\uD83D\uDD11", info: "\u2139\uFE0F", ferramenta: "\uD83D\uDEE0\uFE0F", coracao: "\u2764\uFE0F",
-      cartao: "\uD83D\uDCB3", brilho: "\u2728"
+      cartao: "\uD83D\uDCB3", brilho: "\u2728", pino: "\uD83D\uDCCD"
     };
 
     const LINHA_TOPO = "════════════════════";
@@ -1052,7 +1067,6 @@
     let swRegistrationRef = null;
     let ingredientesTemp = [];
 
-    // Helpers centrais de formatação, estado e nuvem
     function formatarMoeda(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function hojeISO() { return new Date().toISOString().split("T")[0]; }
     function formatarDataSimples(isoDate) {
@@ -1085,15 +1099,48 @@
       if (insta) insta.href = INSTAGRAM_LOJA_URL;
     }
 
-    function dentroHorarioPadraoAtendimento(dataLocalStr) {
-      if (!dataLocalStr) return true;
+    function copiarEnderecoLoja() {
+      navigator.clipboard?.writeText(ENDERECO_LOJA_RETIRADA)
+        .then(() => alert(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`))
+        .catch(() => alert(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`));
+    }
+
+    // Validação e bloqueio dos horários e dias em que a loja não funciona (Terça a Sábado, 09:00 às 17:30)
+    function validarDisponibilidadeHorarioLoja(dataLocalStr) {
+      if (!dataLocalStr) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
+      const dataApenas = dataLocalStr.split("T")[0];
+      if (db.datasBloqueadas.includes(dataApenas)) {
+        return {
+          permitido: false,
+          motivoCurto: "Data bloqueada (agenda esgotada)",
+          motivoDetalhado: `o dia <strong>${formatarDataSimples(dataApenas)}</strong> está com a agenda esgotada`
+        };
+      }
       const dt = new Date(dataLocalStr);
-      if (Number.isNaN(dt.getTime())) return true;
-      const diaSemana = dt.getDay(); // 0=dom, 1=seg, 2=ter ... 6=sab
+      if (Number.isNaN(dt.getTime())) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
+
+      const diaSemana = dt.getDay(); // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb
+      const nomesDias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
       const minutos = dt.getHours() * 60 + dt.getMinutes();
-      const foraDia = diaSemana === 0 || diaSemana === 1; // dom e seg fora do padrão ter-sáb
-      const foraHora = minutos < (9 * 60) || minutos > (17 * 60 + 30); // 9h às 17h30
-      return !foraDia && !foraHora;
+      const aberturaMin = 9 * 60;       // 09:00
+      const fechamentoMin = 17 * 60 + 30; // 17:30
+
+      if (diaSemana === 0 || diaSemana === 1) {
+        return {
+          permitido: false,
+          motivoCurto: `Loja fechada (${nomesDias[diaSemana]})`,
+          motivoDetalhado: `a loja <strong>não funciona aos domingos e segundas-feiras</strong> (atendimento padrão de terça a sábado, das 9h às 17h30)`
+        };
+      }
+      if (minutos < aberturaMin || minutos > fechamentoMin) {
+        const horaFmt = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        return {
+          permitido: false,
+          motivoCurto: `Fora do expediente (${horaFmt})`,
+          motivoDetalhado: `o horário selecionado (<strong>${horaFmt}</strong>) está fora do expediente de funcionamento da loja (<strong>9h às 17h30</strong>)`
+        };
+      }
+      return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
     }
 
     function compromissoEstadoERP({ pularSyncNuvem = false, syncEncomenda = null, syncTarefasProd = null, removerEncomendaId = null, removerProdIds = null } = {}) {
@@ -1265,6 +1312,10 @@
       const recusado = pedido.status === "Recusado";
       const confirmado = !recusado && pedido.status && pedido.status !== "Aguardando Confirmação";
       const zapHref = urlWhatsAppLoja(`Olá! Quero falar sobre o meu pedido de ${pedido.cliente} (${pedido.produto}).`);
+      const mod = pedido.modalidade || "Retirada no Local";
+      const infoLocalRetirada = !precisaEnderecoEntrega(mod)
+        ? `<br>&#128205; <strong>Retirada na loja:</strong> ${ENDERECO_LOJA_RETIRADA}`
+        : "";
 
       card.classList.add("visivel");
       card.classList.toggle("confirmado", Boolean(confirmado));
@@ -1278,7 +1329,7 @@
               <h3 style="color:var(--perigo); font-size:1rem; margin-bottom:4px;">Não conseguimos agendar este pedido no momento</h3>
               <p style="font-size:0.84rem; color:var(--texto);">
                 <strong>${pedido.cliente}</strong> • ${pedido.produto}${dataEntStr ? ` (${dataEntStr})` : ""}<br>
-                <strong>Horários padrão:</strong> terça a sábado, das <strong>9h às 17h30</strong>. Fora desse horário ou para outras datas, fale com a doceira no WhatsApp.
+                <strong>Funcionamento da loja:</strong> terça a sábado, das <strong>9h às 17h30</strong>. Para outro horário, fale com a doceira no WhatsApp.
               </p>
               <div style="margin-top:8px;"><a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Doceira no Zap</a></div>
             </div>
@@ -1298,7 +1349,7 @@
               <h3 style="color:#1B5E20; font-size:1rem; margin-bottom:4px;">Seu pedido foi confirmado com muito carinho! &#127874;&#10024;</h3>
               <p style="font-size:0.85rem; color:var(--texto);">
                 <strong>${pedido.cliente}</strong> • ${pedido.produto}<br>
-                &#128197; <strong>Data/Hora:</strong> ${dataEntStr} • <strong>Total:</strong> ${formatarMoeda(pedido.total)}
+                &#128197; <strong>Data/Hora:</strong> ${dataEntStr} • <strong>Total:</strong> ${formatarMoeda(pedido.total)}${infoLocalRetirada}
               </p>
               ${infoPagamento}
             </div>
@@ -1311,7 +1362,7 @@
               <span class="badge badge-aguardando" style="margin-bottom:6px;">&#9203; Aguardando Confirmação</span>
               <h3 style="color:#92400E; font-size:0.96rem; margin-bottom:4px;">Pedido recebido! Aguardando confirmação da confeiteira &#127874;</h3>
               <p style="font-size:0.83rem; color:var(--texto);">
-                <strong>${pedido.cliente}</strong> • ${pedido.produto} (${dataEntStr})<br>
+                <strong>${pedido.cliente}</strong> • ${pedido.produto} (${dataEntStr})${infoLocalRetirada}<br>
                 Assim que a confeiteira confirmar, esta tela será atualizada automaticamente e você receberá o aviso no WhatsApp.
               </p>
             </div>
@@ -1322,7 +1373,7 @@
       if (bannerRecibo) {
         if (recusado) {
           bannerRecibo.style.cssText = "background:#FFEBEE;border:1px solid #C62828;color:#C62828;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
-          bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — atendimento padrão de terça a sábado, das 9h às 17h30. Fora desse horário, fale com a doceira no WhatsApp.`;
+          bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — funcionamento de terça a sábado, das 9h às 17h30.`;
         } else if (confirmado) {
           bannerRecibo.style.cssText = "background:#E8F5E9;border:1px solid #2E7D32;color:#1B5E20;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
           bannerRecibo.innerHTML = `&#9989; Status: <strong>${pedido.status} pela Confeiteira!</strong> Sua encomenda está garantida na agenda.`;
@@ -1502,6 +1553,7 @@
       const dataEntStr = new Date(enc.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
       const dataPagStr = formatarDataSimples(enc.dataPagamento || enc.data);
       const mod = enc.modalidade || "Retirada no Local";
+      const enderecoTexto = precisaEnderecoEntrega(mod) ? (enc.endereco || "") : ENDERECO_LOJA_RETIRADA;
       const tipoPag = enc.tipoPagamento || "50_50";
       const meioPagDesc = formatarDescricaoMeioPagamento(enc);
       const baseUrl = new URL("./", window.location.href).href;
@@ -1550,7 +1602,7 @@
       <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
       <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || "-"}</span></div>
       <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
-      <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? " — " + (enc.endereco || "") : ""}</span></div>
+      <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)} — ${enderecoTexto}</span></div>
       <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
       <div class="recibo-linha"><span><strong>Meio:</strong></span><span>${meioPagDesc}</span></div>
       <div class="recibo-linha"><span><strong>1ª Parcela:</strong></span><span>${tipoPag === "combinado_confeiteira" ? "Combinado direto" : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? " (Confirmada)" : "")}</span></div>
@@ -1629,7 +1681,7 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; acionarRecargaAtualizacao(); } });
       navigator.serviceWorker.addEventListener("message", event => { if (event.data?.type === "APP_UPDATED") acionarRecargaAtualizacao(); });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261216_19").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=20261216_20").then(reg => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -1655,10 +1707,11 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Formatação visual unificada para WhatsApp, Recibo e Lembrete
     function montarMensagemConfeiteira(dados) {
       const chavePix = obterChavePixAtiva();
-      const destino = precisaEnderecoEntrega(dados.modalidade) ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || "A combinar"}` : `${EMOJI.sacola} Retirada no Local`;
+      const destino = precisaEnderecoEntrega(dados.modalidade)
+        ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || "A combinar"}`
+        : `${EMOJI.sacola} Retirada no Local (${ENDERECO_LOJA_RETIRADA})`;
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
         ? dados.processos.map((etapa, i) => `  ${i + 1}. ${etapa}`).join("\n")
         : "  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada";
@@ -1702,7 +1755,9 @@
       const dataEntStr = new Date(enc.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
       const dataPagStr = formatarDataSimples(enc.dataPagamento || enc.data);
       const mod = enc.modalidade || "Retirada no Local";
-      const linhaEntrega = precisaEnderecoEntrega(mod) ? `• *${formatarRotuloModalidade(mod)}:* ${enc.endereco || "A combinar"}` : `• *${EMOJI.sacola} Retirada no Local*`;
+      const linhaEntrega = precisaEnderecoEntrega(mod)
+        ? `• *${formatarRotuloModalidade(mod)}:* ${enc.endereco || "A combinar"}`
+        : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
 
       let blocoPagamento = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)\n`;
       if (enc.meioPagamento === "cartao_nubank") {
@@ -1745,7 +1800,7 @@
         "",
         `Agradeço muito pelo seu carinho com a *Doce Gastronomia*! No momento, não conseguirei agendar *${enc.produto}* para *${dataEntStr}* devido à capacidade da agenda.`,
         "",
-        `${EMOJI.calendario} *Horário padrão:* terça a sábado, das *9h às 17h30*. Fora desse horário ou para outra data, é só falar diretamente comigo por aqui!`,
+        `${EMOJI.calendario} *Funcionamento da loja:* terça a sábado, das *9h às 17h30*. Para outra data ou horário, é só falar diretamente comigo por aqui!`,
         LINHA_TOPO,
         `Muito obrigada e até breve! ${EMOJI.brilho}`
       ].join("\n");
@@ -1753,7 +1808,9 @@
 
     function montarMensagemReciboVisualLaw(dados) {
       const chavePix = obterChavePixAtiva();
-      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade) ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A combinar"}` : `• *${EMOJI.sacola} Retirada no Local*`;
+      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
+        ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A combinar"}`
+        : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
 
       let blocoMeio = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)`;
       if (dados.meioPagamento === "cartao_nubank") {
@@ -1790,14 +1847,16 @@
         `• *Valor Total Produtos:* *${formatarMoeda(dados.total)}*`,
         `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*`,
         LINHA_TOPO,
-        `${EMOJI.info} _Atendimento padrão: ter a sáb, 9h às 17h30. Alterações até 72h antes._`,
+        `${EMOJI.info} _Funcionamento: ter a sáb, 9h às 17h30. Alterações até 72h antes._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
       ].join("\n");
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
       const chavePix = obterChavePixAtiva();
-      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade) ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A confirmar"}` : `• *${EMOJI.sacola} Retirada no Local*`;
+      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
+        ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A confirmar"}`
+        : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
       const blocoPag = dados.linkNubank
         ? `${EMOJI.cartao} *Link para Pagamento:* ${dados.linkNubank}\n${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         : `${EMOJI.chave} *Chave Pix:* *${chavePix}*`;
@@ -1840,35 +1899,69 @@
       const meioPag = document.getElementById("cliMeioPagamento").value;
       const dataEntVal = document.getElementById("cliDataEntrega").value;
       const dataEntStr = dataEntVal ? formatarDataSimples(dataEntVal) : "Data da entrega";
-
+      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
       const alertaBox = document.getElementById("alertaPrazoBox");
+
       if (dataEntVal) {
-        const dataApenas = dataEntVal.split("T")[0];
-        const diaBloqueado = db.datasBloqueadas.includes(dataApenas);
+        const validacaoHorario = validarDisponibilidadeHorarioLoja(dataEntVal);
         const diffHoras = (new Date(dataEntVal).getTime() - Date.now()) / (1000 * 60 * 60);
-        const foraHorario = !dentroHorarioPadraoAtendimento(dataEntVal);
         const urgente = diffHoras < 48;
 
-        if (diaBloqueado || foraHorario || urgente) {
-          const motivos = [];
-          if (diaBloqueado) motivos.push(`o dia <strong>${formatarDataSimples(dataApenas)}</strong> está com agenda esgotada`);
-          if (foraHorario) motivos.push(`o horário escolhido está <strong>fora do horário padrão</strong> (terça a sábado, das 9h às 17h30)`);
-          if (urgente) motivos.push(`a data escolhida tem <strong>menos de 48 horas</strong> de antecedência`);
-
-          const textoZapForaHora = `Olá! Escolhi a data/hora ${new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} (fora do horário padrão ou com prazo curto) e gostaria de conversar com a doceira.`;
+        if (!validacaoHorario.permitido) {
+          const dtFmt = new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+          const textoZapBloqueado = `Olá! Tentei agendar para ${dtFmt} (${validacaoHorario.motivoCurto}) e gostaria de verificar disponibilidade com a doceira.`;
           alertaBox.style.display = "block";
+          alertaBox.style.background = "#FFEBEE";
+          alertaBox.style.borderLeftColor = "var(--perigo)";
+          alertaBox.style.color = "#7F1D1D";
           alertaBox.innerHTML = `
-            <div>&#9200; <strong>Atenção ao horário/prazo:</strong> ${motivos.join(" e ")}. Desse horário em diante, você precisa <strong>conversar diretamente com a doceira</strong> no WhatsApp para alinhar o atendimento.</div>
+            <div>&#128683; <strong>Horário indisponível para agendamento automático:</strong> ${validacaoHorario.motivoDetalhado}. Escolha um horário entre <strong>terça e sábado, das 9h às 17h30</strong>, ou fale com a doceira no WhatsApp.</div>
             <div class="alerta-prazo-acoes">
-              <a href="${urlWhatsAppLoja(textoZapForaHora)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Conversar com a Doceira no Zap</a>
+              <a href="${urlWhatsAppLoja(textoZapBloqueado)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Tratar com a Doceira no Zap</a>
             </div>`;
+          if (btnEnviar) {
+            btnEnviar.disabled = true;
+            btnEnviar.style.opacity = "0.55";
+            btnEnviar.style.cursor = "not-allowed";
+            btnEnviar.innerHTML = "&#128683; Horário Fechado";
+          }
+        } else if (urgente) {
+          const dtFmt = new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+          const textoZapUrgente = `Olá! Escolhi a data/hora ${dtFmt} (com menos de 48h de antecedência) e gostaria de confirmar disponibilidade com a doceira.`;
+          alertaBox.style.display = "block";
+          alertaBox.style.background = "#FFF3E0";
+          alertaBox.style.borderLeftColor = "var(--alerta)";
+          alertaBox.style.color = "#7C2D12";
+          alertaBox.innerHTML = `
+            <div>&#9200; <strong>Atenção ao prazo curto:</strong> a data escolhida tem <strong>menos de 48 horas</strong> de antecedência. Você pode enviar o pedido e confirmar disponibilidade com a doceira no WhatsApp.</div>
+            <div class="alerta-prazo-acoes">
+              <a href="${urlWhatsAppLoja(textoZapUrgente)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Confirmar Prazo no Zap</a>
+            </div>`;
+          if (btnEnviar) {
+            btnEnviar.disabled = false;
+            btnEnviar.style.opacity = "1";
+            btnEnviar.style.cursor = "pointer";
+            btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+          }
         } else {
           alertaBox.style.display = "none";
           alertaBox.innerHTML = "";
+          if (btnEnviar) {
+            btnEnviar.disabled = false;
+            btnEnviar.style.opacity = "1";
+            btnEnviar.style.cursor = "pointer";
+            btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+          }
         }
       } else {
         alertaBox.style.display = "none";
         alertaBox.innerHTML = "";
+        if (btnEnviar) {
+          btnEnviar.disabled = false;
+          btnEnviar.style.opacity = "1";
+          btnEnviar.style.cursor = "pointer";
+          btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+        }
       }
 
       let baseCobrancaAgora = total / 2;
@@ -1932,12 +2025,14 @@
     function alternarEnderecoUber() {
       const mod = document.getElementById("cliModalidade").value;
       const box = document.getElementById("boxEnderecoUber");
+      const boxRetirada = document.getElementById("boxRetiradaLocal");
       const endInput = document.getElementById("cliEndereco");
       const refInput = document.getElementById("cliReferencia");
       const guia = document.getElementById("textoGuiaEntrega");
       const btnUber = document.getElementById("btnAbrirAppUberBox");
 
       if (precisaEnderecoEntrega(mod)) {
+        if (boxRetirada) boxRetirada.style.display = "none";
         box.classList.add("ativo");
         endInput.required = true;
         if (refInput) refInput.required = true;
@@ -1947,6 +2042,7 @@
           : `${EMOJI.carro} <strong>Entrega via Uber:</strong> preencha o endereço completo e quem recebe. Botão Uber disponível abaixo.`;
         if (btnUber) btnUber.style.display = parceiros ? "none" : "inline-flex";
       } else {
+        if (boxRetirada) boxRetirada.style.display = "flex";
         box.classList.remove("ativo");
         endInput.required = false;
         if (refInput) refInput.required = false;
@@ -1971,7 +2067,7 @@
       const anterior = db.encomendas.slice().reverse().find(e => normalizarFoneBR(e.contato) === foneAtual);
       if (!anterior) return;
       if (!document.getElementById("cliNome").value.trim() && anterior.cliente) document.getElementById("cliNome").value = anterior.cliente;
-      if (precisaEnderecoEntrega(anterior.modalidade) && anterior.endereco && anterior.endereco !== "Retirada no Local") {
+      if (precisaEnderecoEntrega(anterior.modalidade) && anterior.endereco && !anterior.endereco.includes("Rua da Macaíba")) {
         document.getElementById("cliModalidade").value = anterior.modalidade;
         alternarEnderecoUber();
         if (!document.getElementById("cliEndereco").value.trim()) document.getElementById("cliEndereco").value = anterior.endereco;
@@ -2089,11 +2185,12 @@
       if (foneDestino.length < 10) return alert("Informe um número de WhatsApp válido com DDD.");
 
       const data = document.getElementById("cliDataEntrega").value;
-      const dataApenas = data.split("T")[0];
-      if (db.datasBloqueadas.includes(dataApenas)) {
-        return alert(`A data ${formatarDataSimples(dataApenas)} está bloqueada por agenda esgotada. Escolha outra data.`);
+      const validacaoHorario = validarDisponibilidadeHorarioLoja(data);
+      if (!validacaoHorario.permitido) {
+        return alert(`Horário indisponível: a loja funciona de terça a sábado, das 9h às 17h30 (e não funciona em datas bloqueadas).\n\nEscolha um horário dentro do expediente ou clique no botão do WhatsApp para falar com a doceira.`);
       }
 
+      const dataApenas = data.split("T")[0];
       const modalidade = document.getElementById("cliModalidade").value;
       const enderecoRaw = document.getElementById("cliEndereco").value.trim();
       const refRaw = document.getElementById("cliReferencia").value.trim();
@@ -2105,7 +2202,7 @@
       const id = Date.now();
       const cliente = document.getElementById("cliNome").value.trim();
       const contato = document.getElementById("cliContato").value.trim();
-      const endereco = precisaEnderecoEntrega(modalidade) ? `${enderecoRaw} (${refRaw})` : "Retirada no Local";
+      const endereco = precisaEnderecoEntrega(modalidade) ? `${enderecoRaw} (${refRaw})` : ENDERECO_LOJA_RETIRADA;
       const meioPagamento = document.getElementById("cliMeioPagamento").value;
       const parcelasCartao = meioPagamento === "cartao_nubank" ? Math.min(12, Math.max(1, parseInt(document.getElementById("cliParcelasCartao").value, 10) || 1)) : 1;
       const tipoPagamento = document.getElementById("cliTipoPagamento").value;
@@ -2151,7 +2248,7 @@
 
       const dataEntStr = new Date(data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
       const prazoBase = `${dataEntStr} • ${modalidade}`;
-      const obsBase = precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : "Retirada no local";
+      const obsBase = precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : `Retirada na loja (${ENDERECO_LOJA_RETIRADA})`;
       const novasTarefasProducao = [
         { id: id + 1, encomendaId: id, aguardandoConfirmacao: true, titulo: `${produto} (${cliente})`, prazo: prazoBase, obs: obsBase, receitaId: null, etapa: "afazer" },
         ...processosPedido.map((procLabel, idx) => ({
@@ -2169,7 +2266,7 @@
       let linhasRecibo = [
         ["Cliente", cliente],
         ["Pedido", produto],
-        ["Recebimento", `${formatarRotuloModalidade(modalidade)}${precisaEnderecoEntrega(modalidade) ? " — " + endereco : ""}`],
+        ["Recebimento", `${formatarRotuloModalidade(modalidade)} — ${endereco}`],
         ["Data/Hora", dataEntStr]
       ];
       if (meioPagamento === "cartao_nubank" && simCartao) {
@@ -2232,7 +2329,7 @@
         `DTSTART:${startStr}`, `DTEND:${endStr}`,
         `SUMMARY:Doce Gastronomia — ${ultimoDadosEvento.cliente}`,
         `DESCRIPTION:${ultimoDadosEvento.produto} (${ultimoDadosEvento.modalidade})`,
-        `LOCATION:${ultimoDadosEvento.endereco || "Doce Gastronomia"}`,
+        `LOCATION:${ultimoDadosEvento.endereco || ENDERECO_LOJA_RETIRADA}`,
         "END:VEVENT", "END:VCALENDAR"
       ].join("\n");
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
@@ -2379,7 +2476,7 @@
       const cliente = document.getElementById("encCliente").value;
       const contato = document.getElementById("encContato").value;
       const modalidade = document.getElementById("encModalidade").value;
-      const endereco = document.getElementById("encEndereco").value.trim() || (precisaEnderecoEntrega(modalidade) ? "A confirmar" : "Retirada no Local");
+      const endereco = document.getElementById("encEndereco").value.trim() || (precisaEnderecoEntrega(modalidade) ? "A confirmar" : ENDERECO_LOJA_RETIRADA);
       const data = document.getElementById("encData").value;
       const dataPagamento = data.split("T")[0];
       const produto = document.getElementById("encProduto").value;
@@ -2405,7 +2502,7 @@
         id: id + 1, encomendaId: id, aguardandoConfirmacao: false,
         titulo: `${produto} (${cliente})`,
         prazo: `${new Date(data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} • ${modalidade}`,
-        obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : "Retirada no local",
+        obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : `Retirada na loja (${ENDERECO_LOJA_RETIRADA})`,
         receitaId: null, etapa: "afazer"
       });
       if (sinal > 0) db.financeiro.push({ id: id + 2, tipo: "entrada", desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO() });
@@ -2479,7 +2576,7 @@
       const linhas = db.encomendas.map(e => {
         const falta = Math.max(0, e.total - e.sinal);
         return [
-          e.cliente, e.contato || "", e.modalidade || "Retirada no Local", e.endereco || "", e.produto,
+          e.cliente, e.contato || "", e.modalidade || "Retirada no Local", e.endereco || ENDERECO_LOJA_RETIRADA, e.produto,
           e.meioPagamento === "cartao_nubank" ? "Cartão Link" : "Pix", e.parcelasCartao || 1, e.linkNubank || "",
           new Date(e.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
           formatarDataSimples(e.dataPagamento || e.data),
@@ -2733,7 +2830,7 @@
 
         return `
           <tr class="${aguardandoConf ? "linha-aguardando-confirmacao" : ""}">
-            <td><strong>${dataEntStr}</strong><br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada no Local`}</small></td>
+            <td><strong>${dataEntStr}</strong><br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
             <td>
               ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
@@ -2853,6 +2950,7 @@
     inicializarCardInstalacao();
     atualizarTudo();
     restaurarRascunhoCliente();
+    alternarEnderecoUber();
     atualizarParcelasAutomaticas();
     const sessaoSalvaConfeiteira = sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
     if (sessaoSalvaConfeiteira) ativarInterfaceAdmin(sessaoSalvaConfeiteira === "1" ? "Confeiteira" : sessaoSalvaConfeiteira);
