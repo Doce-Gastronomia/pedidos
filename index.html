@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -776,7 +776,6 @@
       <span id="badgeModo">Cliente</span>
     </div>
     <div class="backup-actions">
-      <button class="btn btn-outline" id="btnInstalarApp" style="display:none;" onclick="instalarPWA()">📲 Instalar App</button>
       <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">🔒 Área da Confeiteira</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">⬇️ Backup</button>
       <label class="btn btn-outline admin-only" style="display:none; cursor:pointer;">
@@ -800,7 +799,7 @@
           <span style="font-size:0.8rem; color:var(--marrom-claro);">Adicione à tela inicial para encomendar com 1 toque.</span>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.84rem;" onclick="instalarPWA()">📲 Baixar App</button>
+      <button type="button" class="btn btn-menta" style="padding:8px 14px; font-size:0.84rem;" onclick="instalarPWA()">📲 Baixar App</button>
     </div>
 
     <div class="card">
@@ -1421,20 +1420,40 @@
     let deferredPromptPWA = null;
     let swRegistrationRef = null;
 
+    function appJaEstaInstalado() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        localStorage.getItem('doceAppInstalado') === '1'
+      );
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPromptPWA = e;
-      document.getElementById('btnInstalarApp').style.display = 'inline-flex';
+      if (!appJaEstaInstalado()) {
+        const cardInst = document.getElementById('cardInstalarApp');
+        if (cardInst) cardInst.classList.add('visivel');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('doceAppInstalado', '1');
+      deferredPromptPWA = null;
       const cardInst = document.getElementById('cardInstalarApp');
-      if (cardInst) cardInst.classList.add('visivel');
+      if (cardInst) cardInst.classList.remove('visivel');
     });
 
     function instalarPWA() {
       if (!deferredPromptPWA) return;
       deferredPromptPWA.prompt();
-      deferredPromptPWA.userChoice.then(() => {
+      deferredPromptPWA.userChoice.then((choice) => {
+        if (choice && choice.outcome === 'accepted') {
+          localStorage.setItem('doceAppInstalado', '1');
+        }
         deferredPromptPWA = null;
-        document.getElementById('btnInstalarApp').style.display = 'none';
+        const cardInst = document.getElementById('cardInstalarApp');
+        if (cardInst) cardInst.classList.remove('visivel');
       });
     }
 
@@ -1746,9 +1765,8 @@
           document.getElementById('cliNome').value = anterior.cliente;
         }
         if (precisaEnderecoEntrega(anterior.modalidade) && anterior.endereco && anterior.endereco !== 'Retirada no Local') {
-          document.getElementById('cliModalidade').value = 'Entrega via Uber';
-          document.getElementById('boxEnderecoUber').classList.add('ativo');
-          document.getElementById('cliEndereco').required = true;
+          document.getElementById('cliModalidade').value = anterior.modalidade;
+          alternarEnderecoUber();
           if (!document.getElementById('cliEndereco').value.trim()) {
             document.getElementById('cliEndereco').value = anterior.endereco;
           }
@@ -1914,7 +1932,7 @@
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
         prazo: `${new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} • ${modalidade}`,
-        obs: modalidade === 'Entrega via Uber' ? `Uber: ${endereco}` : 'Retirada no local',
+        obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
       });
@@ -2091,7 +2109,7 @@
       const cliente = document.getElementById('encCliente').value;
       const contato = document.getElementById('encContato').value;
       const modalidade = document.getElementById('encModalidade').value;
-      const endereco = document.getElementById('encEndereco').value.trim() || (modalidade === 'Entrega via Uber' ? 'A confirmar' : 'Retirada no Local');
+      const endereco = document.getElementById('encEndereco').value.trim() || (precisaEnderecoEntrega(modalidade) ? 'A confirmar' : 'Retirada no Local');
       const data = document.getElementById('encData').value;
       const dataPagamento = data.split('T')[0];
       const produto = document.getElementById('encProduto').value;
@@ -2122,7 +2140,7 @@
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
         prazo: `${new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} • ${modalidade}`,
-        obs: modalidade === 'Entrega via Uber' ? `Uber: ${endereco}` : 'Retirada no local',
+        obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
       });
@@ -2721,4 +2739,9 @@
     atualizarParcelasAutomaticas();
   </script>
 </body>
-</html>
+</html>"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("index.html salvo com sucesso:", len(html_code), "bytes")
