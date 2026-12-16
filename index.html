@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216" />
+  <link rel="manifest" href="./manifest.json?v=20261216_2" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -870,6 +870,7 @@
             <label>Modalidade de Recebimento *</label>
             <select id="cliModalidade" onchange="alternarEnderecoUber()">
               <option value="Retirada no Local">🛍️ Retirada no Local</option>
+              <option value="Entrega pelos Parceiros da Doce">🤝 Entrega pelos Parceiros da Doce</option>
               <option value="Entrega via Uber">🚗 Entrega via Uber</option>
             </select>
           </div>
@@ -909,10 +910,10 @@
 
         <div id="boxEnderecoUber" class="uber-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <p style="font-size:0.85rem;">
-              🚗 <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.
+            <p id="textoGuiaEntrega" style="font-size:0.85rem;">
+              🚗 <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
             </p>
-            <button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber()">🚕 Abrir App Uber</button>
+            <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">🚕 Abrir App Uber</button>
           </div>
           <div class="form-grid" style="margin-bottom:0;">
             <div class="form-group">
@@ -1061,6 +1062,7 @@
                 <label>Modalidade</label>
                 <select id="encModalidade">
                   <option value="Retirada no Local">🛍️ Retirada no Local</option>
+                  <option value="Entrega pelos Parceiros da Doce">🤝 Entrega pelos Parceiros da Doce</option>
                   <option value="Entrega via Uber">🚗 Entrega via Uber</option>
                 </select>
               </div>
@@ -1459,7 +1461,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261215').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_2').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -1566,9 +1568,9 @@
     const LINHA_TITULO = '┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈';
 
     function montarMensagemReciboVisualLaw(dados) {
-      const linhaEntrega = dados.modalidade === 'Entrega via Uber'
-        ? `• *Entrega via Uber:* ${dados.endereco || 'A combinar'}`
-        : `• *Retirada no Local*`;
+      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
+        ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A combinar'}`
+        : `• *🛍️ Retirada no Local*`;
 
       const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
         ? `• *Pagamento:* Combinado diretamente com a confeiteira`
@@ -1601,9 +1603,9 @@
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
-      const linhaEntrega = dados.modalidade === 'Entrega via Uber'
-        ? `• *Entrega via Uber:* ${dados.endereco || 'A confirmar'}`
-        : `• *Retirada no Local*`;
+      const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
+        ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A confirmar'}`
+        : `• *🛍️ Retirada no Local*`;
 
       return (
         `🔔 *LEMBRETE DE ENCOMENDA*\n` +
@@ -1685,17 +1687,38 @@
       recalcularEscolhaCliente();
     }
 
+    function precisaEnderecoEntrega(mod) {
+      return mod === 'Entrega via Uber' || mod === 'Entrega pelos Parceiros da Doce';
+    }
+
+    function formatarRotuloModalidade(mod) {
+      if (mod === 'Entrega pelos Parceiros da Doce') return '🤝 Entrega pelos Parceiros da Doce';
+      if (mod === 'Entrega via Uber') return '🚗 Entrega via Uber';
+      return '🛍️ Retirada no Local';
+    }
+
     function alternarEnderecoUber() {
       const mod = document.getElementById('cliModalidade').value;
       const box = document.getElementById('boxEnderecoUber');
       const endInput = document.getElementById('cliEndereco');
-      if (mod === 'Entrega via Uber') {
+      const guia = document.getElementById('textoGuiaEntrega');
+      const btnUber = document.getElementById('btnAbrirAppUberBox');
+
+      if (precisaEnderecoEntrega(mod)) {
         box.classList.add('ativo');
         endInput.required = true;
-        abrirAplicativoUber();
+        if (mod === 'Entrega pelos Parceiros da Doce') {
+          if (guia) guia.innerHTML = '🤝 <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.';
+          if (btnUber) btnUber.style.display = 'none';
+        } else {
+          if (guia) guia.innerHTML = '🚗 <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.';
+          if (btnUber) btnUber.style.display = 'inline-flex';
+          abrirAplicativoUber();
+        }
       } else {
         box.classList.remove('ativo');
         endInput.required = false;
+        if (btnUber) btnUber.style.display = 'none';
       }
     }
 
@@ -1722,7 +1745,7 @@
         if (!document.getElementById('cliNome').value.trim() && anterior.cliente) {
           document.getElementById('cliNome').value = anterior.cliente;
         }
-        if (anterior.modalidade === 'Entrega via Uber' && anterior.endereco && anterior.endereco !== 'Retirada no Local') {
+        if (precisaEnderecoEntrega(anterior.modalidade) && anterior.endereco && anterior.endereco !== 'Retirada no Local') {
           document.getElementById('cliModalidade').value = 'Entrega via Uber';
           document.getElementById('boxEnderecoUber').classList.add('ativo');
           document.getElementById('cliEndereco').required = true;
@@ -1845,7 +1868,7 @@
       const modalidade = document.getElementById('cliModalidade').value;
       const enderecoRaw = document.getElementById('cliEndereco').value.trim();
       const refRaw = document.getElementById('cliReferencia').value.trim();
-      const endereco = modalidade === 'Entrega via Uber'
+      const endereco = precisaEnderecoEntrega(modalidade)
         ? `${enderecoRaw}${refRaw ? ' (' + refRaw + ')' : ''}`
         : 'Retirada no Local';
 
@@ -1904,7 +1927,7 @@
       document.getElementById('reciboClienteConteudo').innerHTML = `
         <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${cliente}</span></div>
         <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${produto}</span></div>
-        <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${modalidade}${modalidade === 'Entrega via Uber' ? ' — ' + endereco : ''}</span></div>
+        <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(modalidade)}${precisaEnderecoEntrega(modalidade) ? ' — ' + endereco : ''}</span></div>
         <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
         <div class="recibo-linha"><span><strong>1ª Parcela (50% hoje):</strong></span><span>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(sinal) + ' (' + formatarDataSimples(hojeISO()) + ')'}</span></div>
         <div class="recibo-linha"><span><strong>2ª Parcela (50% entrega):</strong></span><span><strong>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(restante) + ' (' + dataPagStr + ')'}</strong></span></div>
@@ -2532,7 +2555,7 @@
             <tr>
               <td>
                 <strong>${dataEntStr}</strong><br>
-                <small>${mod === 'Entrega via Uber' ? '🚗 Uber: ' + (e.endereco || '') : '🛍️ Retirada'}</small>
+                <small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ': ' + (e.endereco || '') : '🛍️ Retirada no Local'}</small>
               </td>
               <td>
                 Total: <strong>${formatarMoeda(e.total)}</strong><br>
