@@ -730,11 +730,36 @@
 
     #areaAdminWrapper { display: none; }
 
+    .login-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 39, 35, 0.65);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-modal-backdrop.ativo {
+      display: flex;
+    }
+
+    .login-modal-card {
+      background: var(--branco);
+      border: 2px solid var(--menta);
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 410px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
     @media (max-width: 600px) {
       .brand h1 { font-size: 1.05rem; }
       .card-stat .valor { font-size: 1.3rem; }
     }
-  
+
     .vitrine-brand-hero {
       background: #FFF8F5;
       border: 1.5px solid #EBDCD5;
@@ -825,6 +850,30 @@
     🔄 Nova versão detectada no GitHub — atualizando automaticamente...
   </div>
 
+  <div id="loginConfeiteiraModal" class="login-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="login-modal-card">
+      <h3 style="color:var(--marrom); margin-bottom:6px;">🔐 Acesso Exclusivo da Confeiteira</h3>
+      <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
+        Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para liberar encomendas e edição do catálogo.
+      </p>
+      <form onsubmit="autenticarConfeiteiraFirebase(event)">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>E-mail Autorizado</label>
+          <input type="email" id="loginEmailConfeiteira" required placeholder="belgleiner@gmail.com" autocomplete="username" />
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Senha do Firebase</label>
+          <input type="password" id="loginSenhaConfeiteira" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <p id="loginErroMsg" style="display:none; color:var(--perigo); font-size:0.82rem; font-weight:600; margin-bottom:10px;"></p>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-sm btn-danger" onclick="fecharModalLoginConfeiteira()">Cancelar</button>
+          <button type="submit" id="btnEntrarFirebase" class="btn btn-sm btn-menta">Entrar e Desbloquear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo-circle">
@@ -839,6 +888,7 @@
     </div>
     <div class="backup-actions">
       <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">🔒 Área da Confeiteira</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">🚪 Sair da Conta</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">⬇️ Backup</button>
       <label class="btn btn-outline admin-only" style="display:none; cursor:pointer;">
         ⬆️ Restaurar
@@ -1498,7 +1548,10 @@
   </div>
 
   <script>
-    const PIN_CONFEITEIRA = "2026";
+    const EMAILS_CONFEITEIRA_AUTORIZADOS = [
+      "belgleiner@gmail.com",
+      "docegastronomia3@gmail.com"
+    ];
     const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
 
@@ -1820,31 +1873,19 @@
         : '🛍️ Retirada no Local';
 
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
-        ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('
-')
-        : '  1. Preparar pedido conforme especificações
-  2. Embalar e conferir entrega/retirada';
+        ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
+        : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
 
       return (
-        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*
-` +
-        `${LINHA_TOPO}
-` +
-        `• *Cliente:* ${dados.cliente}
-` +
-        `• *Telefone:* ${dados.contato}
-` +
-        `• *Para onde é:* ${destino}
-` +
-        `• *Data/Hora:* ${dados.dataEntStr}
-` +
-        `• *Pedido:* ${dados.produto}
-
-` +
-        `🛠️ *PROCESSOS DO PEDIDO:*
-` +
-        `${processosLista}
-` +
+        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
+        `${LINHA_TOPO}\n` +
+        `• *Cliente:* ${dados.cliente}\n` +
+        `• *Telefone:* ${dados.contato}\n` +
+        `• *Para onde é:* ${destino}\n` +
+        `• *Data/Hora:* ${dados.dataEntStr}\n` +
+        `• *Pedido:* ${dados.produto}\n\n` +
+        `🛠️ *PROCESSOS DO PEDIDO:*\n` +
+        `${processosLista}\n` +
         `${LINHA_TOPO}`
       );
     }
@@ -1856,55 +1897,30 @@
 
       const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
         ? `• *Pagamento:* Combinado diretamente com a confeiteira`
-        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}
-` +
+        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n` +
           `• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
 
       return (
-        `🧾 *RECIBO DE ENCOMENDA*
-` +
-        `🧁 *Doce Gastronomia*
-
-` +
-        `${LINHA_TOPO}
-` +
-        `👤 *DADOS DO PEDIDO*
-` +
-        `${LINHA_TITULO}
-` +
-        `• *Cliente:* ${dados.cliente}
-` +
-        `• *Itens:* ${dados.produto}
-
-` +
-        `${LINHA_TOPO}
-` +
-        `📅 *ENTREGA & PAGAMENTO*
-` +
-        `${LINHA_TITULO}
-` +
-        `• *Data e Hora:* ${dados.dataEntStr}
-` +
-        `${linhaEntrega}
-` +
-        `${linhaPagamento}
-
-` +
-        `${LINHA_TOPO}
-` +
-        `💰 *RESUMO FINANCEIRO*
-` +
-        `${LINHA_TITULO}
-` +
-        `• *Valor Total:* ${formatarMoeda(dados.total)}
-` +
-        `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*
-
-` +
-        `${LINHA_TOPO}
-` +
-        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._
-` +
+        `🧾 *RECIBO DE ENCOMENDA*\n` +
+        `🧁 *Doce Gastronomia*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `👤 *DADOS DO PEDIDO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Cliente:* ${dados.cliente}\n` +
+        `• *Itens:* ${dados.produto}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `📅 *ENTREGA & PAGAMENTO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Data e Hora:* ${dados.dataEntStr}\n` +
+        `${linhaEntrega}\n` +
+        `${linhaPagamento}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `💰 *RESUMO FINANCEIRO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Valor Total:* ${formatarMoeda(dados.total)}\n` +
+        `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
         `✅ Pedido registrado com sucesso! Obrigada pela preferência. 🤍`
       );
     }
@@ -1915,47 +1931,24 @@
         : `• *🛍️ Retirada no Local*`;
 
       return (
-        `🔔 *LEMBRETE DE ENCOMENDA*
-` +
-        `🧁 *Doce Gastronomia*
-
-` +
-        `Olá, *${dados.cliente}*! Tudo bem? ✨
-` +
-        `Passando para confirmar sua encomenda na nossa programação:
-
-` +
-        `${LINHA_TOPO}
-` +
-        `📦 *SEU PEDIDO*
-` +
-        `${LINHA_TITULO}
-` +
-        `• *Itens:* ${dados.produto}
-` +
-        `• *Data e Hora:* 📅 *${dados.dataEntStr}*
-` +
-        `${linhaEntrega}
-
-` +
-        `${LINHA_TOPO}
-` +
-        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*
-` +
-        `${LINHA_TITULO}
-` +
-        `• *Vencimento na entrega:* *${dados.dataPagStr}*
-` +
-        `• *Saldo restante:* *${formatarMoeda(dados.falta)}*
-
-` +
-        `${LINHA_TOPO}
-` +
-        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}
-` +
-        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._
-
-` +
+        `🔔 *LEMBRETE DE ENCOMENDA*\n` +
+        `🧁 *Doce Gastronomia*\n\n` +
+        `Olá, *${dados.cliente}*! Tudo bem? ✨\n` +
+        `Passando para confirmar sua encomenda na nossa programação:\n\n` +
+        `${LINHA_TOPO}\n` +
+        `📦 *SEU PEDIDO*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Itens:* ${dados.produto}\n` +
+        `• *Data e Hora:* 📅 *${dados.dataEntStr}*\n` +
+        `${linhaEntrega}\n\n` +
+        `${LINHA_TOPO}\n` +
+        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
+        `${LINHA_TITULO}\n` +
+        `• *Vencimento na entrega:* *${dados.dataPagStr}*\n` +
+        `• *Saldo restante:* *${formatarMoeda(dados.falta)}*\n\n` +
+        `${LINHA_TOPO}\n` +
+        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
+        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
         `Qualquer dúvida, estou à disposição! 🤍`
       );
     }
@@ -2085,31 +2078,59 @@
       }
     }
 
+    function ativarInterfaceAdmin(emailLogado) {
+      modoAdmin = true;
+      document.getElementById('loginConfeiteiraModal').classList.remove('ativo');
+      document.getElementById('telaClienteWrapper').style.display = 'none';
+      document.getElementById('areaAdminWrapper').style.display = 'block';
+      document.getElementById('bottomScrollBar').classList.add('ativo');
+      document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado})`;
+      document.getElementById('btnToggleAdmin').innerText = '👤 Voltar p/ Tela do Cliente';
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
+      atualizarTudo();
+    }
+
+    function desativarInterfaceAdmin() {
+      modoAdmin = false;
+      document.getElementById('areaAdminWrapper').style.display = 'none';
+      document.getElementById('bottomScrollBar').classList.remove('ativo');
+      document.getElementById('telaClienteWrapper').style.display = 'block';
+      document.getElementById('badgeModo').innerText = 'Cliente';
+      document.getElementById('btnToggleAdmin').innerText = '🔒 Área da Confeiteira';
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+    }
+
+    function abrirModalLoginConfeiteira() {
+      const erroEl = document.getElementById('loginErroMsg');
+      if (erroEl) {
+        erroEl.style.display = 'none';
+        erroEl.textContent = '';
+      }
+      document.getElementById('loginConfeiteiraModal').classList.add('ativo');
+      setTimeout(() => {
+        document.getElementById('loginEmailConfeiteira').focus();
+      }, 60);
+    }
+
+    function fecharModalLoginConfeiteira() {
+      document.getElementById('loginConfeiteiraModal').classList.remove('ativo');
+    }
+
     function alternarModoAdmin() {
       if (modoAdmin) {
-        modoAdmin = false;
-        document.getElementById('areaAdminWrapper').style.display = 'none';
-        document.getElementById('bottomScrollBar').classList.remove('ativo');
-        document.getElementById('telaClienteWrapper').style.display = 'block';
-        document.getElementById('badgeModo').innerText = 'Cliente';
-        document.getElementById('btnToggleAdmin').innerText = '🔒 Área da Confeiteira';
-        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        desativarInterfaceAdmin();
         return;
       }
 
-      const senha = prompt('Digite o PIN exclusivo da confeiteira:');
-      if (senha === PIN_CONFEITEIRA) {
-        modoAdmin = true;
-        document.getElementById('telaClienteWrapper').style.display = 'none';
-        document.getElementById('areaAdminWrapper').style.display = 'block';
-        document.getElementById('bottomScrollBar').classList.add('ativo');
-        document.getElementById('badgeModo').innerText = 'Confeiteira (ERP)';
-        document.getElementById('btnToggleAdmin').innerText = '👤 Voltar p/ Tela do Cliente';
-        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
-        atualizarTudo();
-      } else if (senha !== null) {
-        alert('PIN incorreto.');
+      if (typeof window.obterUsuarioAutorizadoAtual === 'function') {
+        const userAtual = window.obterUsuarioAutorizadoAtual();
+        if (userAtual && userAtual.email) {
+          ativarInterfaceAdmin(userAtual.email);
+          return;
+        }
       }
+
+      abrirModalLoginConfeiteira();
     }
 
     function abrirAba(id, btn) {
@@ -2363,8 +2384,7 @@
         `LOCATION:${ultimoDadosEvento.endereco || 'Doce Gastronomia'}`,
         'END:VEVENT',
         'END:VCALENDAR'
-      ].join('
-');
+      ].join('\n');
 
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -2408,8 +2428,7 @@
           return `"${String(op.nome).replace(/"/g, '""')}";"${String(op.desc || '').replace(/"/g, '""')}";"${Number(op.preco).toFixed(2).replace('.', ',')}";"${procs.replace(/"/g, '""')}"`;
         })
       ];
-      const csv = '﻿' + linhas.join('
-');
+      const csv = '\uFEFF' + linhas.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2427,8 +2446,7 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         const texto = e.target.result;
-        const linhas = texto.split(/?
-/).filter(l => l.trim() !== '');
+        const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== '');
         if (linhas.length < 2) {
           alert('A planilha parece vazia.');
           return;
@@ -2558,6 +2576,9 @@
         data: hojeISO()
       });
       salvarDB();
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(enc);
+      }
     }
 
     function atualizarObsInterna(id, valor) {
@@ -2565,6 +2586,9 @@
       if (enc) {
         enc.obsInterna = valor;
         localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+        if (typeof window.sincronizarEncomendaFirestore === 'function') {
+          window.sincronizarEncomendaFirestore(enc);
+        }
       }
     }
 
@@ -2574,6 +2598,9 @@
       if (!Array.isArray(enc.checklist)) enc.checklist = [false, false, false, false];
       enc.checklist[idx] = !enc.checklist[idx];
       salvarDB();
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(enc);
+      }
     }
 
     function concluirEntrega(id) {
@@ -2594,6 +2621,9 @@
         });
       }
       salvarDB();
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(enc);
+      }
     }
 
     function excluirEncomenda(id) {
@@ -2637,8 +2667,7 @@
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
 
-      const csv = '﻿' + [cabecalho.join(';'), ...linhas].join('
-');
+      const csv = '\uFEFF' + [cabecalho.join(';'), ...linhas].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2692,6 +2721,9 @@
         const enc = db.encomendas.find(e => e.id === item.encomendaId);
         if (enc && enc.status !== 'Entregue') {
           enc.status = novaEtapa === 'fazendo' ? 'Em Produção' : (novaEtapa === 'pronto' ? 'Pronto' : 'Pendente');
+          if (typeof window.sincronizarEncomendaFirestore === 'function') {
+            window.sincronizarEncomendaFirestore(enc);
+          }
         }
       }
       salvarDB();
@@ -3135,6 +3167,12 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       doc,
@@ -3160,9 +3198,109 @@
       getAnalytics(app);
     } catch (_) {}
 
+    const auth = getAuth(app);
     const firestoreDB = getFirestore(app);
     const encomendasCol = collection(firestoreDB, "encomendas");
     const catalogoDocRef = doc(firestoreDB, "catalogo", "cardapio_atual");
+
+    let unsubscribeEncomendas = null;
+    let usuarioAutorizadoAtual = null;
+
+    function emailEhAutorizado(email) {
+      if (!email) return false;
+      return EMAILS_CONFEITEIRA_AUTORIZADOS.includes(String(email).trim().toLowerCase());
+    }
+
+    window.obterUsuarioAutorizadoAtual = function() {
+      return usuarioAutorizadoAtual;
+    };
+
+    function iniciarListenerEncomendasAutorizado() {
+      if (unsubscribeEncomendas) return;
+      const qEncomendas = query(encomendasCol, orderBy("id", "asc"));
+      unsubscribeEncomendas = onSnapshot(qEncomendas, (snapshot) => {
+        const listaRemota = [];
+        snapshot.forEach((docSnap) => {
+          listaRemota.push(docSnap.data());
+        });
+
+        const produtosPreservados = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+          ? db.opcoesCardapio
+          : CATALOGO_PADRAO_INDEX.slice();
+
+        db.encomendas = listaRemota;
+        db.opcoesCardapio = produtosPreservados;
+        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+        verificarNovosPedidosNoEstado();
+        if (typeof atualizarTudo === "function") {
+          atualizarTudo();
+        }
+      }, (err) => {
+        console.warn("Firestore encomendas onSnapshot bloqueado:", err);
+      });
+    }
+
+    function pararListenerEncomendas() {
+      if (typeof unsubscribeEncomendas === "function") {
+        unsubscribeEncomendas();
+        unsubscribeEncomendas = null;
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && emailEhAutorizado(user.email)) {
+        usuarioAutorizadoAtual = user;
+        iniciarListenerEncomendasAutorizado();
+      } else {
+        usuarioAutorizadoAtual = null;
+        pararListenerEncomendas();
+        if (user && !emailEhAutorizado(user.email)) {
+          signOut(auth).catch(() => {});
+        }
+        if (modoAdmin) {
+          desativarInterfaceAdmin();
+        }
+      }
+    });
+
+    window.autenticarConfeiteiraFirebase = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
+      const senha = document.getElementById("loginSenhaConfeiteira").value;
+      const erroEl = document.getElementById("loginErroMsg");
+      const btnEntrar = document.getElementById("btnEntrarFirebase");
+
+      if (!emailEhAutorizado(email)) {
+        erroEl.textContent = "Este e-mail não tem permissão para acessar as encomendas.";
+        erroEl.style.display = "block";
+        return;
+      }
+
+      erroEl.style.display = "none";
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = "Entrando...";
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, senha);
+        usuarioAutorizadoAtual = cred.user;
+        iniciarListenerEncomendasAutorizado();
+        document.getElementById("loginSenhaConfeiteira").value = "";
+        ativarInterfaceAdmin(cred.user.email);
+      } catch (err) {
+        erroEl.textContent = "Não foi possível entrar. Verifique o e-mail/senha cadastrados no Firebase Authentication.";
+        erroEl.style.display = "block";
+      } finally {
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = "Entrar e Desbloquear";
+      }
+    };
+
+    window.sairContaConfeiteira = async function() {
+      await signOut(auth).catch(() => {});
+      usuarioAutorizadoAtual = null;
+      pararListenerEncomendas();
+      desativarInterfaceAdmin();
+    };
 
     window.sincronizarCatalogoFirestore = async function(listaProdutos) {
       const itens = (Array.isArray(listaProdutos) && listaProdutos.length > 0)
@@ -3240,28 +3378,6 @@
       }
     }, (err) => {
       console.warn("Firestore catalogo onSnapshot aguardando permissão ou rede:", err);
-    });
-
-    const qEncomendas = query(encomendasCol, orderBy("id", "asc"));
-    onSnapshot(qEncomendas, (snapshot) => {
-      const listaRemota = [];
-      snapshot.forEach((docSnap) => {
-        listaRemota.push(docSnap.data());
-      });
-
-      const produtosPreservados = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
-        ? db.opcoesCardapio
-        : CATALOGO_PADRAO_INDEX.slice();
-
-      db.encomendas = listaRemota;
-      db.opcoesCardapio = produtosPreservados;
-      localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-      verificarNovosPedidosNoEstado();
-      if (typeof atualizarTudo === "function") {
-        atualizarTudo();
-      }
-    }, (err) => {
-      console.warn("Firestore onSnapshot aguardando permissão ou rede:", err);
     });
   </script>
 </body>
