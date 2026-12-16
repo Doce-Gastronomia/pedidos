@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_25" />
+  <link rel="manifest" href="./manifest.json?v=20261216_23" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -44,10 +44,6 @@
 
     .update-banner { display: none; background: #E8F5E9; color: #1B5E20; border-bottom: 1px solid #A5D6A7; padding: 8px 16px; font-size: 0.84rem; font-weight: 700; text-align: center; }
     .update-banner.ativo { display: block; }
-
-    .alerta-topo-amarelo { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 10000; background: #FEF08A; color: #713F12; border-bottom: 2px solid #EAB308; padding: 12px 16px; font-size: 0.88rem; font-weight: 700; text-align: center; box-shadow: 0 4px 12px rgba(113, 63, 18, 0.2); }
-    .alerta-topo-amarelo.ativo { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .alerta-topo-amarelo button { background: #713F12; color: #FEF08A; border: none; border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
     header { background: linear-gradient(135deg, var(--marrom) 0%, var(--marrom-claro) 100%); color: var(--branco); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 3px 10px rgba(78, 52, 46, 0.2); position: sticky; top: 0; z-index: 100; }
     .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
@@ -101,11 +97,9 @@
     .banner-edicao-cliente { display: none; background: #FEF3C7; border: 2px solid #F59E0B; color: #92400E; padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.86rem; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .banner-edicao-cliente.ativo { display: flex; }
 
-    .controle-banner-produtos { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda); display: flex; flex-direction: column; gap: 10px; }
+    .controle-banner-produtos { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda); }
     .switch-linha-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--rosa-claro); border: 1px solid var(--rosa); border-radius: 12px; padding: 12px 14px; cursor: pointer; width: 100%; }
-    .switch-linha-admin.menta { background: var(--menta-claro); border-color: var(--menta); }
     .switch-linha-admin input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--rosa-escuro); cursor: pointer; flex-shrink: 0; }
-    .switch-linha-admin.menta input[type="checkbox"] { accent-color: var(--menta-escuro); }
 
     .caixa-manual-confeiteira { background: var(--menta-claro); border: 1px solid var(--menta); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px; }
     .caixa-manual-confeiteira label.check-manual-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: 0.86rem; color: var(--marrom); }
@@ -132,7 +126,6 @@
     .btn-insta:hover { background: #D86C91; color: var(--branco); }
     .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.45); color: var(--branco); padding: 6px 10px; font-size: 0.78rem; }
     .btn-outline:hover { background: rgba(255,255,255,0.15); }
-    .btn-outline.alerta-desligado { border-color: #FFCDD2; color: #FFCDD2; opacity: 0.85; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-danger { background: #FFEBEE; color: var(--perigo); }
     .btn-danger:hover { background: var(--perigo); color: var(--branco); }
@@ -285,7 +278,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
-      .update-banner, .alerta-topo-amarelo, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card, #cardMeusPedidosCliente,
+      .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card, #cardMeusPedidosCliente,
       #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade, #bannerEdicaoCliente,
       #areaAdminWrapper, .rodape-delicado, #bottomScrollBar {
         display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
@@ -298,26 +291,21 @@
   </style>
 </head>
 <body>
-  <div id="alertaTopoAmarelo" class="alerta-topo-amarelo" role="alert">
-    <span id="alertaTopoAmareloTexto"></span>
-    <button type="button" onclick="fecharAlertaTopoAmarelo()">OK</button>
-  </div>
-
   <div id="autoUpdateBanner" class="update-banner">Nova versão detectada — atualizando automaticamente...</div>
 
   <div id="loginConfeiteiraModal" class="login-modal-backdrop" role="dialog" aria-modal="true">
     <div class="login-modal-card">
       <h3 style="color:var(--marrom); margin-bottom:6px;">Acesso Exclusivo da Confeiteira</h3>
       <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
-        Acesso restrito à administração da confeitaria. Informe suas credenciais cadastradas no Firebase para gerenciar pedidos, estoque e financeiro.
+        Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para sincronizar pedidos em tempo real.
       </p>
       <form onsubmit="autenticarConfeiteiraFirebase(event)">
         <div class="form-group" style="margin-bottom:10px;">
-          <label>E-mail de Acesso</label>
-          <input type="email" id="loginEmailConfeiteira" required placeholder="seu-email@dominio.com" autocomplete="username" />
+          <label>E-mail Autorizado</label>
+          <input type="email" id="loginEmailConfeiteira" required placeholder="belgleiner@gmail.com" autocomplete="username" />
         </div>
         <div class="form-group" style="margin-bottom:12px;">
-          <label>Senha</label>
+          <label>Senha de Acesso</label>
           <input type="password" id="loginSenhaConfeiteira" required placeholder="••••••••" autocomplete="current-password" />
         </div>
         <p id="loginErroMsg" style="display:none; color:var(--perigo); font-size:0.82rem; font-weight:600; margin-bottom:10px;"></p>
@@ -344,7 +332,7 @@
     </div>
     <div class="backup-actions">
       <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">&#128274; Área da Confeiteira</button>
-      <button class="btn btn-outline admin-only" id="btnToggleAlertaPedidos" style="display:none;" onclick="alternarAlertasNovosPedidosAdmin()">&#128276; Alertas: ON</button>
+      <button class="btn btn-outline admin-only" id="btnAtivarNotifCelular" style="display:none;" onclick="ativarNotificacoesCelularUsuario()">&#128276; Alertas</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="forcarSincronizacaoManualNuvem()">&#128260; Atualizar</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">&#128682; Sair</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">&#11015; Backup</button>
@@ -459,7 +447,7 @@
         <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
         <div class="form-grid">
           <div class="form-group">
-            <label>Seu WhatsApp (com DDD) *</label>
+            <label>Seu WhatsApp (com DDD) * <small style="color:var(--menta-escuro);">(Carrega seus pedidos)</small></label>
             <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
@@ -747,17 +735,9 @@
             <label class="switch-linha-admin" for="adminToggleBannerNovidade">
               <div>
                 <strong style="display:block; color:var(--marrom); font-size:0.9rem;">&#10024; Exibir banner "Tem novidade chegando!" na tela do cliente</strong>
-                <small style="color:var(--marrom-claro); font-size:0.78rem;">Salvo na nuvem e mantido na sua escolha mesmo ao atualizar ou fechar a página.</small>
+                <small style="color:var(--marrom-claro); font-size:0.78rem;">Ativa ou oculta o aviso de lançamento no topo do cardápio para todos os clientes.</small>
               </div>
               <input type="checkbox" id="adminToggleBannerNovidade" checked onchange="alternarBannerNovidadeAdmin(this.checked)" />
-            </label>
-
-            <label class="switch-linha-admin menta" for="adminToggleAlertaPedidosCheck">
-              <div>
-                <strong style="display:block; color:var(--marrom); font-size:0.9rem;">&#128276; Alertas sonoros e visuais de novos pedidos</strong>
-                <small style="color:var(--marrom-claro); font-size:0.78rem;">Liga ou desliga avisos sonoros, vibração e banner de novos pedidos (preferência salva permanentemente).</small>
-              </div>
-              <input type="checkbox" id="adminToggleAlertaPedidosCheck" checked onchange="definirAlertasNovosPedidosAdmin(this.checked)" />
             </label>
           </div>
         </div>
@@ -824,8 +804,8 @@
                   <th>Entrega / Uber</th>
                   <th>Pagamento &amp; Parcelas</th>
                   <th>Cliente &amp; Link Cartão</th>
-                  <th>Pedido &amp; Etapas</th>
-                  <th>Status &amp; Rota</th>
+                  <th>Pedido</th>
+                  <th>Status &amp; Despacho</th>
                   <th>Confirmação &amp; Ações</th>
                 </tr>
               </thead>
@@ -1095,8 +1075,7 @@
     const CHAVE_MEUS_PEDIDOS_IDS = "doceMeusPedidosClienteIds";
     const CHAVE_MEUS_PEDIDOS_CACHE = "doceMeusPedidosClienteCache";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
-    const CHAVE_ALERTAS_PEDIDOS_ATIVOS = "doceAlertasPedidosAtivos";
-    const CHAVE_BANNER_NOVIDADE_LOCAL = "doceBannerNovidadeAtivo";
+    const TITULO_PAGINA_PADRAO = "Doce Gastronomia — Encomendas & ERP";
 
     const TAXAS_NUBANK_LINK_PADRAO = {
       1: 3.99, 2: 5.99, 3: 6.99, 4: 7.89, 5: 8.79, 6: 9.59,
@@ -1104,12 +1083,12 @@
     };
 
     const EMOJI = {
-      cupcake: "??", bolo: "??", ceia: "??", pudim: "??",
-      doce: "??", salgado: "??", recibo: "??", pessoa: "??",
-      calendario: "??", dinheiro: "??", check: "✅", ampulheta: "⏳",
-      sino: "??", carro: "??", parceiro: "??", sacola: "??️",
-      chave: "??", info: "ℹ️", ferramenta: "??️", coracao: "❤️",
-      cartao: "??", brilho: "✨", pino: "??"
+      cupcake: "\uD83E\uDDC1", bolo: "\uD83C\uDF82", ceia: "\uD83C\uDF84", pudim: "\uD83C\uDF6E",
+      doce: "\uD83C\uDF6C", salgado: "\uD83E\uDD5F", recibo: "\uD83E\uDDFE", pessoa: "\uD83D\uDC64",
+      calendario: "\uD83D\uDCC5", dinheiro: "\uD83D\uDCB0", check: "\u2705", ampulheta: "\u23F3",
+      sino: "\uD83D\uDD14", carro: "\uD83D\uDE97", parceiro: "\uD83E\uDD1D", sacola: "\uD83D\uDECD\uFE0F",
+      chave: "\uD83D\uDD11", info: "\u2139\uFE0F", ferramenta: "\uD83D\uDEE0\uFE0F", coracao: "\u2764\uFE0F",
+      cartao: "\uD83D\uDCB3", brilho: "\u2728", pino: "\uD83D\uDCCD"
     };
 
     const LINHA_TOPO = "════════════════════";
@@ -1131,13 +1110,6 @@
       { id: 105, ativo: true, icone: EMOJI.salgado, nome: "Cento de Salgados Finos", desc: "100 unidades assadas ou fritas", preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
     ];
 
-    function lerPreferenciaBooleanaLocal(chave, padrao) {
-      const val = localStorage.getItem(chave);
-      if (val === "1" || val === "true") return true;
-      if (val === "0" || val === "false") return false;
-      return padrao;
-    }
-
     var db = JSON.parse(localStorage.getItem("doceGastronomiaDB")) || {
       opcoesCardapio: CATALOGO_PADRAO_INDEX.slice(),
       insumos: [
@@ -1151,8 +1123,7 @@
       receitas: [],
       financeiro: [],
       datasBloqueadas: [],
-      exibirBannerNovidade: lerPreferenciaBooleanaLocal(CHAVE_BANNER_NOVIDADE_LOCAL, true),
-      alertasNovosPedidosAtivos: lerPreferenciaBooleanaLocal(CHAVE_ALERTAS_PEDIDOS_ATIVOS, true),
+      exibirBannerNovidade: true,
       configNubank: { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } }
     };
 
@@ -1165,16 +1136,7 @@
         : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ["Preparar item", "Embalar e conferir"])
     }));
     if (!Array.isArray(db.datasBloqueadas)) db.datasBloqueadas = [];
-    if (typeof db.exibirBannerNovidade !== "boolean") {
-      db.exibirBannerNovidade = lerPreferenciaBooleanaLocal(CHAVE_BANNER_NOVIDADE_LOCAL, true);
-    } else {
-      localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, db.exibirBannerNovidade ? "1" : "0");
-    }
-    if (typeof db.alertasNovosPedidosAtivos !== "boolean") {
-      db.alertasNovosPedidosAtivos = lerPreferenciaBooleanaLocal(CHAVE_ALERTAS_PEDIDOS_ATIVOS, true);
-    } else {
-      localStorage.setItem(CHAVE_ALERTAS_PEDIDOS_ATIVOS, db.alertasNovosPedidosAtivos ? "1" : "0");
-    }
+    if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
     if (!db.configNubank || typeof db.configNubank !== "object") {
       db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
     }
@@ -1184,8 +1146,7 @@
     let modoAdmin = false;
     let pedidoClienteEmEdicaoId = null;
     let meusPedidosClienteMap = new Map();
-    let idsEncomendasConhecidos = new Set(Array.isArray(db.encomendas) ? db.encomendas.map(x => String(x.id)) : []);
-    let assinaturasPedidosConhecidas = new Map();
+    let idsEncomendasConhecidos = new Set();
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
@@ -1195,113 +1156,7 @@
     let deferredPromptPWA = null;
     let swRegistrationRef = null;
     let ingredientesTemp = [];
-    let timerAlertaTopoAmarelo = null;
-
-    function assinaturaPedido(p) {
-      if (!p) return "";
-      return JSON.stringify({
-        status: p.status || "",
-        produto: p.produto || "",
-        data: p.data || "",
-        total: p.total || 0,
-        modalidade: p.modalidade || "",
-        endereco: p.endereco || "",
-        atualizadoEm: p.atualizadoEm || ""
-      });
-    }
-
-    function alertasPedidosEstaoAtivos() {
-      return db.alertasNovosPedidosAtivos !== false && lerPreferenciaBooleanaLocal(CHAVE_ALERTAS_PEDIDOS_ATIVOS, true);
-    }
-
-    function atualizarControlesAlertaPedidosAdmin() {
-      const ativo = alertasPedidosEstaoAtivos();
-      const btnHeader = document.getElementById("btnToggleAlertaPedidos");
-      if (btnHeader) {
-        btnHeader.innerHTML = ativo ? "&#128276; Alertas: ON" : "&#128277; Alertas: OFF";
-        btnHeader.classList.toggle("alerta-desligado", !ativo);
-      }
-      const chkAdmin = document.getElementById("adminToggleAlertaPedidosCheck");
-      if (chkAdmin) chkAdmin.checked = ativo;
-      if (!ativo) dispensarAlertaNovoPedido();
-    }
-
-    function definirAlertasNovosPedidosAdmin(ativo, { pularSync = false } = {}) {
-      const novoEstado = Boolean(ativo);
-      db.alertasNovosPedidosAtivos = novoEstado;
-      localStorage.setItem(CHAVE_ALERTAS_PEDIDOS_ATIVOS, novoEstado ? "1" : "0");
-      atualizarControlesAlertaPedidosAdmin();
-
-      if (novoEstado) {
-        dispararSomAlertaNovoPedido();
-        if ("Notification" in window && Notification.permission === "default") {
-          Notification.requestPermission().catch(() => {});
-        }
-        exibirAlertaTopoAmarelo("Alertas de novos pedidos ATIVADOS!", 4000);
-      } else {
-        exibirAlertaTopoAmarelo("Alertas de novos pedidos DESLIGADOS.", 4000);
-      }
-
-      if (!pularSync) compromissoEstadoERP();
-    }
-
-    function alternarAlertasNovosPedidosAdmin() {
-      definirAlertasNovosPedidosAdmin(!alertasPedidosEstaoAtivos());
-    }
-
-    function exibirAlertaTopoAmarelo(mensagem, duracaoMs = 8000) {
-      const barra = document.getElementById("alertaTopoAmarelo");
-      const texto = document.getElementById("alertaTopoAmareloTexto");
-      if (!barra || !texto) return;
-      texto.textContent = mensagem;
-      barra.classList.add("ativo");
-      if (timerAlertaTopoAmarelo) clearTimeout(timerAlertaTopoAmarelo);
-      if (duracaoMs > 0) {
-        timerAlertaTopoAmarelo = setTimeout(() => {
-          barra.classList.remove("ativo");
-        }, duracaoMs);
-      }
-    }
-
-    function fecharAlertaTopoAmarelo() {
-      if (timerAlertaTopoAmarelo) clearTimeout(timerAlertaTopoAmarelo);
-      document.getElementById("alertaTopoAmarelo")?.classList.remove("ativo");
-    }
-
-    function tentarNotificarCelular(titulo, corpo, tag = "doce-alerta") {
-      try {
-        if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
-      } catch (_) {}
-
-      if (!("Notification" in window)) return;
-
-      const disparar = () => {
-        const opcoes = {
-          body: corpo,
-          icon: "./icon-192x192.png",
-          badge: "./icon-192x192.png",
-          tag,
-          renotify: true,
-          vibrate: [220, 100, 220]
-        };
-        if (swRegistrationRef && typeof swRegistrationRef.showNotification === "function") {
-          swRegistrationRef.showNotification(titulo, opcoes).catch(() => {});
-          return;
-        }
-        try {
-          const notif = new Notification(titulo, opcoes);
-          notif.onclick = () => { window.focus(); notif.close(); };
-        } catch (_) {}
-      };
-
-      if (Notification.permission === "granted") {
-        disparar();
-      } else if (Notification.permission === "default") {
-        Notification.requestPermission().then(perm => {
-          if (perm === "granted") disparar();
-        }).catch(() => {});
-      }
-    }
+    let timerBuscaFoneNuvem = null;
 
     function carregarCacheMeusPedidosCliente() {
       try {
@@ -1367,7 +1222,6 @@
 
     function atualizarExibicaoBannerNovidade() {
       const ativo = db.exibirBannerNovidade !== false;
-      localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, ativo ? "1" : "0");
       const bannerEl = document.getElementById("bannerNovidadeCliente");
       if (bannerEl) bannerEl.classList.toggle("oculto", !ativo);
       const toggleAdmin = document.getElementById("adminToggleBannerNovidade");
@@ -1375,9 +1229,7 @@
     }
 
     function alternarBannerNovidadeAdmin(ativo) {
-      const novoEstado = Boolean(ativo);
-      db.exibirBannerNovidade = novoEstado;
-      localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, novoEstado ? "1" : "0");
+      db.exibirBannerNovidade = Boolean(ativo);
       atualizarExibicaoBannerNovidade();
       compromissoEstadoERP();
     }
@@ -1390,8 +1242,8 @@
 
     function copiarEnderecoLoja() {
       navigator.clipboard?.writeText(ENDERECO_LOJA_RETIRADA)
-        .then(() => exibirAlertaTopoAmarelo(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`, 4500))
-        .catch(() => exibirAlertaTopoAmarelo(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`, 6000));
+        .then(() => alert(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`))
+        .catch(() => alert(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`));
     }
 
     function validarDisponibilidadeHorarioLoja(dataLocalStr) {
@@ -1432,9 +1284,6 @@
     }
 
     function compromissoEstadoERP({ pularSyncNuvem = false, syncEncomenda = null, syncTarefasProd = null, removerEncomendaId = null, removerProdIds = null } = {}) {
-      localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, db.exibirBannerNovidade !== false ? "1" : "0");
-      localStorage.setItem(CHAVE_ALERTAS_PEDIDOS_ATIVOS, db.alertasNovosPedidosAtivos !== false ? "1" : "0");
-
       if (modoAdmin) {
         localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
       } else {
@@ -1442,7 +1291,6 @@
           opcoesCardapio: db.opcoesCardapio,
           datasBloqueadas: db.datasBloqueadas,
           exibirBannerNovidade: db.exibirBannerNovidade,
-          alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos,
           configNubank: db.configNubank
         };
         localStorage.setItem("doceGastronomiaDB", JSON.stringify(dbSeguroCliente));
@@ -1499,10 +1347,10 @@
       const elInp = document.getElementById("adminChavePixInput");
       if (!elInp) return;
       const novaChave = elInp.value.trim();
-      if (!novaChave) return exibirAlertaTopoAmarelo("Informe uma chave Pix válida."), elInp.focus();
+      if (!novaChave) return alert("Informe uma chave Pix válida."), elInp.focus();
       db.configNubank.chavePix = novaChave;
       compromissoEstadoERP();
-      exibirAlertaTopoAmarelo(`Chave Pix atualizada para: ${novaChave}`, 5000);
+      alert(`Chave Pix atualizada para: ${novaChave}`);
     }
 
     function obterTaxaNubankParcela(numParcelas) {
@@ -1567,9 +1415,7 @@
 
     function copiarChavePix() {
       const chave = obterChavePixAtiva();
-      navigator.clipboard?.writeText(chave)
-        .then(() => exibirAlertaTopoAmarelo(`Chave Pix ${chave} copiada!`, 4500))
-        .catch(() => exibirAlertaTopoAmarelo(`Chave Pix: ${chave}`, 6000));
+      navigator.clipboard?.writeText(chave).then(() => alert(`Chave Pix ${chave} copiada!`)).catch(() => alert(`Chave Pix: ${chave}`));
     }
 
     function formatarValorEntradaMoeda(valorBruto) {
@@ -1609,7 +1455,7 @@
       const pedido = meusPedidosClienteMap.get(String(id));
       if (!pedido) return;
       if (!pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido)) {
-        return exibirAlertaTopoAmarelo("Este pedido já foi aceito pela confeiteira. Para alterar ou cancelar, fale diretamente com ela no WhatsApp.");
+        return alert("Este pedido já foi aceito pela confeiteira. Para alterar ou cancelar, fale diretamente com ela no WhatsApp.");
       }
 
       pedidoClienteEmEdicaoId = String(pedido.id);
@@ -1668,7 +1514,7 @@
       const pedido = meusPedidosClienteMap.get(String(id));
       if (!pedido) return;
       if (!pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido)) {
-        return exibirAlertaTopoAmarelo("Este pedido já foi aceito pela confeiteira e não pode ser cancelado por aqui. Fale com a confeiteira no WhatsApp.");
+        return alert("Este pedido já foi aceito pela confeiteira e não pode ser cancelado por aqui. Clique em falar com a confeiteira no WhatsApp.");
       }
 
       if (!confirm(`Tem certeza que deseja cancelar seu pedido "${pedido.produto}"?`)) return;
@@ -1681,7 +1527,6 @@
       pedido.status = "Cancelado pelo Cliente";
       pedido.confirmadoPelaConfeiteira = false;
       pedido.canceladoPeloClienteEm = new Date().toISOString();
-      pedido.atualizadoEm = new Date().toISOString();
 
       registrarPedidoDoClienteLocal(pedido);
       renderizarListaMeusPedidosCliente();
@@ -1698,9 +1543,6 @@
         await window.removerTarefasProducaoPorEncomendaFirestore(pedido.id, idsTarefasVinculadas);
       }
 
-      exibirAlertaTopoAmarelo("Pedido cancelado com sucesso!");
-      tentarNotificarCelular("Pedido cancelado — Doce Gastronomia", `Você cancelou o pedido: ${pedido.produto}.`, `cancel-${pedido.id}`);
-
       const dataEntStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
       const msgCancelZap = [
         `${EMOJI.cupcake} *CANCELAMENTO DE PEDIDO • DOCE GASTRONOMIA*`,
@@ -1708,12 +1550,9 @@
         `• *Cliente:* ${pedido.cliente}`,
         `• *Itens:* ${pedido.produto}`,
         dataEntStr ? `• *Data/Hora:* ${dataEntStr}` : ""
-      ].filter(Boolean).join("
-");
+      ].filter(Boolean).join("\n");
 
-      if (confirm("Pedido cancelado com sucesso!
-
-Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
+      if (confirm("Pedido cancelado com sucesso!\n\nDeseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         window.open(urlWhatsAppLoja(msgCancelZap), "_blank", "noopener");
       }
     }
@@ -1828,6 +1667,9 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
             <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
           </div>`;
       } else if (confirmado) {
+        if (pedidoClienteEmEdicaoId === String(pedido.id)) {
+          cancelarModoEdicaoCliente();
+        }
         const infoPagamento = pedido.meioPagamento === "cartao_nubank"
           ? (pedido.linkNubank
               ? `<div style="margin-top:8px;"><a href="${pedido.linkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128179; Abrir Link de Pagamento</a></div>`
@@ -1964,63 +1806,95 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
     }
 
     function dispararSomAlertaNovoPedido() {
-      if (!alertasPedidosEstaoAtivos()) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!audioCtxAlerta) audioCtxAlerta = new AudioCtx();
         if (audioCtxAlerta.state === "suspended") audioCtxAlerta.resume().catch(() => {});
         const agora = audioCtxAlerta.currentTime;
-        [587.33, 880.0, 1046.5].forEach((freq, idx) => {
+        [587.33, 880.0, 1046.5, 880.0, 1174.66].forEach((freq, idx) => {
           const osc = audioCtxAlerta.createOscillator();
           const gain = audioCtxAlerta.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, agora + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, agora + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.24, agora + idx * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0008, agora + idx * 0.16 + 0.35);
+          osc.frequency.setValueAtTime(freq, agora + idx * 0.15);
+          gain.gain.setValueAtTime(0.001, agora + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.26, agora + idx * 0.15 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, agora + idx * 0.15 + 0.34);
           osc.connect(gain);
           gain.connect(audioCtxAlerta.destination);
-          osc.start(agora + idx * 0.16);
-          osc.stop(agora + idx * 0.16 + 0.36);
+          osc.start(agora + idx * 0.15);
+          osc.stop(agora + idx * 0.15 + 0.35);
         });
-        if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+        if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 300]);
       } catch (_) {}
     }
 
-    function dispararNotificacaoNovoPedidoSistema(pedido) {
-      if (!alertasPedidosEstaoAtivos()) return;
-      const dataStr = pedido?.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
-      const titulo = "Novo pedido — Doce Gastronomia";
-      const corpo = `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`;
-      tentarNotificarCelular(titulo, corpo, `novo-pedido-${pedido?.id || Date.now()}`);
+    async function ativarNotificacoesCelularUsuario() {
+      dispararSomAlertaNovoPedido();
+      if (!("Notification" in window)) {
+        return alert("Este navegador não suporta notificações push. Instale o app na tela inicial para receber alertas.");
+      }
+      const perm = await Notification.requestPermission();
+      const btn = document.getElementById("btnAtivarNotifCelular");
+      if (perm === "granted") {
+        if (btn) btn.innerHTML = "&#128276; Alertas OK";
+        if (swRegistrationRef?.showNotification) {
+          swRegistrationRef.showNotification("Alertas Ativados — Doce Gastronomia", {
+            body: "Você receberá avisos sonoros e visuais sempre que chegar uma nova encomenda!",
+            icon: "./icon-192x192.png",
+            vibrate: [200, 100, 200]
+          });
+        }
+      } else {
+        alert("Permissão de notificação bloqueada. Ative as notificações nas configurações do navegador/app no seu celular.");
+      }
     }
 
-    function exibirAlertaNovoPedido(pedido, tocarSom = true) {
+    function dispararNotificacaoNovoPedidoSistema(pedido, prefixoTitulo = "Novo pedido") {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const dataStr = pedido?.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+      const titulo = `${prefixoTitulo} — Doce Gastronomia`;
+      const opcoes = {
+        body: `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`,
+        icon: "./icon-192x192.png",
+        badge: "./icon-192x192.png",
+        tag: `novo-pedido-${pedido?.id || Date.now()}`,
+        renotify: true,
+        vibrate: [250, 100, 250]
+      };
+
+      if (swRegistrationRef && typeof swRegistrationRef.showNotification === "function") {
+        swRegistrationRef.showNotification(titulo, opcoes).catch(() => {});
+        return;
+      }
+      try {
+        const notif = new Notification(titulo, opcoes);
+        notif.onclick = () => { window.focus(); verNovoPedidoRecebido(); notif.close(); };
+      } catch (_) {}
+    }
+
+    function exibirAlertaNovoPedido(pedido, tocarSom = true, textoCabecalho = "Novo pedido aguardando sua confirmação!") {
       if (!pedido) return;
       ultimoPedidoAlerta = pedido;
       const pendentes = db.encomendas.filter(e => e.status === "Aguardando Confirmação");
       contadorNovosPedidosNaoLidos = Math.max(1, pendentes.length);
 
-      const pill = document.getElementById("badgeNovosPedidos");
-      if (pill) { pill.textContent = String(contadorNovosPedidosNaoLidos); pill.classList.add("ativo"); }
-
-      if (!alertasPedidosEstaoAtivos()) return;
-
-      const dataStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
-      const resumo = `${pedido.cliente} • ${pedido.produto}${dataStr ? " • Entrega: " + dataStr : ""}`;
-
-      exibirAlertaTopoAmarelo(`Novo pedido aguardando confirmação: ${resumo}`, 10000);
+      document.title = `(${contadorNovosPedidosNaoLidos}) Novo Pedido! — Doce Gastronomia`;
 
       const banner = document.getElementById("alertaNovoPedidoBanner");
       const detalhe = document.getElementById("alertaNovoPedidoDetalhe");
       if (banner && detalhe) {
-        detalhe.textContent = resumo;
+        const tituloEl = banner.querySelector("strong");
+        if (tituloEl) tituloEl.textContent = textoCabecalho;
+        const dataStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+        detalhe.textContent = `${pedido.cliente} • ${pedido.produto}${dataStr ? " • Entrega: " + dataStr : ""}`;
         banner.classList.add("ativo");
       }
+      const pill = document.getElementById("badgeNovosPedidos");
+      if (pill) { pill.textContent = String(contadorNovosPedidosNaoLidos); pill.classList.add("ativo"); }
       if (tocarSom) {
         dispararSomAlertaNovoPedido();
-        dispararNotificacaoNovoPedidoSistema(pedido);
+        dispararNotificacaoNovoPedidoSistema(pedido, textoCabecalho.includes("alterado") ? "Pedido alterado" : "Novo pedido");
       }
     }
 
@@ -2031,52 +1905,48 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
 
     function dispensarAlertaNovoPedido() {
       contadorNovosPedidosNaoLidos = 0;
+      document.title = TITULO_PAGINA_PADRAO;
       document.getElementById("alertaNovoPedidoBanner")?.classList.remove("ativo");
       const pill = document.getElementById("badgeNovosPedidos");
       if (pill) { pill.textContent = "0"; pill.classList.remove("ativo"); }
     }
 
-    function processarSnapshotEncomendasNuvem(lista) {
-      const novosOuAlterados = [];
-      const idsAtuais = new Set();
+    function processarSnapshotEncomendasNuvem(lista, mudancas = []) {
+      const novos = [];
+      const alteradosPendentes = [];
 
       lista.forEach(item => {
         const k = String(item.id);
-        idsAtuais.add(k);
-        const assinaturaAtual = assinaturaPedido(item);
-        const assinaturaAnt = assinaturasPedidosConhecidas.get(k);
-
         if (!idsEncomendasConhecidos.has(k)) {
           idsEncomendasConhecidos.add(k);
-          assinaturasPedidosConhecidas.set(k, assinaturaAtual);
-          novosOuAlterados.push(item);
-        } else if (assinaturaAnt && assinaturaAnt !== assinaturaAtual) {
-          assinaturasPedidosConhecidas.set(k, assinaturaAtual);
-          if (item.status === "Aguardando Confirmação") novosOuAlterados.push(item);
+          novos.push(item);
         }
       });
 
-      Array.from(idsEncomendasConhecidos).forEach(k => {
-        if (!idsAtuais.has(k)) {
-          idsEncomendasConhecidos.delete(k);
-          assinaturasPedidosConhecidas.delete(k);
-        }
-      });
+      if (Array.isArray(mudancas)) {
+        mudancas.forEach(m => {
+          if (m.type === "modified" && m.data && m.data.status === "Aguardando Confirmação") {
+            alteradosPendentes.push(m.data);
+          }
+        });
+      }
 
       if (!primeiroSnapshotNuvemRecebido) {
         primeiroSnapshotNuvemRecebido = true;
         const pendentes = lista.filter(e => e.status === "Aguardando Confirmação");
         if (modoAdmin && pendentes.length > 0) {
-          exibirAlertaNovoPedido(pendentes[pendentes.length - 1], true);
+          exibirAlertaNovoPedido(pendentes[pendentes.length - 1], true, "Você tem pedido(s) aguardando confirmação!");
         }
         return;
       }
 
-      if (modoAdmin && novosOuAlterados.length > 0) {
-        const novosAguardando = novosOuAlterados.filter(e => e.status === "Aguardando Confirmação");
-        const alvo = novosAguardando.length ? novosAguardando[novosAguardando.length - 1] : novosOuAlterados[novosOuAlterados.length - 1];
-        if (alvo && alvo.status === "Aguardando Confirmação") {
-          exibirAlertaNovoPedido(alvo, true);
+      if (modoAdmin) {
+        if (novos.length > 0) {
+          const novosAguardando = novos.filter(e => e.status === "Aguardando Confirmação");
+          const alvo = novosAguardando.length ? novosAguardando[novosAguardando.length - 1] : novos[novos.length - 1];
+          exibirAlertaNovoPedido(alvo, true, "Novo pedido aguardando sua confirmação!");
+        } else if (alteradosPendentes.length > 0) {
+          exibirAlertaNovoPedido(alteradosPendentes[alteradosPendentes.length - 1], true, "Pedido alterado pelo cliente aguardando confirmação!");
         }
       }
     }
@@ -2113,7 +1983,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
       const leftPos = Math.max(12, Math.round(((screen.availWidth || window.innerWidth) - larguraPopup) / 2));
       const topPos = Math.max(12, Math.round(((screen.availHeight || window.innerHeight) - alturaPopup) / 2));
       const popup = window.open("", "ReciboConfeiteiraPopup", `left=${leftPos},top=${topPos},width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes`);
-      if (!popup) return exibirAlertaTopoAmarelo("O navegador bloqueou a janela pop-up. Permita pop-ups para imprimir.");
+      if (!popup) return alert("O navegador bloqueou a janela pop-up. Permita pop-ups para este site e clique em Imprimir novamente.");
 
       popup.document.open();
       popup.document.write(`<!DOCTYPE html>
@@ -2214,20 +2084,14 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         });
         return;
       }
-      exibirAlertaTopoAmarelo(
-        isIOSDevice()
-          ? 'No iPhone/iPad (Safari): toque em Compartilhar e depois em "Adicionar à Tela de Início".'
-          : 'No celular: toque no menu (⋮) do navegador e selecione "Instalar aplicativo".',
-        8500
-      );
+      alert(isIOSDevice()
+        ? 'No iPhone/iPad (Safari): toque no botão Compartilhar na barra inferior e depois em "Adicionar à Tela de Início".'
+        : 'Para instalar no celular: toque no menu (⋮) do navegador no canto superior direito e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".');
     }
 
     function acionarRecargaAtualizacao() {
       if (typeof salvarRascunhoCliente === "function" && !modoAdmin) salvarRascunhoCliente();
-      if (modoAdmin) {
-        const emailAtual = typeof window.obterUsuarioAutorizadoAtual === "function" ? window.obterUsuarioAutorizadoAtual()?.email : null;
-        localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailAtual || localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA) || "1");
-      }
+      if (modoAdmin) sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, "1");
       document.getElementById("autoUpdateBanner")?.classList.add("ativo");
       setTimeout(() => window.location.reload(), 600);
     }
@@ -2237,7 +2101,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
       navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; acionarRecargaAtualizacao(); } });
       navigator.serviceWorker.addEventListener("message", event => { if (event.data?.type === "APP_UPDATED") acionarRecargaAtualizacao(); });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261216_25").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=20261216_23").then(reg => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -2276,16 +2140,13 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || "A combinar"}`
         : `${EMOJI.sacola} Retirada no Local (${ENDERECO_LOJA_RETIRADA})`;
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
-        ? dados.processos.map((etapa, i) => `  ${i + 1}. ${etapa}`).join("
-")
-        : "  1. Preparar pedido conforme especificações
-  2. Embalar e conferir entrega/retirada";
+        ? dados.processos.map((etapa, i) => `  ${i + 1}. ${etapa}`).join("\n")
+        : "  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada";
 
       let linhaPagamento = `• *Pagamento:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)`;
       if (dados.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
-        linhaPagamento = `• *Pagamento:* ${EMOJI.cartao} Cartão de Crédito (Gerar Link)
-• *Parcelamento:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
+        linhaPagamento = `• *Pagamento:* ${EMOJI.cartao} Cartão de Crédito (Gerar Link)\n• *Parcelamento:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace(".", ",")}%: ${formatarMoeda(sim.totalComTaxa)})` : "");
       }
 
@@ -2316,8 +2177,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         LINHA_TITULO,
         processosLista,
         LINHA_TOPO
-      ].join("
-");
+      ].join("\n");
     }
 
     function montarMensagemConfirmacaoParaCliente(enc) {
@@ -2330,18 +2190,13 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         ? `• *${formatarRotuloModalidade(mod)}:* ${enc.endereco || "A combinar"}`
         : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
 
-      let blocoPagamento = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)
-`;
+      let blocoPagamento = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)\n`;
       if (enc.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(enc.sinal > 0 ? enc.sinal : enc.total, enc.parcelasCartao || 1);
-        blocoPagamento = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*)
-` +
-          (enc.linkNubank ? `• *Link Pagamento:* ${enc.linkNubank}
-` : `• _Já estou gerando seu link exclusivo e envio em seguida._
-`);
+        blocoPagamento = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*)\n` +
+          (enc.linkNubank ? `• *Link Pagamento:* ${enc.linkNubank}\n` : `• _Já estou gerando seu link exclusivo e envio em seguida._\n`);
       } else if (enc.sinal > 0 && !enc.sinalConfirmado) {
-        blocoPagamento += `• *1ª Parcela (Sinal):* *${formatarMoeda(enc.sinal)}*
-`;
+        blocoPagamento += `• *1ª Parcela (Sinal):* *${formatarMoeda(enc.sinal)}*\n`;
       }
 
       return [
@@ -2364,8 +2219,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         LINHA_TOPO,
         `${EMOJI.recibo} _Envie o comprovante por aqui assim que concluir o pagamento._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
-      ].join("
-");
+      ].join("\n");
     }
 
     function montarMensagemRecusaParaCliente(enc) {
@@ -2380,8 +2234,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         `${EMOJI.calendario} *Entrega e retirada padrão:* terça a sábado, das *9h às 17h*. Para outra data ou horário de retirada, é só falar diretamente comigo por aqui!`,
         LINHA_TOPO,
         `Muito obrigada e até breve! ${EMOJI.brilho}`
-      ].join("
-");
+      ].join("\n");
     }
 
     function montarMensagemReciboVisualLaw(dados) {
@@ -2393,16 +2246,12 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
       let blocoMeio = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)`;
       if (dados.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
-        blocoMeio = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (Link)
-• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
+        blocoMeio = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (Link)\n• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace(".", ",")}%: *${formatarMoeda(sim.totalComTaxa)}*)` : "") +
-          (dados.linkNubank ? `
-• *Link Pagamento:* ${dados.linkNubank}` : `
-• _Após confirmar o pedido, a confeiteira enviará seu link exclusivo._`);
+          (dados.linkNubank ? `\n• *Link Pagamento:* ${dados.linkNubank}` : `\n• _Após confirmar o pedido, a confeiteira enviará seu link exclusivo._`);
       }
 
-      let linhaPagamento = `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}
-• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
+      let linhaPagamento = `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
       if (dados.tipoPagamento === "combinado_confeiteira") linhaPagamento = `• *Condição:* Combinado diretamente com a confeiteira`;
       else if (dados.tipoPagamento === "total_agora") linhaPagamento = `• *Condição:* 100% no ato do pedido (${formatarMoeda(dados.total)})`;
 
@@ -2431,8 +2280,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         LINHA_TOPO,
         `${EMOJI.info} _Entrega e retirada: ter a sáb, 9h às 17h. Alterações até 72h antes._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
-      ].join("
-");
+      ].join("\n");
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
@@ -2441,8 +2289,7 @@ Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A confirmar"}`
         : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
       const blocoPag = dados.linkNubank
-        ? `${EMOJI.cartao} *Link para Pagamento:* ${dados.linkNubank}
-${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
+        ? `${EMOJI.cartao} *Link para Pagamento:* ${dados.linkNubank}\n${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         : `${EMOJI.chave} *Chave Pix:* *${chavePix}*`;
 
       return [
@@ -2464,8 +2311,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         blocoPag,
         `${EMOJI.recibo} _Envie o comprovante por aqui após o pagamento._`,
         `Qualquer dúvida, estou por aqui! ${EMOJI.coracao}`
-      ].join("
-");
+      ].join("\n");
     }
 
     function obterTotalSelecionadoCliente() {
@@ -2655,7 +2501,16 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
 
     function buscarClienteCRM() {
       const foneAtual = normalizarFoneBR(document.getElementById("cliContato").value);
-      if (foneAtual.length < 10) return;
+      if (foneAtual.length < 12) return;
+
+      // Sincroniza pedidos deste WhatsApp direto da nuvem (funciona em qualquer celular ou PC)
+      clearTimeout(timerBuscaFoneNuvem);
+      timerBuscaFoneNuvem = setTimeout(() => {
+        if (typeof window.buscarPedidosPorTelefoneFirestore === "function") {
+          window.buscarPedidosPorTelefoneFirestore(foneAtual);
+        }
+      }, 450);
+
       const meusPedidosLista = Array.from(meusPedidosClienteMap.values());
       const anterior = meusPedidosLista.slice().reverse().find(e => normalizarFoneBR(e.contato) === foneAtual);
       if (!anterior) return;
@@ -2677,7 +2532,9 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
 
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
-      localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
+      primeiroSnapshotNuvemRecebido = false;
+      idsEncomendasConhecidos.clear();
+      sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
       document.getElementById("loginConfeiteiraModal").classList.remove("ativo");
       document.getElementById("telaClienteWrapper").style.display = "none";
       document.getElementById("areaAdminWrapper").style.display = "block";
@@ -2687,7 +2544,11 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
       document.getElementById("btnToggleAdmin").innerText = "Tela Cliente";
       document.querySelectorAll(".admin-only").forEach(el => { el.style.display = "inline-flex"; });
-      atualizarControlesAlertaPedidosAdmin();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        const btnNotif = document.getElementById("btnAtivarNotifCelular");
+        if (btnNotif) btnNotif.innerHTML = "&#128276; Alertas OK";
+      }
 
       if (typeof window.reiniciarListenersNuvemSeNecessario === "function") {
         window.reiniciarListenersNuvemSeNecessario();
@@ -2695,11 +2556,10 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       atualizarTudo();
     }
 
-    function desativarInterfaceAdmin({ preservarSessao = false } = {}) {
+    function desativarInterfaceAdmin() {
       modoAdmin = false;
-      if (!preservarSessao) {
-        localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
-      }
+      document.title = TITULO_PAGINA_PADRAO;
+      sessionStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
       db.encomendas = [];
       db.producao = [];
       db.insumos = [];
@@ -2730,7 +2590,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
     function fecharModalLoginConfeiteira() { document.getElementById("loginConfeiteiraModal").classList.remove("ativo"); }
 
     function alternarModoAdmin() {
-      if (modoAdmin) return desativarInterfaceAdmin({ preservarSessao: false });
+      if (modoAdmin) return desativarInterfaceAdmin();
       const userAtual = typeof window.obterUsuarioAutorizadoAtual === "function" ? window.obterUsuarioAutorizadoAtual() : null;
       if (userAtual?.email) return ativarInterfaceAdmin(userAtual.email);
       abrirModalLoginConfeiteira();
@@ -2800,14 +2660,14 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         }
       });
 
-      if (!escolhidos.length) return exibirAlertaTopoAmarelo("Selecione a quantidade de pelo menos 1 produto do cardápio.");
+      if (!escolhidos.length) return alert("Por favor, selecione a quantidade de pelo menos 1 opção.");
       const foneDestino = normalizarFoneBR(document.getElementById("cliContato").value);
-      if (foneDestino.length < 10) return exibirAlertaTopoAmarelo("Informe um número de WhatsApp válido com DDD.");
+      if (foneDestino.length < 12) return alert("Informe um número de WhatsApp válido com DDD.");
 
       const data = document.getElementById("cliDataEntrega").value;
       const validacaoHorario = validarDisponibilidadeHorarioLoja(data);
       if (!validacaoHorario.permitido) {
-        return exibirAlertaTopoAmarelo("Horário indisponível no agendamento automático (terça a sábado, 9h às 17h). Fale no WhatsApp.");
+        return alert(`Horário indisponível no agendamento automático.\n\nA entrega e retirada padrão funciona de terça a sábado, das 9h às 17h (e não funciona em datas bloqueadas).\n\nPara outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.`);
       }
 
       const dataApenas = data.split("T")[0];
@@ -2815,8 +2675,8 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const enderecoRaw = document.getElementById("cliEndereco").value.trim();
       const refRaw = document.getElementById("cliReferencia").value.trim();
       if (precisaEnderecoEntrega(modalidade)) {
-        if (!enderecoRaw) return exibirAlertaTopoAmarelo("Informe o endereço completo para entrega."), document.getElementById("cliEndereco").focus();
-        if (!refRaw) return exibirAlertaTopoAmarelo("Informe o ponto de referência ou quem recebe."), document.getElementById("cliReferencia").focus();
+        if (!enderecoRaw) return alert("Informe o endereço completo para entrega."), document.getElementById("cliEndereco").focus();
+        if (!refRaw) return alert("Informe o ponto de referência ou quem recebe a entrega."), document.getElementById("cliReferencia").focus();
       }
 
       const ehEdicao = Boolean(pedidoClienteEmEdicaoId);
@@ -2824,7 +2684,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
 
       if (ehEdicao && pedidoAnterior && !pedidoPodeSerEditadoOuCanceladoPeloCliente(pedidoAnterior)) {
         cancelarModoEdicaoCliente();
-        return exibirAlertaTopoAmarelo("Este pedido já foi aceito pela confeiteira e não pode mais ser alterado por aqui.");
+        return alert("Este pedido acabou de ser aceito pela confeiteira e não pode mais ser alterado por aqui. Fale diretamente com ela no WhatsApp.");
       }
 
       const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
@@ -2882,7 +2742,9 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       ];
 
       const novaEncomenda = {
-        id, cliente, contato, modalidade, endereco,
+        id, cliente, contato,
+        contatoNormalizado: foneDestino,
+        modalidade, endereco,
         enderecoRaw: precisaEnderecoEntrega(modalidade) ? enderecoRaw : "",
         referenciaRaw: precisaEnderecoEntrega(modalidade) ? refRaw : "",
         itensQuantidades,
@@ -2893,8 +2755,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
         linkNubank: "", tipoPagamento, produto, total, sinal,
         sinalConfirmado: false, confirmadoPelaConfeiteira: false, obsInterna: "",
-        checklist: [false, false, false, false], status: "Aguardando Confirmação",
-        atualizadoEm: new Date().toISOString()
+        checklist: [false, false, false, false], status: "Aguardando Confirmação"
       };
 
       if (ehEdicao && pedidoAnterior && Array.isArray(pedidoAnterior.tarefasProducaoIds) && typeof window.removerTarefasProducaoPorEncomendaFirestore === "function") {
@@ -2902,20 +2763,12 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       }
 
       idsEncomendasConhecidos.add(String(id));
-      assinaturasPedidosConhecidas.set(String(id), assinaturaPedido(novaEncomenda));
       registrarPedidoDoClienteLocal(novaEncomenda);
 
       compromissoEstadoERP({ pularSyncNuvem: true, syncEncomenda: novaEncomenda, syncTarefasProd: novasTarefasProducao });
       if (typeof window.observarMeusPedidosClienteFirestore === "function") window.observarMeusPedidosClienteFirestore();
       renderizarListaMeusPedidosCliente();
       renderizarStatusPedidoCliente(novaEncomenda);
-
-      exibirAlertaTopoAmarelo(ehEdicao ? "Alteração do pedido salva e enviada!" : "Pedido registrado! Confira seu recibo abaixo.");
-      tentarNotificarCelular(
-        ehEdicao ? "Pedido alterado — Doce Gastronomia" : "Pedido registrado — Doce Gastronomia",
-        `${produto} • Entrega: ${dataEntStr}`,
-        `cliente-pedido-${id}`
-      );
 
       const dataPagStr = formatarDataSimples(dataPagamento);
       let linhasRecibo = [
@@ -2971,7 +2824,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
 
     function copiarTextoRecibo() {
       if (!ultimoReciboTexto) return;
-      navigator.clipboard?.writeText(ultimoReciboTexto).then(() => exibirAlertaTopoAmarelo("Recibo copiado! Agora é só colar no WhatsApp.", 4500));
+      navigator.clipboard?.writeText(ultimoReciboTexto).then(() => alert("Recibo copiado! Agora é só colar no WhatsApp."));
     }
 
     function baixarEventoCalendarioICS() {
@@ -2988,8 +2841,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         `DESCRIPTION:${ultimoDadosEvento.produto} (${ultimoDadosEvento.modalidade})`,
         `LOCATION:${ultimoDadosEvento.endereco || ENDERECO_LOJA_RETIRADA}`,
         "END:VEVENT", "END:VCALENDAR"
-      ].join("
-");
+      ].join("\n");
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3017,8 +2869,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
     }
 
     function baixarCSV(nomeArquivo, linhas) {
-      const csv = "﻿" + linhas.join("
-");
+      const csv = "\uFEFF" + linhas.join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3038,10 +2889,8 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const linhas = String(ev.target.result || "").split(/
-?
-/).filter(l => l.trim() !== "");
-        if (linhas.length < 2) return exibirAlertaTopoAmarelo("A planilha parece vazia.");
+        const linhas = String(ev.target.result || "").split(/\r?\n/).filter(l => l.trim() !== "");
+        if (linhas.length < 2) return alert("A planilha parece vazia.");
         const sep = linhas[0].includes(";") ? ";" : ",";
         const novos = [];
         for (let i = 1; i < linhas.length; i++) {
@@ -3054,7 +2903,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
           db.opcoesCardapio = novos;
           compromissoEstadoERP();
           if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
-          exibirAlertaTopoAmarelo(`${novos.length} produto(s) importado(s) e sincronizado(s)!`, 5000);
+          alert(`${novos.length} produto(s) importado(s) e sincronizado(s) na nuvem!`);
         }
         event.target.value = "";
       };
@@ -3109,17 +2958,14 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc) return;
       if (enc.status === "Cancelado pelo Cliente") {
-        return exibirAlertaTopoAmarelo("Este pedido foi cancelado pelo próprio cliente antes da confirmação.");
+        return alert("Este pedido foi cancelado pelo próprio cliente antes da confirmação.");
       }
       enc.status = "Confirmado";
       enc.confirmadoPelaConfeiteira = true;
       enc.confirmadoEm = new Date().toISOString();
-      enc.atualizadoEm = new Date().toISOString();
-      assinaturasPedidosConhecidas.set(String(enc.id), assinaturaPedido(enc));
       const tarefasLiberadas = [];
       db.producao.forEach(p => { if (String(p.encomendaId) === String(id)) { p.aguardandoConfirmacao = false; tarefasLiberadas.push(p); } });
       compromissoEstadoERP({ syncEncomenda: enc, syncTarefasProd: tarefasLiberadas });
-      exibirAlertaTopoAmarelo(`Pedido de ${enc.cliente} confirmado!`, 5000);
       const foneCliente = normalizarFoneBR(enc.contato);
       if (foneCliente) window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${encodeURIComponent(montarMensagemConfirmacaoParaCliente(enc))}`, "_blank", "noopener");
     }
@@ -3130,8 +2976,6 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       enc.status = "Recusado";
       enc.confirmadoPelaConfeiteira = false;
       enc.recusadoEm = new Date().toISOString();
-      enc.atualizadoEm = new Date().toISOString();
-      assinaturasPedidosConhecidas.set(String(enc.id), assinaturaPedido(enc));
       const tarefasVinculadas = db.producao.filter(p => String(p.encomendaId) === String(id));
       db.producao = db.producao.filter(p => String(p.encomendaId) !== String(id));
       compromissoEstadoERP({ syncEncomenda: enc, removerProdIds: tarefasVinculadas.map(t => t.id) });
@@ -3171,42 +3015,40 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao) : null;
 
       const novaEnc = {
-        id, cliente, contato, modalidade, endereco, data, dataPagamento, meioPagamento, parcelasCartao,
+        id, cliente, contato,
+        contatoNormalizado: normalizarFoneBR(contato),
+        modalidade, endereco, data, dataPagamento, meioPagamento, parcelasCartao,
         taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
         totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
         linkNubank, tipoPagamento: "50_50", produto, total, sinal,
         sinalConfirmado: sinal > 0, confirmadoPelaConfeiteira: true,
         lancamentoManualExcecao: ehExcecaoManual,
         obsInterna,
-        checklist: [false, false, false, false], status: "Confirmado",
-        atualizadoEm: new Date().toISOString()
+        checklist: [false, false, false, false], status: "Confirmado"
       };
-      const novaTarefaProd = {
+      idsEncomendasConhecidos.add(String(id));
+      db.encomendas.push(novaEnc);
+      db.producao.push({
         id: id + 1, encomendaId: id, aguardandoConfirmacao: false,
         titulo: `${produto} (${cliente})`,
         prazo: `${new Date(data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} • ${modalidade}`,
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : `Retirada na loja (${ENDERECO_LOJA_RETIRADA})`,
         receitaId: null, etapa: "afazer"
-      };
-      idsEncomendasConhecidos.add(String(id));
-      assinaturasPedidosConhecidas.set(String(id), assinaturaPedido(novaEnc));
-      db.encomendas.push(novaEnc);
-      db.producao.push(novaTarefaProd);
+      });
       if (sinal > 0) db.financeiro.push({ id: id + 2, tipo: "entrada", desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO() });
 
       e.target.reset();
       atualizarIndicadorModoManualConfeiteira();
       definirMoedaInput("encTotal", 0);
       definirMoedaInput("encSinal", 0);
-      compromissoEstadoERP({ syncEncomenda: novaEnc, syncTarefasProd: [novaTarefaProd] });
-      exibirAlertaTopoAmarelo("Encomenda confirmada, salva na nuvem e enviada para produção!", 5000);
+      compromissoEstadoERP({ syncEncomenda: novaEnc });
+      alert("Encomenda confirmada, salva na nuvem e enviada para produção!");
     }
 
     function atualizarLinkNubankEncomenda(id, valor) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
       enc.linkNubank = String(valor || "").trim();
-      enc.atualizadoEm = new Date().toISOString();
       compromissoEstadoERP({ syncEncomenda: enc });
     }
 
@@ -3216,20 +3058,18 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const valorSinal = enc.sinal > 0 ? enc.sinal : Number((enc.total / 2).toFixed(2));
       enc.sinal = valorSinal;
       enc.sinalConfirmado = true;
-      enc.atualizadoEm = new Date().toISOString();
-      const tarefasLiberadas = [];
       if (enc.status === "Aguardando Confirmação") {
         enc.status = "Confirmado";
         enc.confirmadoPelaConfeiteira = true;
-        db.producao.forEach(p => { if (String(p.encomendaId) === String(id)) { p.aguardandoConfirmacao = false; tarefasLiberadas.push(p); } });
+        db.producao.forEach(p => { if (String(p.encomendaId) === String(id)) p.aguardandoConfirmacao = false; });
       }
       db.financeiro.push({ id: Date.now(), tipo: "entrada", desc: `1ª Parcela Confirmada (50%): ${enc.cliente}`, valor: valorSinal, data: hojeISO() });
-      compromissoEstadoERP({ syncEncomenda: enc, syncTarefasProd: tarefasLiberadas });
+      compromissoEstadoERP({ syncEncomenda: enc });
     }
 
     function atualizarObsInterna(id, valor) {
       const enc = db.encomendas.find(x => x.id === id);
-      if (enc) { enc.obsInterna = valor; enc.atualizadoEm = new Date().toISOString(); compromissoEstadoERP({ syncEncomenda: enc }); }
+      if (enc) { enc.obsInterna = valor; compromissoEstadoERP({ syncEncomenda: enc }); }
     }
 
     function alternarChecklist(id, idx) {
@@ -3237,7 +3077,6 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       if (!enc) return;
       if (!Array.isArray(enc.checklist)) enc.checklist = [false, false, false, false];
       enc.checklist[idx] = !enc.checklist[idx];
-      enc.atualizadoEm = new Date().toISOString();
       compromissoEstadoERP({ syncEncomenda: enc });
     }
 
@@ -3246,7 +3085,6 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       if (!enc) return;
       const restante = Math.max(0, enc.total - enc.sinal);
       enc.status = "Entregue"; enc.sinal = enc.total; enc.sinalConfirmado = true; enc.confirmadoPelaConfeiteira = true;
-      enc.atualizadoEm = new Date().toISOString();
       if (restante > 0) db.financeiro.push({ id: Date.now(), tipo: "entrada", desc: `2ª Parcela na Entrega (50%): ${enc.cliente}`, valor: restante, data: hojeISO() });
       compromissoEstadoERP({ syncEncomenda: enc });
     }
@@ -3259,7 +3097,6 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         : `Tem certeza que deseja apagar permanentemente a encomenda de "${enc?.cliente || "este pedido"}"?`;
       if (!confirm(msg)) return;
       idsEncomendasConhecidos.delete(String(id));
-      assinaturasPedidosConhecidas.delete(String(id));
       db.encomendas = db.encomendas.filter(x => String(x.id) !== String(id));
       db.producao = db.producao.filter(p => String(p.encomendaId) !== String(id));
       compromissoEstadoERP({ removerEncomendaId: id, removerProdIds: tarefasVinculadas.map(t => t.id) });
@@ -3284,14 +3121,13 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
     function adicionarTarefaProducao(e) {
       e.preventDefault();
       const recIdRaw = document.getElementById("prodReceitaId").value;
-      const novaTarefa = {
+      db.producao.push({
         id: Date.now(), titulo: document.getElementById("prodTitulo").value,
         prazo: document.getElementById("prodPrazo").value, obs: document.getElementById("prodObs").value,
         receitaId: recIdRaw ? Number(recIdRaw) : null, estoqueBaixado: false, aguardandoConfirmacao: false, etapa: "afazer"
-      };
-      db.producao.push(novaTarefa);
+      });
       e.target.reset();
-      compromissoEstadoERP({ syncTarefasProd: [novaTarefa] });
+      compromissoEstadoERP();
     }
 
     function aplicarBaixaEstoqueReceita(receitaId) {
@@ -3307,27 +3143,25 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const item = db.producao.find(x => x.id === id);
       if (!item) return;
       let encAtualizado = null;
-      const tarefasParaSync = [item];
       if (item.encomendaId) {
         const enc = db.encomendas.find(e => String(e.id) === String(item.encomendaId));
         if (enc && enc.status === "Cancelado pelo Cliente") {
-          return exibirAlertaTopoAmarelo("Este pedido foi cancelado pelo cliente.");
+          return alert("Este pedido foi cancelado pelo cliente.");
         }
         if (enc && enc.status === "Aguardando Confirmação") {
           if (!confirm(`O pedido de "${enc.cliente}" ainda está Aguardando Confirmação.\n\nDeseja confirmar o pedido agora e iniciar a produção?`)) return;
           enc.status = "Confirmado";
           enc.confirmadoPelaConfeiteira = true;
-          db.producao.forEach(p => { if (String(p.encomendaId) === String(item.encomendaId)) { p.aguardandoConfirmacao = false; tarefasParaSync.push(p); } });
+          db.producao.forEach(p => { if (String(p.encomendaId) === String(item.encomendaId)) p.aguardandoConfirmacao = false; });
         }
         if (enc && enc.status !== "Entregue") {
           enc.status = novaEtapa === "fazendo" ? "Em Produção" : (novaEtapa === "pronto" ? "Pronto" : "Confirmado");
-          enc.atualizadoEm = new Date().toISOString();
           encAtualizado = enc;
         }
       }
       item.etapa = novaEtapa;
       if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) { aplicarBaixaEstoqueReceita(item.receitaId); item.estoqueBaixado = true; }
-      compromissoEstadoERP({ syncEncomenda: encAtualizado, syncTarefasProd: tarefasParaSync });
+      compromissoEstadoERP({ syncEncomenda: encAtualizado });
     }
 
     function excluirProducao(id) {
@@ -3347,7 +3181,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         }
       });
       compromissoEstadoERP();
-      exibirAlertaTopoAmarelo(adicionados > 0 ? `${adicionados} item(ns) em falta adicionados à lista!` : "Nenhum item novo abaixo do estoque mínimo.", 4500);
+      alert(adicionados > 0 ? `${adicionados} item(ns) em falta adicionados à lista!` : "Nenhum item novo abaixo do estoque mínimo.");
     }
 
     function adicionarItemCompra(e) {
@@ -3381,7 +3215,7 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
     function adicionarIngredienteReceita() {
       const ins = db.insumos.find(x => x.id === Number(document.getElementById("recSelectInsumo").value));
       const qtd = parseFloat(document.getElementById("recQtdUsada").value);
-      if (!ins || !qtd || qtd <= 0) return exibirAlertaTopoAmarelo("Selecione um insumo e informe a quantidade.");
+      if (!ins || !qtd || qtd <= 0) return alert("Selecione um insumo e informe a quantidade.");
       ingredientesTemp.push({ nome: ins.nome, qtd, unidade: ins.unidade, custo: (ins.preco / ins.qtdEmb) * qtd });
       document.getElementById("recQtdUsada").value = "";
       renderizarIngredientesTemp(); calcularReceita();
@@ -3410,13 +3244,13 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
 
     function salvarFichaTecnica() {
       const nome = document.getElementById("recNome").value.trim();
-      if (!nome || !ingredientesTemp.length) return exibirAlertaTopoAmarelo("Informe o nome da receita e adicione ingredientes.");
+      if (!nome || !ingredientesTemp.length) return alert("Informe o nome da receita e adicione ingredientes.");
       const calc = calcularReceita();
       db.receitas.push({ id: Date.now(), nome, rendimento: calc.rendimento, custoTotal: calc.custoTotal, precoSugerido: calc.precoSugerido, ingredientes: ingredientesTemp.slice() });
       document.getElementById("recNome").value = "";
       ingredientesTemp = [];
       renderizarIngredientesTemp(); calcularReceita(); compromissoEstadoERP();
-      exibirAlertaTopoAmarelo("Receita salva e sincronizada na nuvem!", 4500);
+      alert("Receita salva e sincronizada na nuvem!");
     }
 
     function excluirReceita(id) {
@@ -3440,7 +3274,6 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
       const chavePix = obterChavePixAtiva();
       configurarLinksRodapeLoja();
       atualizarExibicaoBannerNovidade();
-      atualizarControlesAlertaPedidosAdmin();
       renderizarCatalogoCliente();
       renderizarListaMeusPedidosCliente();
       renderizarConfigTaxasNubankAdmin();
@@ -3540,515 +3373,451 @@ ${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
               ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
               1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI.check : ""}<br>
-              2ª (${dataPagStr}): <strong style="color:var(--terracota)">${formatarMoeda(falta)}</strong>
+              2ª (${dataPagStr}): <strong style="color:${falta > 0 ? "var(--alerta)" : "var(--sucesso)"}">${formatarMoeda(falta)}</strong>
             </td>
             <td>
-              <strong>${e.cliente}</strong><br><small>${e.contato || "-"}</small>
-              ${ehCartao ? `<div style="margin-top:6px;"><input type="url" placeholder="Cole o link do cartão..." value="${String(e.linkNubank || "").replace(/"/g, "&quot;")}" style="font-size:0.76rem; padding:5px 7px;" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" /></div>` : ""}
-              <div style="margin-top:6px;"><input type="text" placeholder="Obs. interna..." value="${String(e.obsInterna || "").replace(/"/g, "&quot;")}" style="font-size:0.76rem; padding:5px 7px;" onchange="atualizarObsInterna(${e.id}, this.value)" /></div>
+              <strong>${e.cliente}</strong><br><small>${e.contato || ""}</small><br>
+              <input type="url" value="${e.linkNubank || ""}" placeholder="Colar link checkout..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem; border-color:var(--menta-escuro);" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" />
+              <input type="text" value="${e.obsInterna || ""}" placeholder="Nota interna..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem;" onchange="atualizarObsInterna(${e.id}, this.value)" />
             </td>
-            <td>
-              ${e.produto}
-              <div class="checklist-box">
-                <label><input type="checkbox" ${chk[0] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 0)" /> Massa / Base</label>
-                <label><input type="checkbox" ${chk[1] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 1)" /> Recheio</label>
-                <label><input type="checkbox" ${chk[2] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 2)" /> Decoração</label>
-                <label><input type="checkbox" ${chk[3] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 3)" /> Caixa / Topper</label>
-              </div>
-            </td>
+            <td>${e.produto}</td>
             <td>
               <span class="badge ${badgeClass}">${e.status}</span>
-              ${mod === "Entrega via Uber" ? `<br><button class="btn btn-sm btn-uber" style="margin-top:6px;" onclick="abrirAplicativoUber('${String(e.endereco || "").replace(/'/g, "\'")}')">Chamar Uber</button>` : ""}
+              <div class="checklist-box">
+                <strong>Despacho (${chk.filter(Boolean).length}/4):</strong>
+                <label><input type="checkbox" ${chk[0] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 0)" /> Topper/vela</label>
+                <label><input type="checkbox" ${chk[1] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 1)" /> Caixa lacrada</label>
+                <label><input type="checkbox" ${chk[2] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 2)" /> Foto enviada</label>
+                <label><input type="checkbox" ${chk[3] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 3)" /> 2ª parcela ok</label>
+              </div>
             </td>
-            <td style="display:flex; flex-direction:column; gap:5px; min-width:175px;">
-              ${aguardandoConf ? `
-                <button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#9989; Confirmar Pedido</button>
-                <button class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar Pedido</button>
-              ` : ""}
-              ${!canceladoOuRecusado && !e.sinalConfirmado ? `<button class="btn btn-sm btn-rosa" onclick="confirmarSinal50(${e.id})">Confirmar 1ª Parc. (50%)</button>` : ""}
-              ${!canceladoOuRecusado && e.status !== "Entregue" ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">Entregue &amp; Quitar 2ª Parc.</button>` : ""}
-              <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">Imprimir Recibo</button>
-              ${foneCliente && !aguardandoConf && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Avisar Confirmação Zap</a>` : ""}
-              ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">Enviar Link Cartão Zap</a>` : ""}
-              ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Recibo Zap</a>` : ""}
-              ${foneCliente && falta > 0 && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Cobrar 2ª Parc.</a>` : ""}
+            <td style="display:flex; flex-direction:column; gap:5px;">
+              ${aguardandoConf
+                ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>
+                   <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar Zap</button>`
+                : (e.status === "Recusado" && foneCliente
+                    ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusaZap}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128242; Reenviar Aviso Recusa</a>`
+                    : (!canceladoOuRecusado && foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.check} Avisar Confirmação</a>` : ""))}
+              ${mod === "Entrega via Uber" && !canceladoOuRecusado ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${encodeURIComponent(e.endereco || "")}'))">&#128661; Abrir App Uber</button>` : ""}
+              <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
+              ${foneCliente && e.linkNubank && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI.cartao} Enviar Link</a>` : ""}
+              ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.recibo} Recibo</a>` : ""}
+              ${foneCliente && falta > 0 && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI.sino} Lembrete</a>` : ""}
+              ${!e.sinalConfirmado && e.total > 0 && !canceladoOuRecusado ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar 1ª Parcela</button>` : ""}
+              ${e.status !== "Entregue" && !canceladoOuRecusado ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">Entregar &amp; Quitar</button>` : ""}
               <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
             </td>
           </tr>`;
-      }, '<tr><td colspan="6">Nenhuma encomenda registrada.</td></tr>');
-
-      const consolidado = {};
-      db.producao.filter(p => p.etapa !== "pronto").forEach(p => { consolidado[p.titulo] = (consolidado[p.titulo] || 0) + 1; });
-      const entriesConsolidado = Object.entries(consolidado);
-      renderizarListaHTML("listaConsolidadaProducao", entriesConsolidado, ([titulo, qtd]) => `<span class="badge badge-producao" style="margin:3px; font-size:0.84rem;">${qtd}x ${titulo}</span>`, "Nenhuma produção pendente.");
-
-      const cols = { afazer: document.getElementById("colAFazer"), fazendo: document.getElementById("colFazendo"), pronto: document.getElementById("colPronto") };
-      cols.afazer.innerHTML = ""; cols.fazendo.innerHTML = ""; cols.pronto.innerHTML = "";
-      let cAF = 0, cFA = 0, cPR = 0;
-
-      db.producao.forEach(p => {
-        const encPai = p.encomendaId ? db.encomendas.find(e => String(e.id) === String(p.encomendaId)) : null;
-        if (encPai && (encPai.status === "Recusado" || encPai.status === "Cancelado pelo Cliente")) return;
-        const aguardandoConf = Boolean(p.aguardandoConfirmacao || (encPai && encPai.status === "Aguardando Confirmação"));
-        const cls = aguardandoConf ? "aguardando-conf" : (p.etapa === "fazendo" ? "em-andamento" : (p.etapa === "pronto" ? "concluido" : ""));
-        let botoes = "";
-        if (aguardandoConf && encPai) botoes += `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${encPai.id})">&#9989; Confirmar Pedido</button> `;
-        if (p.etapa !== "afazer") botoes += `<button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'afazer')">← A Fazer</button> `;
-        if (p.etapa !== "fazendo") botoes += `<button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'fazendo')">Produzir</button> `;
-        if (p.etapa !== "pronto") botoes += `<button class="btn btn-sm btn-marrom" onclick="moverProducao(${p.id}, 'pronto')">Pronto</button> `;
-        botoes += `<button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>`;
-
-        const html = `<div class="prod-item ${cls}">
-          ${aguardandoConf ? '<span class="badge badge-aguardando" style="margin-bottom:5px;">Aguardando Confirmação</span>' : ""}
-          <h4>${p.titulo}</h4><p><strong>Prazo:</strong> ${p.prazo}<br>${p.obs || ""}</p><div>${botoes}</div>
-        </div>`;
-
-        if (p.etapa === "afazer") { cols.afazer.innerHTML += html; cAF++; }
-        else if (p.etapa === "fazendo") { cols.fazendo.innerHTML += html; cFA++; }
-        else { cols.pronto.innerHTML += html; cPR++; }
       });
-      document.getElementById("countAFazer").innerText = cAF;
-      document.getElementById("countFazendo").innerText = cFA;
-      document.getElementById("countPronto").innerText = cPR;
 
-      let totalComp = 0;
-      renderizarListaHTML("listaComprasContainer", db.compras, c => {
-        if (!c.comprado) totalComp += c.valor;
-        return `<div class="shop-item ${c.comprado ? "checked" : ""}">
-          <div class="shop-left"><input type="checkbox" ${c.comprado ? "checked" : ""} onchange="toggleCompra(${c.id})" /><span><strong>${c.nome}</strong> — ${c.qtd}</span></div>
-          <strong>${formatarMoeda(c.valor)}</strong>
+      const pendentes = db.producao.filter(p => p.etapa !== "pronto");
+      renderizarListaHTML("listaConsolidadaProducao", pendentes, p => `<span class="badge ${p.aguardandoConfirmacao ? "badge-aguardando" : "badge-producao"}" style="margin:3px;">${p.aguardandoConfirmacao ? `${EMOJI.ampulheta} Aguardando aceite: ` : ""}${p.titulo} (${p.prazo})</span>`, "Nenhuma produção pendente.");
+
+      const colunas = { afazer: [], fazendo: [], pronto: [] };
+      db.producao.forEach(p => { if (colunas[p.etapa]) colunas[p.etapa].push(p); });
+      document.getElementById("countAFazer").innerText = colunas.afazer.length;
+      document.getElementById("countFazendo").innerText = colunas.fazendo.length;
+      document.getElementById("countPronto").innerText = colunas.pronto.length;
+
+      const renderCardProd = (p, cls, botoes) => `
+        <div class="prod-item ${cls}">
+          ${p.aguardandoConfirmacao ? `<span class="badge badge-aguardando" style="margin-bottom:6px;">${EMOJI.ampulheta} Aguardando Confirmação</span>` : ""}
+          <h4>${p.titulo}</h4><p>Prazo: <strong>${p.prazo}</strong><br>${p.obs || ""}</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">${botoes}<button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button></div>
         </div>`;
-      }, "<p>Lista de compras vazia.</p>");
-      document.getElementById("totalEstimadoCompras").innerText = `Estimativa: ${formatarMoeda(totalComp)}`;
+
+      renderizarListaHTML("colAFazer", colunas.afazer, p => renderCardProd(
+        p, p.aguardandoConfirmacao ? "aguardando-conf" : "",
+        p.aguardandoConfirmacao && p.encomendaId
+          ? `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${p.encomendaId})">&#10004; Confirmar Pedido</button><button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">Iniciar →</button>`
+          : `<button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">Iniciar →</button>`
+      ));
+      renderizarListaHTML("colFazendo", colunas.fazendo, p => renderCardProd(p, "em-andamento", `<button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'pronto')">Finalizar ${EMOJI.check}</button>`));
+      renderizarListaHTML("colPronto", colunas.pronto, p => renderCardProd(p, "concluido", `<button class="btn btn-sm btn-marrom" onclick="moverProducao(${p.id}, 'afazer')">Reabrir</button>`));
+
+      let totalCompras = 0;
+      renderizarListaHTML("listaComprasContainer", db.compras, c => {
+        if (!c.comprado) totalCompras += c.valor;
+        return `<div class="shop-item ${c.comprado ? "checked" : ""}"><div class="shop-left"><input type="checkbox" ${c.comprado ? "checked" : ""} onchange="toggleCompra(${c.id})" /><span><strong>${c.nome}</strong> — ${c.qtd}</span></div><strong>${formatarMoeda(c.valor)}</strong></div>`;
+      }, '<p style="color:var(--marrom-claro);">Lista de compras vazia.</p>');
+      document.getElementById("totalEstimadoCompras").innerText = `Estimativa: ${formatarMoeda(totalCompras)}`;
 
       renderizarListaHTML("listaInsumos", db.insumos, i => {
-        const custoUnit = i.preco / i.qtdEmb;
         const baixo = i.atual <= i.min;
-        return `<tr>
-          <td><strong>${i.nome}</strong></td><td>${i.qtdEmb}${i.unidade}</td><td>${formatarMoeda(i.preco)}</td>
-          <td>${formatarMoeda(custoUnit)}/${i.unidade}</td>
-          <td><span class="badge ${baixo ? "badge-baixo" : "badge-pronto"}">${i.atual} emb. ${baixo ? "(Baixo!)" : ""}</span></td>
-          <td>
-            <button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button>
-            <button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button>
-            <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">✕</button>
-          </td>
-        </tr>`;
+        return `
+          <tr>
+            <td><strong>${i.nome}</strong></td><td>${i.qtdEmb}${i.unidade}</td><td>${formatarMoeda(i.preco)}</td>
+            <td>${formatarMoeda(i.preco / i.qtdEmb)} / ${i.unidade}</td>
+            <td><span class="badge ${baixo ? "badge-baixo" : "badge-entregue"}">${i.atual} emb. ${baixo ? "(Baixo!)" : ""}</span></td>
+            <td style="display:flex; gap:4px;"><button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button><button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button><button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">✕</button></td>
+          </tr>`;
       });
 
-      const sel = document.getElementById("recSelectInsumo");
-      if (sel) sel.innerHTML = db.insumos.map(i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco / i.qtdEmb)}/${i.unidade})</option>`).join("");
-
-      const selProdRec = document.getElementById("prodReceitaId");
-      if (selProdRec) {
-        selProdRec.innerHTML = '<option value="">-- Sem baixa automática --</option>' +
-          db.receitas.map(r => `<option value="${r.id}">${r.nome} (Rende ${r.rendimento})</option>`).join("");
-      }
-
-      renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `<tr>
-        <td><strong>${r.nome}</strong></td><td>${r.rendimento} un/porções</td><td>${formatarMoeda(r.custoTotal)}</td>
-        <td><strong style="color:var(--sucesso)">${formatarMoeda(r.precoSugerido)}</strong></td>
-        <td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td>
-      </tr>`, '<tr><td colspan="5">Nenhuma receita salva ainda.</td></tr>');
-
-      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().reverse(), f => `<tr>
-        <td>${formatarDataSimples(f.data)}</td><td>${f.desc}</td>
-        <td><span class="badge ${f.tipo === "entrada" ? "badge-entregue" : "badge-baixo"}">${f.tipo === "entrada" ? "Entrada" : "Saída"}</span></td>
-        <td style="font-weight:700; color:${f.tipo === "entrada" ? "var(--sucesso)" : "var(--perigo)"}">${f.tipo === "entrada" ? "+" : "-"} ${formatarMoeda(f.valor)}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
-      </tr>`, '<tr><td colspan="5">Nenhuma movimentação registrada.</td></tr>');
+      renderizarListaHTML("recSelectInsumo", db.insumos, i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco)} / ${i.qtdEmb}${i.unidade})</option>`);
+      renderizarListaHTML("prodReceitaId", db.receitas, r => `<option value="${r.id}">${r.nome} (baixa insumos)</option>`, '<option value="">-- Sem baixa automática --</option>');
+      renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `<tr><td><strong>${r.nome}</strong></td><td>${r.rendimento} un/porção</td><td>${formatarMoeda(r.custoTotal)}</td><td><strong>${formatarMoeda(r.precoSugerido)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td></tr>`);
+      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().reverse(), f => `
+        <tr>
+          <td>${formatarDataSimples(f.data)}</td><td>${f.desc}</td>
+          <td><span class="badge ${f.tipo === "entrada" ? "badge-entregue" : "badge-baixo"}">${f.tipo === "entrada" ? "Entrada" : "Saída"}</span></td>
+          <td style="color:${f.tipo === "entrada" ? "var(--sucesso)" : "var(--perigo)"}; font-weight:700;">${f.tipo === "entrada" ? "+" : "-"} ${formatarMoeda(f.valor)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
+        </tr>`);
     }
 
     function exportarDados() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = `backup-doce-gastronomia-${hojeISO()}.json`; a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = `backup-doce-gastronomia-${hojeISO()}.json`; a.click();
     }
 
     function importarDados(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && typeof parsed === "object") {
-            db = parsed;
-            compromissoEstadoERP();
-            exibirAlertaTopoAmarelo("Backup restaurado com sucesso!", 4500);
-          }
-        } catch (_) { exibirAlertaTopoAmarelo("Arquivo de backup inválido."); }
+          if (parsed && typeof parsed === "object") { db = parsed; compromissoEstadoERP(); alert("Dados restaurados com sucesso!"); }
+        } catch { alert("Arquivo inválido."); }
       };
       reader.readAsText(file);
     }
 
-    document.getElementById("finData").value = hojeISO();
-    inicializarFormatacaoMoedaCampos();
     popularOpcoesParcelasCliente();
+    inicializarFormatacaoMoedaCampos();
+    document.getElementById("finData").value = hojeISO();
+    const amanha = new Date(Date.now() + 86400000);
+    amanha.setHours(14, 0, 0, 0);
+    const pad2 = n => String(n).padStart(2, "0");
+    document.getElementById("cliDataEntrega").value = `${amanha.getFullYear()}-${pad2(amanha.getMonth() + 1)}-${pad2(amanha.getDate())}T${pad2(amanha.getHours())}:00`;
     alternarEnderecoUber();
     inicializarCardInstalacao();
-    configurarLinksRodapeLoja();
-    atualizarExibicaoBannerNovidade();
-    atualizarControlesAlertaPedidosAdmin();
     atualizarTudo();
     restaurarRascunhoCliente();
-
-    const sessaoSalvaInicial = localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
-    if (sessaoSalvaInicial) {
-      ativarInterfaceAdmin(sessaoSalvaInicial);
-    }
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection, onSnapshot, writeBatch, enableIndexedDbPersistence
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+      getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collection, query, where, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Cole aqui os dados do seu projeto Firebase
     const firebaseConfig = {
-      apiKey: "COLE_AQUI_SUA_API_KEY",
-      authDomain: "COLE_AQUI_SEU_AUTH_DOMAIN",
-      projectId: "COLE_AQUI_SEU_PROJECT_ID",
-      storageBucket: "COLE_AQUI_SEU_STORAGE_BUCKET",
-      messagingSenderId: "COLE_AQUI_SEU_MESSAGING_SENDER_ID",
-      appId: "COLE_AQUI_SEU_APP_ID"
+      apiKey: "SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const firestoreDB = getFirestore(app);
-
     setPersistence(auth, browserLocalPersistence).catch(() => {});
-    enableIndexedDbPersistence(firestoreDB).catch(() => {});
 
-    const REF_DOC_ERP = doc(firestoreDB, "erp_doce_gastronomia", "estado_principal");
-    const REF_DOC_CATALOGO = doc(firestoreDB, "erp_doce_gastronomia", "catalogo_publico");
-    const REF_COL_ENCOMENDAS = collection(firestoreDB, "encomendas");
-    const REF_COL_PRODUCAO = collection(firestoreDB, "producao");
+    const docERP = doc(firestoreDB, "doce_gastronomia", "erp_principal");
+    const docCatalogoPublico = doc(firestoreDB, "doce_gastronomia_public", "catalogo_principal");
+    const colEncomendas = collection(firestoreDB, "doce_encomendas");
+    const colProducao = collection(firestoreDB, "doce_producao");
 
-    let aplicacaoRemotaEmCurso = false;
-    let timerDebounceSync = null;
+    let unsubERP = null;
     let unsubEncomendas = null;
     let unsubProducao = null;
-    let unsubEstadoERP = null;
-    let unsubCatalogoPublico = null;
-    let unsubsMeusPedidosCliente = new Map();
+    let unsubsMeusPedidos = [];
+    let usuarioAutorizadoAtual = null;
 
-    function emailEhConfeiteiraAutorizada(user) {
-      return Boolean(user && user.email && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(user.email.toLowerCase()));
+    function isEmailConfeiteira(email) {
+      return Boolean(email) && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(String(email).trim().toLowerCase());
     }
 
-    window.obterUsuarioAutorizadoAtual = () => (emailEhConfeiteiraAutorizada(auth.currentUser) ? auth.currentUser : null);
+    window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
 
-    function aplicarPreferenciasNuvemNoDB(dados) {
-      if (!dados || typeof dados !== "object") return;
-      if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
-      if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
-      if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
-      if (typeof dados.alertasNovosPedidosAtivos === "boolean") db.alertasNovosPedidosAtivos = dados.alertasNovosPedidosAtivos;
-      if (dados.configNubank && typeof dados.configNubank === "object") {
-        db.configNubank = {
-          chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO,
-          repassarTaxa: dados.configNubank.repassarTaxa !== false,
-          taxas: { ...TAXAS_NUBANK_LINK_PADRAO, ...(dados.configNubank.taxas || {}) }
-        };
-      }
-    }
-
-    function iniciarListenerCatalogoPublico() {
-      if (unsubCatalogoPublico) return;
-      unsubCatalogoPublico = onSnapshot(REF_DOC_CATALOGO, snap => {
-        if (!snap.exists() || modoAdmin) return;
-        aplicarPreferenciasNuvemNoDB(snap.data());
-        popularOpcoesParcelasCliente();
-        compromissoEstadoERP({ pularSyncNuvem: true });
-      }, () => {});
-    }
-
-    window.observarMeusPedidosClienteFirestore = function () {
-      if (modoAdmin) return;
-      const ids = obterIdsMeusPedidosCliente();
-      if (!ids.length) return renderizarListaMeusPedidosCliente();
-
-      ids.forEach(idStr => {
-        if (unsubsMeusPedidosCliente.has(idStr)) return;
-        const unsub = onSnapshot(doc(firestoreDB, "encomendas", idStr), snap => {
-          if (!snap.exists()) {
-            meusPedidosClienteMap.delete(idStr);
-            localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
-            renderizarListaMeusPedidosCliente();
-            return;
-          }
-          const dados = snap.data();
-          const anterior = meusPedidosClienteMap.get(idStr);
-          const statusMudou = anterior && anterior.status !== dados.status;
-
-          registrarPedidoDoClienteLocal(dados);
-          renderizarListaMeusPedidosCliente();
-
-          const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
-          if (String(ultimoId) === idStr || statusMudou) renderizarStatusPedidoCliente(dados);
-
-          if (statusMudou && dados.status && dados.status !== "Aguardando Confirmação") {
-            const msgAviso = dados.status === "Recusado"
-              ? `Atualização do seu pedido (${dados.produto}): não conseguimos agendar no horário solicitado.`
-              : `Seu pedido (${dados.produto}) foi atualizado para: ${dados.status}!`;
-            exibirAlertaTopoAmarelo(msgAviso, 9000);
-            tentarNotificarCelular("Status do Pedido — Doce Gastronomia", msgAviso, `status-cli-${idStr}`);
-          }
-        }, () => {});
-        unsubsMeusPedidosCliente.set(idStr, unsub);
-      });
-    };
-
-    function pararListenersClienteFirestore() {
-      unsubsMeusPedidosCliente.forEach(fn => { try { fn(); } catch (_) {} });
-      unsubsMeusPedidosCliente.clear();
-    }
-
-    function iniciarListenersNuvemAdmin() {
-      if (unsubEstadoERP) return;
-      atualizarStatusNuvemPill(true, "&#9729;&#65039; Sincronizando...");
-
-      unsubEstadoERP = onSnapshot(REF_DOC_ERP, snap => {
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-        if (!snap.exists()) { window.sincronizarTudoERPFirestore(); return; }
-        const dados = snap.data();
-        aplicacaoRemotaEmCurso = true;
-        try {
-          aplicarPreferenciasNuvemNoDB(dados);
-          if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
-          if (Array.isArray(dados.compras)) db.compras = dados.compras;
-          if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
-          if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
-          popularOpcoesParcelasCliente();
-          compromissoEstadoERP({ pularSyncNuvem: true });
-        } finally {
-          aplicacaoRemotaEmCurso = false;
-        }
-      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Offline (Local)"));
-
-      unsubEncomendas = onSnapshot(REF_COL_ENCOMENDAS, snapshot => {
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-        const lista = [];
-        snapshot.forEach(docSnap => lista.push(docSnap.data()));
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        processarSnapshotEncomendasNuvem(lista);
-        aplicacaoRemotaEmCurso = true;
-        try {
-          db.encomendas = lista;
-          compromissoEstadoERP({ pularSyncNuvem: true });
-        } finally {
-          aplicacaoRemotaEmCurso = false;
-        }
-      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Offline (Local)"));
-
-      unsubProducao = onSnapshot(REF_COL_PRODUCAO, snapshot => {
-        const lista = [];
-        snapshot.forEach(docSnap => lista.push(docSnap.data()));
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        aplicacaoRemotaEmCurso = true;
-        try {
-          db.producao = lista;
-          compromissoEstadoERP({ pularSyncNuvem: true });
-        } finally {
-          aplicacaoRemotaEmCurso = false;
-        }
-      });
-    }
-
-    function pararListenersNuvemAdmin() {
-      if (unsubEstadoERP) { unsubEstadoERP(); unsubEstadoERP = null; }
-      if (unsubEncomendas) { unsubEncomendas(); unsubEncomendas = null; }
-      if (unsubProducao) { unsubProducao(); unsubProducao = null; }
-      primeiroSnapshotNuvemRecebido = false;
-    }
-
-    window.reiniciarListenersNuvemSeNecessario = function () {
-      if (modoAdmin && emailEhConfeiteiraAutorizada(auth.currentUser)) {
-        pararListenersNuvemAdmin();
-        iniciarListenersNuvemAdmin();
-      }
-    };
-
-    window.forcarSincronizacaoManualNuvem = async function () {
-      if (!emailEhConfeiteiraAutorizada(auth.currentUser)) return;
-      atualizarStatusNuvemPill(true, "&#128260; Atualizando...");
-      try {
-        const [snapERP, snapEnc, snapProd] = await Promise.all([getDoc(REF_DOC_ERP), getDocs(REF_COL_ENCOMENDAS), getDocs(REF_COL_PRODUCAO)]);
-        aplicacaoRemotaEmCurso = true;
-        if (snapERP.exists()) {
-          const dados = snapERP.data();
-          aplicarPreferenciasNuvemNoDB(dados);
-          if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
-          if (Array.isArray(dados.compras)) db.compras = dados.compras;
-          if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
-          if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
-        }
-        const listaEnc = []; snapEnc.forEach(d => listaEnc.push(d.data()));
-        listaEnc.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        db.encomendas = listaEnc;
-
-        const listaProd = []; snapProd.forEach(d => listaProd.push(d.data()));
-        listaProd.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        db.producao = listaProd;
-
-        popularOpcoesParcelasCliente();
-        compromissoEstadoERP({ pularSyncNuvem: true });
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado!");
-      } catch (_) {
-        atualizarStatusNuvemPill(false, "&#9888;&#65039; Falha ao atualizar");
-      } finally {
-        aplicacaoRemotaEmCurso = false;
-      }
-    };
-
-    window.sincronizarCatalogoFirestore = async function (listaProdutos) {
-      if (!emailEhConfeiteiraAutorizada(auth.currentUser)) return;
-      try {
-        await setDoc(REF_DOC_CATALOGO, {
-          opcoesCardapio: listaProdutos || db.opcoesCardapio,
-          datasBloqueadas: db.datasBloqueadas,
-          exibirBannerNovidade: db.exibirBannerNovidade !== false,
-          alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
-          configNubank: db.configNubank,
-          atualizadoEm: new Date().toISOString()
-        }, { merge: true });
-      } catch (_) {}
-    };
-
-    window.sincronizarTudoERPFirestore = function () {
-      if (aplicacaoRemotaEmCurso || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
-      clearTimeout(timerDebounceSync);
-      timerDebounceSync = setTimeout(async () => {
-        try {
-          atualizarStatusNuvemPill(true, "&#9729;&#65039; Salvando...");
-          const payloadPreferencias = {
-            opcoesCardapio: db.opcoesCardapio,
-            datasBloqueadas: db.datasBloqueadas,
-            exibirBannerNovidade: db.exibirBannerNovidade !== false,
-            alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
-            configNubank: db.configNubank,
-            atualizadoEm: new Date().toISOString(),
-            atualizadoPor: auth.currentUser.email
-          };
-          await Promise.all([
-            setDoc(REF_DOC_ERP, {
-              ...payloadPreferencias,
-              insumos: db.insumos,
-              compras: db.compras,
-              receitas: db.receitas,
-              financeiro: db.financeiro
-            }, { merge: true }),
-            setDoc(REF_DOC_CATALOGO, payloadPreferencias, { merge: true })
-          ]);
-          atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-        } catch (_) {
-          atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao salvar");
-        }
-      }, 300);
-    };
-
-    window.sincronizarEncomendaFirestore = async function (enc) {
-      if (!enc || !enc.id) return;
-      try {
-        await setDoc(doc(firestoreDB, "encomendas", String(enc.id)), { ...enc, atualizadoEm: new Date().toISOString() }, { merge: true });
-      } catch (_) {}
-    };
-
-    window.removerEncomendaFirestore = async function (id) {
-      if (!id || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
-      try { await deleteDoc(doc(firestoreDB, "encomendas", String(id))); } catch (_) {}
-    };
-
-    window.removerTarefasProducaoPorEncomendaFirestore = async function (encomendaId, idsTarefasLocais = []) {
-      const idsParaExcluir = new Set((Array.isArray(idsTarefasLocais) ? idsTarefasLocais : []).map(String));
-      if (encomendaId !== null && encomendaId !== undefined) {
-        idsParaExcluir.add(String(Number(encomendaId) + 1));
-        for (let i = 0; i < 15; i++) idsParaExcluir.add(String(Number(encomendaId) + 10 + i));
-      }
-      if (!idsParaExcluir.size) return;
-      try {
-        const batch = writeBatch(firestoreDB);
-        idsParaExcluir.forEach(tid => batch.delete(doc(firestoreDB, "producao", tid)));
-        await batch.commit();
-      } catch (_) {
-        for (const tid of idsParaExcluir) {
-          try { await deleteDoc(doc(firestoreDB, "producao", tid)); } catch (__) {}
-        }
-      }
-    };
-
-    window.sincronizarTarefasProducaoFirestore = async function (tarefas) {
-      if (!Array.isArray(tarefas) || !tarefas.length) return;
-      try {
-        const batch = writeBatch(firestoreDB);
-        tarefas.forEach(t => batch.set(doc(firestoreDB, "producao", String(t.id)), { ...t, atualizadoEm: new Date().toISOString() }, { merge: true }));
-        await batch.commit();
-      } catch (_) {}
-    };
-
-    window.removerTarefaProducaoFirestore = async function (id) {
-      if (!id || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
-      try { await deleteDoc(doc(firestoreDB, "producao", String(id))); } catch (_) {}
-    };
-
-    window.autenticarConfeiteiraFirebase = async function (e) {
-      e.preventDefault();
+    window.autenticarConfeiteiraFirebase = async function(event) {
+      event.preventDefault();
       const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
       const senha = document.getElementById("loginSenhaConfeiteira").value;
       const erroEl = document.getElementById("loginErroMsg");
-      const btnEntrar = document.getElementById("btnEntrarFirebase");
-      erroEl.style.display = "none";
+      const btn = document.getElementById("btnEntrarFirebase");
 
-      if (!EMAILS_CONFEITEIRA_AUTORIZADOS.includes(email)) {
-        erroEl.textContent = "Acesso negado: este e-mail não possui permissão da confeiteira.";
+      if (!isEmailConfeiteira(email)) {
+        erroEl.textContent = "Acesso negado: e-mail não autorizado para a área da confeiteira.";
         erroEl.style.display = "block";
         return;
       }
 
-      btnEntrar.disabled = true;
-      btnEntrar.innerText = "Verificando...";
+      btn.disabled = true; btn.textContent = "Conectando...";
+      erroEl.style.display = "none";
+
       try {
         await signInWithEmailAndPassword(auth, email, senha);
         document.getElementById("loginSenhaConfeiteira").value = "";
       } catch (err) {
         erroEl.textContent = err?.code === "auth/invalid-credential" || err?.code === "auth/wrong-password"
-          ? "E-mail ou senha incorretos no Firebase."
-          : "Não foi possível autenticar no Firebase. Verifique sua conexão.";
+          ? "E-mail ou senha incorretos no Firebase Authentication."
+          : `Erro ao autenticar (${err?.code || "verifique a internet e o firebaseConfig"}).`;
         erroEl.style.display = "block";
       } finally {
-        btnEntrar.disabled = false;
-        btnEntrar.innerText = "Entrar e Desbloquear";
+        btn.disabled = false; btn.textContent = "Entrar e Desbloquear";
       }
     };
 
-    window.sairContaConfeiteira = async function () {
-      if (!confirm("Deseja encerrar a sessão da Área da Confeiteira e voltar para a tela pública do cliente?")) return;
-      pararListenersNuvemAdmin();
-      dispensarAlertaNovoPedido();
-      localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
-      await signOut(auth);
-      desativarInterfaceAdmin({ preservarSessao: false });
+    window.sairContaConfeiteira = async function() {
+      if (!confirm("Deseja sair da conta da confeiteira neste dispositivo?")) return;
+      pararListenersAdmin();
+      await signOut(auth).catch(() => {});
+      desativarInterfaceAdmin();
     };
 
-    iniciarListenerCatalogoPublico();
+    window.sincronizarCatalogoFirestore = async function(listaCardapio) {
+      if (!usuarioAutorizadoAtual) return;
+      try {
+        await setDoc(docCatalogoPublico, {
+          opcoesCardapio: Array.isArray(listaCardapio) ? listaCardapio : db.opcoesCardapio,
+          datasBloqueadas: Array.isArray(db.datasBloqueadas) ? db.datasBloqueadas : [],
+          exibirBannerNovidade: db.exibirBannerNovidade !== false,
+          configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
+          atualizadoEm: new Date().toISOString()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.sincronizarTudoERPFirestore = async function() {
+      if (!usuarioAutorizadoAtual) return;
+      try {
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Salvando...");
+        await Promise.all([
+          setDoc(docERP, {
+            opcoesCardapio: db.opcoesCardapio,
+            insumos: db.insumos,
+            compras: db.compras,
+            receitas: db.receitas,
+            financeiro: db.financeiro,
+            datasBloqueadas: db.datasBloqueadas,
+            exibirBannerNovidade: db.exibirBannerNovidade !== false,
+            configNubank: db.configNubank,
+            atualizadoEm: new Date().toISOString()
+          }, { merge: true }),
+          window.sincronizarCatalogoFirestore(db.opcoesCardapio),
+          ...db.encomendas.map(enc => setDoc(doc(colEncomendas, String(enc.id)), enc, { merge: true })),
+          ...db.producao.map(prod => setDoc(doc(colProducao, String(prod.id)), prod, { merge: true }))
+        ]);
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+      } catch (_) {
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Sem rede (salvo local)");
+      }
+    };
+
+    window.sincronizarEncomendaFirestore = async function(enc) {
+      if (!enc?.id) return;
+      try {
+        await setDoc(doc(colEncomendas, String(enc.id)), { ...enc, atualizadoEm: new Date().toISOString() }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.sincronizarTarefasProducaoFirestore = async function(tarefas) {
+      if (!Array.isArray(tarefas) || !tarefas.length) return;
+      try {
+        await Promise.all(tarefas.map(t => setDoc(doc(colProducao, String(t.id)), { ...t, atualizadoEm: new Date().toISOString() }, { merge: true })));
+      } catch (_) {}
+    };
+
+    window.removerEncomendaFirestore = async function(id) {
+      if (!usuarioAutorizadoAtual) return;
+      try { await deleteDoc(doc(colEncomendas, String(id))); } catch (_) {}
+    };
+
+    window.removerTarefaProducaoFirestore = async function(id) {
+      if (!usuarioAutorizadoAtual) return;
+      try { await deleteDoc(doc(colProducao, String(id))); } catch (_) {}
+    };
+
+    window.removerTarefasProducaoPorEncomendaFirestore = async function(encomendaId, idsConhecidos = []) {
+      try {
+        const idsParaRemover = new Set(Array.isArray(idsConhecidos) ? idsConhecidos.map(String) : []);
+        if (usuarioAutorizadoAtual && encomendaId !== null && encomendaId !== undefined) {
+          const snap = await getDocs(colProducao);
+          snap.forEach(d => {
+            const dado = d.data();
+            if (String(dado?.encomendaId) === String(encomendaId)) idsParaRemover.add(String(d.id));
+          });
+        }
+        await Promise.all(Array.from(idsParaRemover).map(pid => deleteDoc(doc(colProducao, pid)).catch(() => {})));
+      } catch (_) {}
+    };
+
+    window.forcarSincronizacaoManualNuvem = async function() {
+      if (!usuarioAutorizadoAtual) return;
+      atualizarStatusNuvemPill(true, "&#128260; Sincronizando...");
+      try {
+        const [snapERP, snapEnc, snapProd] = await Promise.all([getDoc(docERP), getDocs(colEncomendas), getDocs(colProducao)]);
+        if (snapERP.exists()) {
+          const dados = snapERP.data();
+          if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length) db.opcoesCardapio = dados.opcoesCardapio;
+          if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+          if (Array.isArray(dados.compras)) db.compras = dados.compras;
+          if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+          if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+          if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+          if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+          if (dados.configNubank) db.configNubank = dados.configNubank;
+        }
+        const listaEnc = [];
+        snapEnc.forEach(d => listaEnc.push(d.data()));
+        listaEnc.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.encomendas = listaEnc;
+
+        const listaProd = [];
+        snapProd.forEach(d => listaProd.push(d.data()));
+        listaProd.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.producao = listaProd;
+
+        compromissoEstadoERP({ pularSyncNuvem: true });
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado agora");
+      } catch (_) {
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao atualizar");
+      }
+    };
+
+    function pararListenersAdmin() {
+      if (unsubERP) { unsubERP(); unsubERP = null; }
+      if (unsubEncomendas) { unsubEncomendas(); unsubEncomendas = null; }
+      if (unsubProducao) { unsubProducao(); unsubProducao = null; }
+    }
+
+    function pararListenersMeusPedidosCliente() {
+      unsubsMeusPedidos.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubsMeusPedidos = [];
+    }
+
+    window.buscarPedidosPorTelefoneFirestore = async function(foneNormalizado) {
+      if (modoAdmin || !foneNormalizado || foneNormalizado.length < 12) return;
+      try {
+        const q = query(colEncomendas, where("contatoNormalizado", "==", foneNormalizado), limit(20));
+        const snap = await getDocs(q);
+        let encontrou = false;
+        snap.forEach(d => {
+          const ped = d.data();
+          if (ped && ped.id) {
+            registrarPedidoDoClienteLocal(ped);
+            encontrou = true;
+          }
+        });
+        if (encontrou) {
+          renderizarListaMeusPedidosCliente();
+          const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+          if (ultimoId && meusPedidosClienteMap.has(String(ultimoId))) {
+            renderizarStatusPedidoCliente(meusPedidosClienteMap.get(String(ultimoId)));
+          }
+          window.observarMeusPedidosClienteFirestore();
+        }
+      } catch (_) {}
+    };
+
+    window.observarMeusPedidosClienteFirestore = function() {
+      pararListenersMeusPedidosCliente();
+      const ids = obterIdsMeusPedidosCliente();
+      if (!ids.length) {
+        renderizarListaMeusPedidosCliente();
+        return;
+      }
+      ids.forEach(idStr => {
+        const unsub = onSnapshot(doc(colEncomendas, idStr), snap => {
+          if (snap.exists()) {
+            const dado = snap.data();
+            meusPedidosClienteMap.set(idStr, dado);
+            localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
+            renderizarListaMeusPedidosCliente();
+            const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+            if (String(ultimoId) === idStr) {
+              renderizarStatusPedidoCliente(dado);
+            }
+          }
+        }, () => {});
+        unsubsMeusPedidos.push(unsub);
+      });
+    };
+
+    onSnapshot(docCatalogoPublico, snap => {
+      if (!snap.exists()) return;
+      const dados = snap.data();
+      if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
+      if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+      if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+      if (dados.configNubank && typeof dados.configNubank === "object") {
+        db.configNubank = {
+          chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO,
+          repassarTaxa: dados.configNubank.repassarTaxa !== false,
+          taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO }
+        };
+      }
+      popularOpcoesParcelasCliente();
+      compromissoEstadoERP({ pularSyncNuvem: true });
+    }, () => {});
+
     window.observarMeusPedidosClienteFirestore();
 
-    onAuthStateChanged(auth, async user => {
-      if (emailEhConfeiteiraAutorizada(user)) {
-        pararListenersClienteFirestore();
+    function iniciarListenersAdmin() {
+      pararListenersAdmin();
+
+      unsubERP = onSnapshot(docERP, snap => {
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        if (!snap.exists()) { window.sincronizarTudoERPFirestore(); return; }
+        const dados = snap.data();
+        if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length) db.opcoesCardapio = dados.opcoesCardapio;
+        if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+        if (Array.isArray(dados.compras)) db.compras = dados.compras;
+        if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+        if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+        if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+        if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+        if (dados.configNubank) db.configNubank = dados.configNubank;
+        popularOpcoesParcelasCliente();
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      }, () => { atualizarStatusNuvemPill(false, "&#9888;&#65039; Reconectando..."); });
+
+      unsubEncomendas = onSnapshot(colEncomendas, snap => {
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        const lista = [];
+        snap.forEach(d => lista.push(d.data()));
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+
+        const mudancas = snap.docChanges().map(ch => ({ type: ch.type, data: ch.doc.data() }));
+        db.encomendas = lista;
+        processarSnapshotEncomendasNuvem(lista, mudancas);
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      }, () => { atualizarStatusNuvemPill(false, "&#9888;&#65039; Reconectando..."); });
+
+      unsubProducao = onSnapshot(colProducao, snap => {
+        const lista = [];
+        snap.forEach(d => lista.push(d.data()));
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.producao = lista;
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      });
+    }
+
+    window.reiniciarListenersNuvemSeNecessario = function() {
+      if (usuarioAutorizadoAtual) {
+        iniciarListenersAdmin();
+        window.forcarSincronizacaoManualNuvem();
+      }
+    };
+
+    onAuthStateChanged(auth, user => {
+      if (user && isEmailConfeiteira(user.email)) {
+        usuarioAutorizadoAtual = user;
         ativarInterfaceAdmin(user.email);
-        iniciarListenersNuvemAdmin();
+        iniciarListenersAdmin();
       } else {
-        if (user) await signOut(auth);
-        pararListenersNuvemAdmin();
-        desativarInterfaceAdmin({ preservarSessao: false });
+        usuarioAutorizadoAtual = null;
+        pararListenersAdmin();
+        if (modoAdmin) desativarInterfaceAdmin();
+        if (user && !isEmailConfeiteira(user.email)) signOut(auth).catch(() => {});
       }
     });
   </script>
