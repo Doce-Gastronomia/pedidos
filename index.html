@@ -682,6 +682,52 @@
       color: var(--marrom);
     }
 
+    .novo-pedido-banner {
+      display: none;
+      background: linear-gradient(135deg, #FCE8EE 0%, #E8F6F1 100%);
+      border: 2px solid var(--rosa-escuro);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin: 14px 16px 0;
+      max-width: 1120px;
+      box-shadow: 0 4px 14px rgba(216, 108, 145, 0.22);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: pulseAlerta 1.2s ease-in-out infinite alternate;
+    }
+
+    @media (min-width: 1152px) {
+      .novo-pedido-banner {
+        margin: 14px auto 0;
+      }
+    }
+
+    .novo-pedido-banner.ativo {
+      display: flex;
+    }
+
+    @keyframes pulseAlerta {
+      from { transform: scale(1); }
+      to { transform: scale(1.01); }
+    }
+
+    .pill-novos-pedidos {
+      display: none;
+      background: var(--terracota);
+      color: var(--branco);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .pill-novos-pedidos.ativo {
+      display: inline-block;
+    }
+
     #areaAdminWrapper { display: none; }
 
     @media (max-width: 600px) {
@@ -974,9 +1020,24 @@
   </main>
 
   <div id="areaAdminWrapper">
+    <div id="alertaNovoPedidoBanner" class="novo-pedido-banner" role="alert">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:1.35rem;">🔔</span>
+        <div>
+          <strong style="color:var(--marrom); font-size:0.95rem;">Novo pedido recebido!</strong>
+          <div id="alertaNovoPedidoDetalhe" style="font-size:0.84rem; color:var(--marrom-claro);"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-menta" onclick="verNovoPedidoRecebido()">👀 Ver Pedido</button>
+        <button type="button" class="btn btn-sm btn-marrom" onclick="dispararSomAlertaNovoPedido()">🔊 Tocar Som</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="dispensarAlertaNovoPedido()">✓ Ciente</button>
+      </div>
+    </div>
+
     <nav id="menuNav">
       <button class="active" onclick="abrirAba('abaResumo', this)">📊 Resumo</button>
-      <button onclick="abrirAba('abaEncomendas', this)">🎂 Encomendas & Planilha</button>
+      <button id="btnNavEncomendas" onclick="abrirAba('abaEncomendas', this)">🎂 Encomendas & Planilha <span id="badgeNovosPedidos" class="pill-novos-pedidos">0</span></button>
       <button onclick="abrirAba('abaProducao', this)">👩‍🍳 Produção</button>
       <button onclick="abrirAba('abaCompras', this)">🛒 Lista de Compras</button>
       <button onclick="abrirAba('abaEstoque', this)">📦 Insumos & Estoque</button>
@@ -1446,6 +1507,91 @@
     }
 
     let modoAdmin = false;
+    let totalEncomendasVistas = Array.isArray(db.encomendas) ? db.encomendas.length : 0;
+    let contadorNovosPedidosNaoLidos = 0;
+    let ultimoPedidoAlerta = null;
+    let audioCtxAlerta = null;
+
+    function dispararSomAlertaNovoPedido() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtxAlerta) audioCtxAlerta = new AudioCtx();
+        if (audioCtxAlerta.state === 'suspended') {
+          audioCtxAlerta.resume().catch(() => {});
+        }
+        const agora = audioCtxAlerta.currentTime;
+        const notas = [587.33, 880.0]; // Ré5 -> Lá5 (campainha suave)
+        notas.forEach((freq, idx) => {
+          const osc = audioCtxAlerta.createOscillator();
+          const gain = audioCtxAlerta.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, agora + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, agora + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.18, agora + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, agora + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtxAlerta.destination);
+          osc.start(agora + idx * 0.16);
+          osc.stop(agora + idx * 0.16 + 0.36);
+        });
+      } catch (_) {}
+    }
+
+    function exibirAlertaNovoPedido(pedido) {
+      if (!pedido) return;
+      ultimoPedidoAlerta = pedido;
+      contadorNovosPedidosNaoLidos += 1;
+
+      const banner = document.getElementById('alertaNovoPedidoBanner');
+      const detalhe = document.getElementById('alertaNovoPedidoDetalhe');
+      if (banner && detalhe) {
+        const dataStr = pedido.data
+          ? new Date(pedido.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : '';
+        detalhe.textContent = `${pedido.cliente} • ${pedido.produto}${dataStr ? ' • Entrega: ' + dataStr : ''}`;
+        banner.classList.add('ativo');
+      }
+
+      const pill = document.getElementById('badgeNovosPedidos');
+      if (pill) {
+        pill.textContent = String(contadorNovosPedidosNaoLidos);
+        pill.classList.add('ativo');
+      }
+
+      dispararSomAlertaNovoPedido();
+    }
+
+    function verNovoPedidoRecebido() {
+      const btnEnc = document.getElementById('btnNavEncomendas');
+      abrirAba('abaEncomendas', btnEnc);
+      dispensarAlertaNovoPedido();
+    }
+
+    function dispensarAlertaNovoPedido() {
+      contadorNovosPedidosNaoLidos = 0;
+      const banner = document.getElementById('alertaNovoPedidoBanner');
+      if (banner) banner.classList.remove('ativo');
+      const pill = document.getElementById('badgeNovosPedidos');
+      if (pill) {
+        pill.textContent = '0';
+        pill.classList.remove('ativo');
+      }
+    }
+
+    let snapshotInicialRecebido = false;
+
+    function verificarNovosPedidosNoEstado() {
+      const qtdAtual = Array.isArray(db.encomendas) ? db.encomendas.length : 0;
+      if (qtdAtual > totalEncomendasVistas) {
+        if (snapshotInicialRecebido) {
+          const maisRecente = db.encomendas[db.encomendas.length - 1];
+          exibirAlertaNovoPedido(maisRecente);
+        }
+      }
+      totalEncomendasVistas = qtdAtual;
+      snapshotInicialRecebido = true;
+    }
     let ultimoReciboTexto = "";
     let ultimoDadosEvento = null;
     let deferredPromptPWA = null;
@@ -1586,7 +1732,7 @@
       105: ['Preparar massa e recheio', 'Modelar salgados', 'Assar ou fritar', 'Embalar para entrega/retirada']
     };
 
-    let db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
+    var db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
       opcoesCardapio: [
         { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
         { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
@@ -1620,6 +1766,7 @@
 
     function salvarDB() {
       localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+      verificarNovosPedidosNoEstado();
       atualizarTudo();
     }
 
@@ -1904,6 +2051,7 @@
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('#menuNav button').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      if (id === 'abaEncomendas') dispensarAlertaNovoPedido();
       if (btn) btn.classList.add('active');
     }
 
@@ -1946,6 +2094,7 @@
       atualizarParcelasAutomaticas();
     }
 
+    
     function enviarPedidoCliente(e) {
       e.preventDefault();
       const escolhidos = [];
@@ -2897,6 +3046,109 @@
     inicializarCardInstalacao();
     atualizarTudo();
     atualizarParcelasAutomaticas();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
+      authDomain: "doce-gastronomia-2ce46.firebaseapp.com",
+      projectId: "doce-gastronomia-2ce46",
+      storageBucket: "doce-gastronomia-2ce46.firebasestorage.app",
+      messagingSenderId: "453882705937",
+      appId: "1:453882705937:web:8ae3aaa51a1406cb8b19b0",
+      measurementId: "G-E24Q73C2LW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (_) {}
+
+    const firestoreDB = getFirestore(app);
+    const encomendasCol = collection(firestoreDB, "encomendas");
+
+    // Salva / sincroniza encomenda no Firestore
+    window.sincronizarEncomendaFirestore = async function(encomenda) {
+      if (!encomenda || !encomenda.id) return;
+      try {
+        await setDoc(doc(firestoreDB, "encomendas", String(encomenda.id)), encomenda, { merge: true });
+      } catch (err) {
+        console.warn("Erro ao sincronizar encomenda no Firestore:", err);
+      }
+    };
+
+    // Remove encomenda do Firestore
+    window.removerEncomendaFirestore = async function(id) {
+      if (!id) return;
+      try {
+        await deleteDoc(doc(firestoreDB, "encomendas", String(id)));
+      } catch (err) {
+        console.warn("Erro ao remover encomenda no Firestore:", err);
+      }
+    };
+
+    // Envelopa enviarPedidoCliente para persistir também no Firestore
+    const originalEnviarPedidoCliente = window.enviarPedidoCliente;
+    if (typeof originalEnviarPedidoCliente === "function") {
+      window.enviarPedidoCliente = function(e) {
+        const res = originalEnviarPedidoCliente.apply(this, arguments);
+        const ultima = Array.isArray(db.encomendas) ? db.encomendas[db.encomendas.length - 1] : null;
+        if (ultima) window.sincronizarEncomendaFirestore(ultima);
+        return res;
+      };
+    }
+
+    // Envelopa salvarEncomenda para persistir também no Firestore
+    const originalSalvarEncomenda = window.salvarEncomenda;
+    if (typeof originalSalvarEncomenda === "function") {
+      window.salvarEncomenda = function(e) {
+        const res = originalSalvarEncomenda.apply(this, arguments);
+        const ultima = Array.isArray(db.encomendas) ? db.encomendas[db.encomendas.length - 1] : null;
+        if (ultima) window.sincronizarEncomendaFirestore(ultima);
+        return res;
+      };
+    }
+
+    // Envelopa excluirEncomenda para remover também no Firestore
+    const originalExcluirEncomenda = window.excluirEncomenda;
+    if (typeof originalExcluirEncomenda === "function") {
+      window.excluirEncomenda = function(id) {
+        const res = originalExcluirEncomenda.apply(this, arguments);
+        window.removerEncomendaFirestore(id);
+        return res;
+      };
+    }
+
+    // Escuta alterações em tempo real na coleção "encomendas"
+    const qEncomendas = query(encomendasCol, orderBy("id", "asc"));
+    onSnapshot(qEncomendas, (snapshot) => {
+      const listaRemota = [];
+      snapshot.forEach((docSnap) => {
+        listaRemota.push(docSnap.data());
+      });
+
+      db.encomendas = listaRemota;
+      localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+      verificarNovosPedidosNoEstado();
+      if (typeof atualizarTudo === "function") {
+        atualizarTudo();
+      }
+    }, (err) => {
+      console.warn("Firestore onSnapshot aguardando permissão ou rede:", err);
+    });
   </script>
 </body>
 </html>
