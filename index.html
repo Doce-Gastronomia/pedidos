@@ -2010,6 +2010,20 @@
     @media (max-width: 600px) { body { padding: 8px; } .recibo-popup-card { max-width: 94vw; padding: 10px 12px; } .recibo-linha { font-size: 0.79rem; padding: 4px 0; } }
     @media print { html, body { background: #FFFFFF !important; padding: 0 !important; display: block !important; } .recibo-popup-card { background: #FFFFFF !important; border: 2px dashed #459A81 !important; border-radius: 12px !important; max-width: 460px !important; width: 100% !important; margin: 0 auto !important; padding: 14px !important; } .acoes-popup { display: none !important; } }
   </style>
+
+<script>
+    if (localStorage.getItem("doceSessaoConfeiteiraAtiva")) {
+      document.documentElement.classList.add("pre-admin");
+    }
+  </script>
+  <style>
+    html.pre-admin #telaClienteWrapper { display: none !important; }
+    html.pre-admin #areaAdminWrapper { display: block !important; }
+    html.pre-admin #bottomScrollBar { display: flex !important; }
+    html.pre-admin .admin-only { display: inline-flex !important; }
+  </style>
+</head>
+
 </head>
 <body>
   <div class="recibo-popup-card">
@@ -2089,12 +2103,20 @@
         : 'Para instalar no celular: toque no menu (⋮) do navegador no canto superior direito e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".');
     }
 
-    function acionarRecargaAtualizacao() {
+async function acionarRecargaAtualizacao() {
       if (typeof salvarRascunhoCliente === "function" && !modoAdmin) salvarRascunhoCliente();
-      if (modoAdmin) sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, "1");
+      if (modoAdmin) localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, "1");
       document.getElementById("autoUpdateBanner")?.classList.add("ativo");
-      setTimeout(() => window.location.reload(), 600);
+
+  try {
+    if ("caches" in window) {
+      const nomesCaches = await caches.keys();
+      await Promise.all(nomesCaches.map(nome => caches.delete(nome)));
     }
+  } catch (_) {}
+
+  setTimeout(() => window.location.reload(), 600);
+}
 
     if ("serviceWorker" in navigator) {
       let refreshing = false;
@@ -2530,11 +2552,12 @@
       pillNuvem.innerHTML = textoCustom || (online ? "&#9729;&#65039; Nuvem Ativa" : "&#9888;&#65039; Reconectando...");
     }
 
-    function ativarInterfaceAdmin(emailLogado) {
+  function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
       primeiroSnapshotNuvemRecebido = false;
       idsEncomendasConhecidos.clear();
-      sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
+      localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
+      document.documentElement.classList.remove("pre-admin");
       document.getElementById("loginConfeiteiraModal").classList.remove("ativo");
       document.getElementById("telaClienteWrapper").style.display = "none";
       document.getElementById("areaAdminWrapper").style.display = "block";
@@ -2559,7 +2582,8 @@
     function desativarInterfaceAdmin() {
       modoAdmin = false;
       document.title = TITULO_PAGINA_PADRAO;
-      sessionStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
+      localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
+      document.documentElement.classList.remove("pre-admin");
       db.encomendas = [];
       db.producao = [];
       db.insumos = [];
