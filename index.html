@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_10" />
+  <link rel="manifest" href="./manifest.json?v=20261216_12" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -1148,6 +1148,33 @@
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
+            <label>Observações Extras</label>
+            <input type="text" id="cliObs" placeholder="Ex: Sem confeitos / Mensagem na placa" />
+          </div>
+        </div>
+
+        <div id="boxEnderecoUber" class="uber-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <p id="textoGuiaEntrega" style="font-size:0.85rem;">
+              &#128663; <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
+            </p>
+            <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">&#128661; Abrir App Uber</button>
+          </div>
+          <div class="form-grid" style="margin-bottom:0;">
+            <div class="form-group">
+              <label>Endereço Completo (Rua, Nº, Bairro) *</label>
+              <input type="text" id="cliEndereco" placeholder="Ex: Av. Beira Mar, 1200, Janga - Paulista" />
+            </div>
+            <div class="form-group">
+              <label>Ponto de Referência / Quem Recebe</label>
+              <input type="text" id="cliReferencia" placeholder="Ex: Portaria bloco B / Receber com Ana" />
+            </div>
+          </div>
+        </div>
+
+        <label style="display:block; margin-bottom:8px;">4. Pagamento e parcelamento:</label>
+        <div class="form-grid">
+          <div class="form-group">
             <label>Forma de Pagamento *</label>
             <select id="cliMeioPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
               <option value="pix">&#128178; Pix (Chave: 81997012935)</option>
@@ -1161,10 +1188,6 @@
               <option value="total_agora">100% no ato do pedido</option>
               <option value="combinado_confeiteira">Outra combinação (tratar direto com a confeiteira)</option>
             </select>
-          </div>
-          <div class="form-group">
-            <label>Observações Extras</label>
-            <input type="text" id="cliObs" placeholder="Ex: Sem confeitos / Mensagem na placa" />
           </div>
         </div>
 
@@ -1218,25 +1241,6 @@
           <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
             &#8505; Outras formas de pagamento ou datas diferentes devem ser combinadas diretamente com a confeiteira.
           </p>
-        </div>
-
-        <div id="boxEnderecoUber" class="uber-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <p id="textoGuiaEntrega" style="font-size:0.85rem;">
-              &#128663; <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
-            </p>
-            <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">&#128661; Abrir App Uber</button>
-          </div>
-          <div class="form-grid" style="margin-bottom:0;">
-            <div class="form-group">
-              <label>Endereço Completo (Rua, Nº, Bairro) *</label>
-              <input type="text" id="cliEndereco" placeholder="Ex: Av. Beira Mar, 1200, Janga - Paulista" />
-            </div>
-            <div class="form-group">
-              <label>Ponto de Referência / Quem Recebe</label>
-              <input type="text" id="cliReferencia" placeholder="Ex: Portaria bloco B / Receber com Ana" />
-            </div>
-          </div>
         </div>
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
@@ -1340,26 +1344,6 @@
       </section>
 
       <section id="abaEncomendas" class="tab-section">
-        <div class="card">
-          <h2 class="section-title">
-            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
-            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
-          </h2>
-          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
-            <strong>Chave Pix ativa:</strong> <code>81997012935</code> • No Link de Pagamento Nubank, você escolhe se repassa as taxas do parcelamento ao cliente ou se assume no preço.
-          </p>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Quem paga a taxa do cartão no link?</label>
-              <select id="adminRepassarTaxaNubank" onchange="salvarConfigTaxasNubank()">
-                <option value="repassar">Repassar taxa estimada ao cliente (acrescenta no valor)</option>
-                <option value="absorver">Confeiteira absorve a taxa (cliente vê sem juros)</option>
-              </select>
-            </div>
-          </div>
-          <div id="gridTaxasNubankAdmin" class="taxas-grid-admin"></div>
-        </div>
-
         <div class="card">
           <h2 class="section-title">
             <span>&#129473; Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
@@ -1736,6 +1720,26 @@
       </section>
 
       <section id="abaFinanceiro" class="tab-section">
+        <div id="cardConfigCartaoPixFinanceiro" class="card">
+          <h2 class="section-title">
+            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
+            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
+          </h2>
+          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
+            <strong>Chave Pix ativa:</strong> <code>81997012935</code> • No Link de Pagamento Nubank, você escolhe se repassa as taxas do parcelamento ao cliente ou se assume no preço.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Quem paga a taxa do cartão no link?</label>
+              <select id="adminRepassarTaxaNubank" onchange="salvarConfigTaxasNubank()">
+                <option value="repassar">Repassar taxa estimada ao cliente (acrescenta no valor)</option>
+                <option value="absorver">Confeiteira absorve a taxa (cliente vê sem juros)</option>
+              </select>
+            </div>
+          </div>
+          <div id="gridTaxasNubankAdmin" class="taxas-grid-admin"></div>
+        </div>
+
         <div class="card">
           <h2 class="section-title">&#128176; Novo Lançamento Financeiro</h2>
           <form onsubmit="salvarLancamento(event)">
@@ -1796,6 +1800,7 @@
     <button type="button" onclick="irParaAbaAdmin('abaEstoque')">Estoque</button>
     <button type="button" onclick="irParaAbaAdmin('abaPrecificacao')">Precificação</button>
     <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">Caixa</button>
+    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro'); setTimeout(() => document.getElementById('cardConfigCartaoPixFinanceiro')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)">Cartão / Pix</button>
   </div>
 
   <script>
@@ -2591,7 +2596,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_10').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_12').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
