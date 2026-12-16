@@ -688,7 +688,7 @@
       .brand h1 { font-size: 1.05rem; }
       .card-stat .valor { font-size: 1.3rem; }
     }
-
+  
     .vitrine-brand-hero {
       background: #FFF8F5;
       border: 1.5px solid #EBDCD5;
@@ -1432,102 +1432,6 @@
     <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">💰 Caixa</button>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
-      authDomain: "doce-gastronomia-2ce46.firebaseapp.com",
-      projectId: "doce-gastronomia-2ce46",
-      storageBucket: "doce-gastronomia-2ce46.firebasestorage.app",
-      messagingSenderId: "453882705937",
-      appId: "1:453882705937:web:8ae3aaa51a1406cb8b19b0",
-      measurementId: "G-E24Q73C2LW"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    try {
-      getAnalytics(app);
-    } catch (_) {}
-
-    const firestoreDB = getFirestore(app);
-    const encomendasCol = collection(firestoreDB, "encomendas");
-    const producaoCol = collection(firestoreDB, "producao");
-
-    window.sincronizarEncomendaNuvem = async function(enc) {
-      if (!enc || !enc.id) return;
-      try {
-        await setDoc(doc(encomendasCol, String(enc.id)), enc);
-      } catch (err) {
-        console.warn("Erro ao sincronizar encomenda no Firestore:", err);
-      }
-    };
-
-    window.removerEncomendaNuvem = async function(id) {
-      try {
-        await deleteDoc(doc(encomendasCol, String(id)));
-      } catch (err) {
-        console.warn("Erro ao remover encomenda no Firestore:", err);
-      }
-    };
-
-    window.sincronizarProducaoNuvem = async function(item) {
-      if (!item || !item.id) return;
-      try {
-        await setDoc(doc(producaoCol, String(item.id)), item);
-      } catch (err) {
-        console.warn("Erro ao sincronizar produção no Firestore:", err);
-      }
-    };
-
-    window.removerProducaoNuvem = async function(id) {
-      try {
-        await deleteDoc(doc(producaoCol, String(id)));
-      } catch (err) {
-        console.warn("Erro ao remover produção no Firestore:", err);
-      }
-    };
-
-    onSnapshot(encomendasCol, (snapshot) => {
-      if (!window.db) return;
-      const itensNuvem = [];
-      snapshot.forEach((snap) => {
-        itensNuvem.push(snap.data());
-      });
-      if (itensNuvem.length > 0 || snapshot.metadata.hasPendingWrites === false) {
-        window.db.encomendas = itensNuvem;
-        localStorage.setItem('doceGastronomiaDB', JSON.stringify(window.db));
-        if (typeof window.atualizarTudo === 'function') {
-          window.atualizarTudo();
-        }
-      }
-    });
-
-    onSnapshot(producaoCol, (snapshot) => {
-      if (!window.db) return;
-      const itensProd = [];
-      snapshot.forEach((snap) => {
-        itensProd.push(snap.data());
-      });
-      if (itensProd.length > 0 || snapshot.metadata.hasPendingWrites === false) {
-        window.db.producao = itensProd;
-        localStorage.setItem('doceGastronomiaDB', JSON.stringify(window.db));
-        if (typeof window.atualizarTudo === 'function') {
-          window.atualizarTudo();
-        }
-      }
-    });
-  </script>
-
   <script>
     const PIN_CONFEITEIRA = "2026";
     const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
@@ -1693,13 +1597,11 @@
 
     if (!db.opcoesCardapio) db.opcoesCardapio = [];
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
-    window.db = db;
 
     let ingredientesTemp = [];
 
     function salvarDB() {
       localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
-      window.db = db;
       atualizarTudo();
     }
 
@@ -2065,7 +1967,7 @@
 
       const produto = escolhidos.join(', ') + (detalhesPers ? ` [${detalhesPers}]` : '');
 
-      const novaEncomenda = {
+      db.encomendas.push({
         id,
         cliente,
         contato,
@@ -2081,9 +1983,9 @@
         obsInterna: '',
         checklist: [false, false, false, false],
         status: 'Pendente'
-      };
+      });
 
-      const novaProducao = {
+      db.producao.push({
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
@@ -2091,14 +1993,9 @@
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
-      };
-
-      db.encomendas.push(novaEncomenda);
-      db.producao.push(novaProducao);
+      });
 
       salvarDB();
-      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(novaEncomenda);
-      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProducao);
 
       const dataEntStr = new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
       const dataPagStr = formatarDataSimples(dataPagamento);
@@ -2286,7 +2183,7 @@
       const sinal = parseFloat(document.getElementById('encSinal').value) || 0;
       const obsInterna = document.getElementById('encObsInterna').value.trim();
 
-      const novaEnc = {
+      db.encomendas.push({
         id,
         cliente,
         contato,
@@ -2302,9 +2199,9 @@
         obsInterna,
         checklist: [false, false, false, false],
         status: 'Pendente'
-      };
+      });
 
-      const novaProd = {
+      db.producao.push({
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
@@ -2312,10 +2209,7 @@
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
-      };
-
-      db.encomendas.push(novaEnc);
-      db.producao.push(novaProd);
+      });
 
       if (sinal > 0) {
         db.financeiro.push({
@@ -2329,8 +2223,6 @@
 
       e.target.reset();
       salvarDB();
-      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(novaEnc);
-      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProd);
       alert('Encomenda salva e enviada para a fila de produção!');
     }
 
@@ -2348,7 +2240,6 @@
         data: hojeISO()
       });
       salvarDB();
-      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function atualizarObsInterna(id, valor) {
@@ -2356,7 +2247,6 @@
       if (enc) {
         enc.obsInterna = valor;
         localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
-        if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
       }
     }
 
@@ -2366,7 +2256,6 @@
       if (!Array.isArray(enc.checklist)) enc.checklist = [false, false, false, false];
       enc.checklist[idx] = !enc.checklist[idx];
       salvarDB();
-      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function concluirEntrega(id) {
@@ -2387,14 +2276,12 @@
         });
       }
       salvarDB();
-      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function excluirEncomenda(id) {
       if (confirm('Excluir esta encomenda?')) {
         db.encomendas = db.encomendas.filter(x => x.id !== id);
         salvarDB();
-        if (typeof window.removerEncomendaNuvem === 'function') window.removerEncomendaNuvem(id);
       }
     }
 
@@ -2447,7 +2334,7 @@
     function adicionarTarefaProducao(e) {
       e.preventDefault();
       const recIdRaw = document.getElementById('prodReceitaId').value;
-      const novaProd = {
+      db.producao.push({
         id: Date.now(),
         titulo: document.getElementById('prodTitulo').value,
         prazo: document.getElementById('prodPrazo').value,
@@ -2455,11 +2342,9 @@
         receitaId: recIdRaw ? Number(recIdRaw) : null,
         estoqueBaixado: false,
         etapa: 'afazer'
-      };
-      db.producao.push(novaProd);
+      });
       e.target.reset();
       salvarDB();
-      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProd);
     }
 
     function aplicarBaixaEstoqueReceita(receitaId) {
@@ -2484,23 +2369,18 @@
         item.estoqueBaixado = true;
       }
 
-      let encAtualizada = null;
       if (item.encomendaId) {
         const enc = db.encomendas.find(e => e.id === item.encomendaId);
         if (enc && enc.status !== 'Entregue') {
           enc.status = novaEtapa === 'fazendo' ? 'Em Produção' : (novaEtapa === 'pronto' ? 'Pronto' : 'Pendente');
-          encAtualizada = enc;
         }
       }
       salvarDB();
-      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(item);
-      if (encAtualizada && typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(encAtualizada);
     }
 
     function excluirProducao(id) {
       db.producao = db.producao.filter(x => x.id !== id);
       salvarDB();
-      if (typeof window.removerProducaoNuvem === 'function') window.removerProducaoNuvem(id);
     }
 
     function gerarComprasDoEstoque() {
@@ -2893,8 +2773,6 @@
             <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
           </tr>`).join('');
     }
-
-    window.atualizarTudo = atualizarTudo;
 
     function exportarDados() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
