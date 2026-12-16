@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_24" />
+  <link rel="manifest" href="./manifest.json?v=20261216_25" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -309,7 +309,7 @@
     <div class="login-modal-card">
       <h3 style="color:var(--marrom); margin-bottom:6px;">Acesso Exclusivo da Confeiteira</h3>
       <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
-        Acesso restrito à administração da confeitaria. Informe suas credenciais cadastradas para gerenciar pedidos, estoque e financeiro.
+        Acesso restrito à administração da confeitaria. Informe suas credenciais cadastradas no Firebase para gerenciar pedidos, estoque e financeiro.
       </p>
       <form onsubmit="autenticarConfeiteiraFirebase(event)">
         <div class="form-group" style="margin-bottom:10px;">
@@ -824,8 +824,8 @@
                   <th>Entrega / Uber</th>
                   <th>Pagamento &amp; Parcelas</th>
                   <th>Cliente &amp; Link Cartão</th>
-                  <th>Pedido</th>
-                  <th>Status &amp; Despacho</th>
+                  <th>Pedido &amp; Etapas</th>
+                  <th>Status &amp; Rota</th>
                   <th>Confirmação &amp; Ações</th>
                 </tr>
               </thead>
@@ -1104,12 +1104,12 @@
     };
 
     const EMOJI = {
-      cupcake: "\uD83E\uDDC1", bolo: "\uD83C\uDF82", ceia: "\uD83C\uDF84", pudim: "\uD83C\uDF6E",
-      doce: "\uD83C\uDF6C", salgado: "\uD83E\uDD5F", recibo: "\uD83E\uDDFE", pessoa: "\uD83D\uDC64",
-      calendario: "\uD83D\uDCC5", dinheiro: "\uD83D\uDCB0", check: "\u2705", ampulheta: "\u23F3",
-      sino: "\uD83D\uDD14", carro: "\uD83D\uDE97", parceiro: "\uD83E\uDD1D", sacola: "\uD83D\uDECD\uFE0F",
-      chave: "\uD83D\uDD11", info: "\u2139\uFE0F", ferramenta: "\uD83D\uDEE0\uFE0F", coracao: "\u2764\uFE0F",
-      cartao: "\uD83D\uDCB3", brilho: "\u2728", pino: "\uD83D\uDCCD"
+      cupcake: "??", bolo: "??", ceia: "??", pudim: "??",
+      doce: "??", salgado: "??", recibo: "??", pessoa: "??",
+      calendario: "??", dinheiro: "??", check: "✅", ampulheta: "⏳",
+      sino: "??", carro: "??", parceiro: "??", sacola: "??️",
+      chave: "??", info: "ℹ️", ferramenta: "??️", coracao: "❤️",
+      cartao: "??", brilho: "✨", pino: "??"
     };
 
     const LINHA_TOPO = "════════════════════";
@@ -1708,9 +1708,12 @@
         `• *Cliente:* ${pedido.cliente}`,
         `• *Itens:* ${pedido.produto}`,
         dataEntStr ? `• *Data/Hora:* ${dataEntStr}` : ""
-      ].filter(Boolean).join("\n");
+      ].filter(Boolean).join("
+");
 
-      if (confirm("Pedido cancelado com sucesso!\n\nDeseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
+      if (confirm("Pedido cancelado com sucesso!
+
+Deseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
         window.open(urlWhatsAppLoja(msgCancelZap), "_blank", "noopener");
       }
     }
@@ -2049,9 +2052,7 @@
           novosOuAlterados.push(item);
         } else if (assinaturaAnt && assinaturaAnt !== assinaturaAtual) {
           assinaturasPedidosConhecidas.set(k, assinaturaAtual);
-          if (item.status === "Aguardando Confirmação") {
-            novosOuAlterados.push(item);
-          }
+          if (item.status === "Aguardando Confirmação") novosOuAlterados.push(item);
         }
       });
 
@@ -2236,7 +2237,7 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; acionarRecargaAtualizacao(); } });
       navigator.serviceWorker.addEventListener("message", event => { if (event.data?.type === "APP_UPDATED") acionarRecargaAtualizacao(); });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261216_24").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=20261216_25").then(reg => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -2275,13 +2276,16 @@
         ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || "A combinar"}`
         : `${EMOJI.sacola} Retirada no Local (${ENDERECO_LOJA_RETIRADA})`;
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
-        ? dados.processos.map((etapa, i) => `  ${i + 1}. ${etapa}`).join("\n")
-        : "  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada";
+        ? dados.processos.map((etapa, i) => `  ${i + 1}. ${etapa}`).join("
+")
+        : "  1. Preparar pedido conforme especificações
+  2. Embalar e conferir entrega/retirada";
 
       let linhaPagamento = `• *Pagamento:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)`;
       if (dados.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
-        linhaPagamento = `• *Pagamento:* ${EMOJI.cartao} Cartão de Crédito (Gerar Link)\n• *Parcelamento:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
+        linhaPagamento = `• *Pagamento:* ${EMOJI.cartao} Cartão de Crédito (Gerar Link)
+• *Parcelamento:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace(".", ",")}%: ${formatarMoeda(sim.totalComTaxa)})` : "");
       }
 
@@ -2312,7 +2316,8 @@
         LINHA_TITULO,
         processosLista,
         LINHA_TOPO
-      ].join("\n");
+      ].join("
+");
     }
 
     function montarMensagemConfirmacaoParaCliente(enc) {
@@ -2325,13 +2330,18 @@
         ? `• *${formatarRotuloModalidade(mod)}:* ${enc.endereco || "A combinar"}`
         : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
 
-      let blocoPagamento = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)\n`;
+      let blocoPagamento = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)
+`;
       if (enc.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(enc.sinal > 0 ? enc.sinal : enc.total, enc.parcelasCartao || 1);
-        blocoPagamento = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*)\n` +
-          (enc.linkNubank ? `• *Link Pagamento:* ${enc.linkNubank}\n` : `• _Já estou gerando seu link exclusivo e envio em seguida._\n`);
+        blocoPagamento = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*)
+` +
+          (enc.linkNubank ? `• *Link Pagamento:* ${enc.linkNubank}
+` : `• _Já estou gerando seu link exclusivo e envio em seguida._
+`);
       } else if (enc.sinal > 0 && !enc.sinalConfirmado) {
-        blocoPagamento += `• *1ª Parcela (Sinal):* *${formatarMoeda(enc.sinal)}*\n`;
+        blocoPagamento += `• *1ª Parcela (Sinal):* *${formatarMoeda(enc.sinal)}*
+`;
       }
 
       return [
@@ -2354,7 +2364,8 @@
         LINHA_TOPO,
         `${EMOJI.recibo} _Envie o comprovante por aqui assim que concluir o pagamento._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
-      ].join("\n");
+      ].join("
+");
     }
 
     function montarMensagemRecusaParaCliente(enc) {
@@ -2369,7 +2380,8 @@
         `${EMOJI.calendario} *Entrega e retirada padrão:* terça a sábado, das *9h às 17h*. Para outra data ou horário de retirada, é só falar diretamente comigo por aqui!`,
         LINHA_TOPO,
         `Muito obrigada e até breve! ${EMOJI.brilho}`
-      ].join("\n");
+      ].join("
+");
     }
 
     function montarMensagemReciboVisualLaw(dados) {
@@ -2381,12 +2393,16 @@
       let blocoMeio = `• *Forma:* ${EMOJI.chave} Pix (Chave: *${chavePix}*)`;
       if (dados.meioPagamento === "cartao_nubank") {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
-        blocoMeio = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (Link)\n• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
+        blocoMeio = `• *Forma:* ${EMOJI.cartao} Cartão de Crédito (Link)
+• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace(".", ",")}%: *${formatarMoeda(sim.totalComTaxa)}*)` : "") +
-          (dados.linkNubank ? `\n• *Link Pagamento:* ${dados.linkNubank}` : `\n• _Após confirmar o pedido, a confeiteira enviará seu link exclusivo._`);
+          (dados.linkNubank ? `
+• *Link Pagamento:* ${dados.linkNubank}` : `
+• _Após confirmar o pedido, a confeiteira enviará seu link exclusivo._`);
       }
 
-      let linhaPagamento = `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
+      let linhaPagamento = `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}
+• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
       if (dados.tipoPagamento === "combinado_confeiteira") linhaPagamento = `• *Condição:* Combinado diretamente com a confeiteira`;
       else if (dados.tipoPagamento === "total_agora") linhaPagamento = `• *Condição:* 100% no ato do pedido (${formatarMoeda(dados.total)})`;
 
@@ -2415,7 +2431,8 @@
         LINHA_TOPO,
         `${EMOJI.info} _Entrega e retirada: ter a sáb, 9h às 17h. Alterações até 72h antes._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
-      ].join("\n");
+      ].join("
+");
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
@@ -2424,7 +2441,8 @@
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || "A confirmar"}`
         : `• *${EMOJI.sacola} Retirada na Loja:* ${ENDERECO_LOJA_RETIRADA}`;
       const blocoPag = dados.linkNubank
-        ? `${EMOJI.cartao} *Link para Pagamento:* ${dados.linkNubank}\n${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
+        ? `${EMOJI.cartao} *Link para Pagamento:* ${dados.linkNubank}
+${EMOJI.chave} *Ou via Chave Pix:* *${chavePix}*`
         : `${EMOJI.chave} *Chave Pix:* *${chavePix}*`;
 
       return [
@@ -2446,7 +2464,8 @@
         blocoPag,
         `${EMOJI.recibo} _Envie o comprovante por aqui após o pagamento._`,
         `Qualquer dúvida, estou por aqui! ${EMOJI.coracao}`
-      ].join("\n");
+      ].join("
+");
     }
 
     function obterTotalSelecionadoCliente() {
@@ -2969,7 +2988,8 @@
         `DESCRIPTION:${ultimoDadosEvento.produto} (${ultimoDadosEvento.modalidade})`,
         `LOCATION:${ultimoDadosEvento.endereco || ENDERECO_LOJA_RETIRADA}`,
         "END:VEVENT", "END:VCALENDAR"
-      ].join("\n");
+      ].join("
+");
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2997,7 +3017,8 @@
     }
 
     function baixarCSV(nomeArquivo, linhas) {
-      const csv = "\uFEFF" + linhas.join("\n");
+      const csv = "﻿" + linhas.join("
+");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3017,7 +3038,9 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const linhas = String(ev.target.result || "").split(/\r?\n/).filter(l => l.trim() !== "");
+        const linhas = String(ev.target.result || "").split(/
+?
+/).filter(l => l.trim() !== "");
         if (linhas.length < 2) return exibirAlertaTopoAmarelo("A planilha parece vazia.");
         const sep = linhas[0].includes(";") ? ";" : ",";
         const novos = [];
@@ -3517,477 +3540,517 @@
               ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
               1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI.check : ""}<br>
-              2ª (${dataPagStr}): <strong style="color:${falta > 0 ? "var(--alerta)" : "var(--sucesso)"}">${formatarMoeda(falta)}</strong>
+              2ª (${dataPagStr}): <strong style="color:var(--terracota)">${formatarMoeda(falta)}</strong>
             </td>
             <td>
-              <strong>${e.cliente}</strong><br><small>${e.contato || ""}</small><br>
-              <input type="url" value="${e.linkNubank || ""}" placeholder="Colar link checkout..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem; border-color:var(--menta-escuro);" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" />
-              <input type="text" value="${e.obsInterna || ""}" placeholder="Nota interna..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem;" onchange="atualizarObsInterna(${e.id}, this.value)" />
+              <strong>${e.cliente}</strong><br><small>${e.contato || "-"}</small>
+              ${ehCartao ? `<div style="margin-top:6px;"><input type="url" placeholder="Cole o link do cartão..." value="${String(e.linkNubank || "").replace(/"/g, "&quot;")}" style="font-size:0.76rem; padding:5px 7px;" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" /></div>` : ""}
+              <div style="margin-top:6px;"><input type="text" placeholder="Obs. interna..." value="${String(e.obsInterna || "").replace(/"/g, "&quot;")}" style="font-size:0.76rem; padding:5px 7px;" onchange="atualizarObsInterna(${e.id}, this.value)" /></div>
             </td>
-            <td>${e.produto}</td>
             <td>
-              <span class="badge ${badgeClass}">${e.status}</span>
+              ${e.produto}
               <div class="checklist-box">
-                <strong>Despacho (${chk.filter(Boolean).length}/4):</strong>
-                <label><input type="checkbox" ${chk[0] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 0)" /> Topper/vela</label>
-                <label><input type="checkbox" ${chk[1] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 1)" /> Caixa lacrada</label>
-                <label><input type="checkbox" ${chk[2] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 2)" /> Etiqueta</label>
-                <label><input type="checkbox" ${chk[3] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 3)" /> Uber/Retirada</label>
+                <label><input type="checkbox" ${chk[0] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 0)" /> Massa / Base</label>
+                <label><input type="checkbox" ${chk[1] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 1)" /> Recheio</label>
+                <label><input type="checkbox" ${chk[2] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 2)" /> Decoração</label>
+                <label><input type="checkbox" ${chk[3] ? "checked" : ""} onchange="alternarChecklist(${e.id}, 3)" /> Caixa / Topper</label>
               </div>
             </td>
-            <td style="display:flex; flex-direction:column; gap:5px; min-width:168px;">
-              ${aguardandoConf ? `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">${EMOJI.check} Confirmar &amp; Avisar</button>` : ""}
-              ${aguardandoConf ? `<button class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar</button>` : ""}
-              ${!canceladoOuRecusado && !e.sinalConfirmado && e.sinal > 0 ? `<button class="btn btn-sm btn-rosa" onclick="confirmarSinal50(${e.id})">${EMOJI.check} Confirmar 1ª Parc.</button>` : ""}
-              ${!aguardandoConf && !canceladoOuRecusado && e.status !== "Entregue" ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI.check} Entregue + 2ª Parc.</button>` : ""}
-              ${mod === "Entrega via Uber" ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber('${(e.endereco || "").replace(/'/g, "\\'")}')">&#128661; Chamar Uber</button>` : ""}
-              ${foneCliente && !aguardandoConf && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.check} Reenviar Confirmação</a>` : ""}
-              ${foneCliente && e.status === "Recusado" ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusaZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Reenviar Aviso Recusa</a>` : ""}
-              ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128179; Enviar Link Zap</a>` : ""}
-              ${foneCliente && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.recibo} Recibo Zap</a>` : ""}
-              ${foneCliente && falta > 0 && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI.sino} Lembrete Zap</a>` : ""}
-              <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir Recibo</button>
+            <td>
+              <span class="badge ${badgeClass}">${e.status}</span>
+              ${mod === "Entrega via Uber" ? `<br><button class="btn btn-sm btn-uber" style="margin-top:6px;" onclick="abrirAplicativoUber('${String(e.endereco || "").replace(/'/g, "\'")}')">Chamar Uber</button>` : ""}
+            </td>
+            <td style="display:flex; flex-direction:column; gap:5px; min-width:175px;">
+              ${aguardandoConf ? `
+                <button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#9989; Confirmar Pedido</button>
+                <button class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar Pedido</button>
+              ` : ""}
+              ${!canceladoOuRecusado && !e.sinalConfirmado ? `<button class="btn btn-sm btn-rosa" onclick="confirmarSinal50(${e.id})">Confirmar 1ª Parc. (50%)</button>` : ""}
+              ${!canceladoOuRecusado && e.status !== "Entregue" ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">Entregue &amp; Quitar 2ª Parc.</button>` : ""}
+              <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">Imprimir Recibo</button>
+              ${foneCliente && !aguardandoConf && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Avisar Confirmação Zap</a>` : ""}
+              ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">Enviar Link Cartão Zap</a>` : ""}
+              ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Recibo Zap</a>` : ""}
+              ${foneCliente && falta > 0 && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">Cobrar 2ª Parc.</a>` : ""}
               <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
             </td>
           </tr>`;
-      });
+      }, '<tr><td colspan="6">Nenhuma encomenda registrada.</td></tr>');
 
-      const tarefasAFazer = db.producao.filter(p => p.etapa === "afazer");
-      const tarefasFazendo = db.producao.filter(p => p.etapa === "fazendo");
-      const tarefasPronto = db.producao.filter(p => p.etapa === "pronto");
-      const pendentesConsolidados = [...tarefasAFazer, ...tarefasFazendo];
-      renderizarListaHTML("listaConsolidadaProducao", pendentesConsolidados, p => `<span class="badge ${p.aguardandoConfirmacao ? "badge-aguardando" : "badge-producao"}" style="margin:4px;">${p.aguardandoConfirmacao ? "[Aguardando Aceite] " : ""}${p.titulo} (${p.prazo})</span>`, "Nenhuma produção pendente.");
-      document.getElementById("countAFazer").innerText = tarefasAFazer.length;
-      document.getElementById("countFazendo").innerText = tarefasFazendo.length;
-      document.getElementById("countPronto").innerText = tarefasPronto.length;
+      const consolidado = {};
+      db.producao.filter(p => p.etapa !== "pronto").forEach(p => { consolidado[p.titulo] = (consolidado[p.titulo] || 0) + 1; });
+      const entriesConsolidado = Object.entries(consolidado);
+      renderizarListaHTML("listaConsolidadaProducao", entriesConsolidado, ([titulo, qtd]) => `<span class="badge badge-producao" style="margin:3px; font-size:0.84rem;">${qtd}x ${titulo}</span>`, "Nenhuma produção pendente.");
 
-      const templateCardProd = (p, col) => `
-        <div class="prod-item ${col === "fazendo" ? "em-andamento" : (col === "pronto" ? "concluido" : (p.aguardandoConfirmacao ? "aguardando-conf" : ""))}">
-          ${p.aguardandoConfirmacao ? `<span class="badge badge-aguardando" style="margin-bottom:5px;">&#9203; Aguardando Confirmação</span>` : ""}
-          <h4>${p.titulo}</h4>
-          <p><strong>Prazo:</strong> ${p.prazo}<br>${p.obs ? "Obs: " + p.obs : ""}</p>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${col === "afazer" && p.aguardandoConfirmacao ? `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${p.encomendaId})">${EMOJI.check} Confirmar Pedido</button>` : ""}
-            ${col === "afazer" && !p.aguardandoConfirmacao ? `<button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">Iniciar →</button>` : ""}
-            ${col === "fazendo" ? `<button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'pronto')">Concluir ${EMOJI.check}</button>` : ""}
-            <button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>
-          </div>
+      const cols = { afazer: document.getElementById("colAFazer"), fazendo: document.getElementById("colFazendo"), pronto: document.getElementById("colPronto") };
+      cols.afazer.innerHTML = ""; cols.fazendo.innerHTML = ""; cols.pronto.innerHTML = "";
+      let cAF = 0, cFA = 0, cPR = 0;
+
+      db.producao.forEach(p => {
+        const encPai = p.encomendaId ? db.encomendas.find(e => String(e.id) === String(p.encomendaId)) : null;
+        if (encPai && (encPai.status === "Recusado" || encPai.status === "Cancelado pelo Cliente")) return;
+        const aguardandoConf = Boolean(p.aguardandoConfirmacao || (encPai && encPai.status === "Aguardando Confirmação"));
+        const cls = aguardandoConf ? "aguardando-conf" : (p.etapa === "fazendo" ? "em-andamento" : (p.etapa === "pronto" ? "concluido" : ""));
+        let botoes = "";
+        if (aguardandoConf && encPai) botoes += `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${encPai.id})">&#9989; Confirmar Pedido</button> `;
+        if (p.etapa !== "afazer") botoes += `<button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'afazer')">← A Fazer</button> `;
+        if (p.etapa !== "fazendo") botoes += `<button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'fazendo')">Produzir</button> `;
+        if (p.etapa !== "pronto") botoes += `<button class="btn btn-sm btn-marrom" onclick="moverProducao(${p.id}, 'pronto')">Pronto</button> `;
+        botoes += `<button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>`;
+
+        const html = `<div class="prod-item ${cls}">
+          ${aguardandoConf ? '<span class="badge badge-aguardando" style="margin-bottom:5px;">Aguardando Confirmação</span>' : ""}
+          <h4>${p.titulo}</h4><p><strong>Prazo:</strong> ${p.prazo}<br>${p.obs || ""}</p><div>${botoes}</div>
         </div>`;
 
-      renderizarListaHTML("colAFazer", tarefasAFazer, p => templateCardProd(p, "afazer"));
-      renderizarListaHTML("colFazendo", tarefasFazendo, p => templateCardProd(p, "fazendo"));
-      renderizarListaHTML("colPronto", tarefasPronto, p => templateCardProd(p, "pronto"));
+        if (p.etapa === "afazer") { cols.afazer.innerHTML += html; cAF++; }
+        else if (p.etapa === "fazendo") { cols.fazendo.innerHTML += html; cFA++; }
+        else { cols.pronto.innerHTML += html; cPR++; }
+      });
+      document.getElementById("countAFazer").innerText = cAF;
+      document.getElementById("countFazendo").innerText = cFA;
+      document.getElementById("countPronto").innerText = cPR;
 
-      const totalCompras = db.compras.filter(c => !c.comprado).reduce((a, b) => a + b.valor, 0);
-      document.getElementById("totalEstimadoCompras").innerText = `Estimativa Pendente: ${formatarMoeda(totalCompras)}`;
-      renderizarListaHTML("listaComprasContainer", db.compras, c => `
-        <div class="shop-item ${c.comprado ? "checked" : ""}">
+      let totalComp = 0;
+      renderizarListaHTML("listaComprasContainer", db.compras, c => {
+        if (!c.comprado) totalComp += c.valor;
+        return `<div class="shop-item ${c.comprado ? "checked" : ""}">
           <div class="shop-left"><input type="checkbox" ${c.comprado ? "checked" : ""} onchange="toggleCompra(${c.id})" /><span><strong>${c.nome}</strong> — ${c.qtd}</span></div>
           <strong>${formatarMoeda(c.valor)}</strong>
-        </div>`, '<p style="color:var(--marrom-claro); padding:10px;">Sua lista de compras está vazia.</p>');
+        </div>`;
+      }, "<p>Lista de compras vazia.</p>");
+      document.getElementById("totalEstimadoCompras").innerText = `Estimativa: ${formatarMoeda(totalComp)}`;
 
       renderizarListaHTML("listaInsumos", db.insumos, i => {
         const custoUnit = i.preco / i.qtdEmb;
         const baixo = i.atual <= i.min;
-        return `
-          <tr>
-            <td><strong>${i.nome}</strong></td><td>${i.qtdEmb} ${i.unidade}</td><td>${formatarMoeda(i.preco)}</td>
-            <td>${formatarMoeda(custoUnit)} / ${i.unidade}</td>
-            <td><span class="badge ${baixo ? "badge-baixo" : "badge-pronto"}">${i.atual} emb. ${baixo ? "(Baixo!)" : ""}</span></td>
-            <td style="display:flex; gap:5px;">
-              <button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button>
-              <button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button>
-              <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">✕</button>
-            </td>
-          </tr>`;
+        return `<tr>
+          <td><strong>${i.nome}</strong></td><td>${i.qtdEmb}${i.unidade}</td><td>${formatarMoeda(i.preco)}</td>
+          <td>${formatarMoeda(custoUnit)}/${i.unidade}</td>
+          <td><span class="badge ${baixo ? "badge-baixo" : "badge-pronto"}">${i.atual} emb. ${baixo ? "(Baixo!)" : ""}</span></td>
+          <td>
+            <button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button>
+            <button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button>
+            <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">✕</button>
+          </td>
+        </tr>`;
       });
 
-      document.getElementById("recSelectInsumo").innerHTML = db.insumos.map(i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco)} / ${i.qtdEmb}${i.unidade})</option>`).join("");
-      document.getElementById("prodReceitaId").innerHTML = '<option value="">-- Sem baixa automática --</option>' + db.receitas.map(r => `<option value="${r.id}">${r.nome} (baixa insumos)</option>`).join("");
+      const sel = document.getElementById("recSelectInsumo");
+      if (sel) sel.innerHTML = db.insumos.map(i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco / i.qtdEmb)}/${i.unidade})</option>`).join("");
 
-      renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `
-        <tr><td><strong>${r.nome}</strong></td><td>${r.rendimento} un/porções</td><td>${formatarMoeda(r.custoTotal)}</td><td><strong style="color:var(--sucesso)">${formatarMoeda(r.precoSugerido)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td></tr>`);
+      const selProdRec = document.getElementById("prodReceitaId");
+      if (selProdRec) {
+        selProdRec.innerHTML = '<option value="">-- Sem baixa automática --</option>' +
+          db.receitas.map(r => `<option value="${r.id}">${r.nome} (Rende ${r.rendimento})</option>`).join("");
+      }
 
-      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().reverse(), f => `
-        <tr><td>${formatarDataSimples(f.data)}</td><td>${f.desc}</td><td><span class="badge ${f.tipo === "entrada" ? "badge-entregue" : "badge-baixo"}">${f.tipo === "entrada" ? "Entrada" : "Saída"}</span></td><td><strong>${f.tipo === "entrada" ? "+" : "-"} ${formatarMoeda(f.valor)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td></tr>`);
+      renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `<tr>
+        <td><strong>${r.nome}</strong></td><td>${r.rendimento} un/porções</td><td>${formatarMoeda(r.custoTotal)}</td>
+        <td><strong style="color:var(--sucesso)">${formatarMoeda(r.precoSugerido)}</strong></td>
+        <td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td>
+      </tr>`, '<tr><td colspan="5">Nenhuma receita salva ainda.</td></tr>');
+
+      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().reverse(), f => `<tr>
+        <td>${formatarDataSimples(f.data)}</td><td>${f.desc}</td>
+        <td><span class="badge ${f.tipo === "entrada" ? "badge-entregue" : "badge-baixo"}">${f.tipo === "entrada" ? "Entrada" : "Saída"}</span></td>
+        <td style="font-weight:700; color:${f.tipo === "entrada" ? "var(--sucesso)" : "var(--perigo)"}">${f.tipo === "entrada" ? "+" : "-"} ${formatarMoeda(f.valor)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
+      </tr>`, '<tr><td colspan="5">Nenhuma movimentação registrada.</td></tr>');
     }
 
-    document.getElementById("finData").value = hojeISO();
-    inicializarFormatacaoMoedaCampos();
-    popularOpcoesParcelasCliente();
-    atualizarElementosChavePix();
-    configurarLinksRodapeLoja();
-    atualizarExibicaoBannerNovidade();
-    atualizarControlesAlertaPedidosAdmin();
-    alternarEnderecoUber();
-    inicializarCardInstalacao();
-    atualizarTudo();
-
-    if (localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA)) {
-      ativarInterfaceAdmin(localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA));
-    } else {
-      restaurarRascunhoCliente();
-      renderizarListaMeusPedidosCliente();
-    }
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "SUA_API_KEY_AQUI",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJETO_ID",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
-    };
-
-    const configValida = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("SUA_API_KEY");
-    let auth = null, firestore = null, unsubAdminEncomendas = null, unsubAdminProducao = null, unsubAdminEstado = null, unsubMeusPedidos = null;
-    let unsubCatalogoPublico = null, unsubConfigPublica = null;
-    let syncTimeout = null, usuarioAutorizadoAtual = null;
-
-    function usuarioEhConfeiteira(user) {
-      if (!user || !user.email) return false;
-      return EMAILS_CONFEITEIRA_AUTORIZADOS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
-    }
-
-    function aplicarEstadoPublicoVitrine(dados) {
-      if (!dados || typeof dados !== "object") return;
-      if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
-      if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
-      if (typeof dados.exibirBannerNovidade === "boolean") {
-        db.exibirBannerNovidade = dados.exibirBannerNovidade;
-        localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, dados.exibirBannerNovidade ? "1" : "0");
-      }
-      if (typeof dados.alertasNovosPedidosAtivos === "boolean") {
-        db.alertasNovosPedidosAtivos = dados.alertasNovosPedidosAtivos;
-        localStorage.setItem(CHAVE_ALERTAS_PEDIDOS_ATIVOS, dados.alertasNovosPedidosAtivos ? "1" : "0");
-      }
-      if (dados.configNubank && typeof dados.configNubank === "object") {
-        db.configNubank = {
-          chavePix: (dados.configNubank.chavePix && String(dados.configNubank.chavePix).trim()) ? String(dados.configNubank.chavePix).trim() : obterChavePixAtiva(),
-          repassarTaxa: dados.configNubank.repassarTaxa !== false,
-          taxas: { ...TAXAS_NUBANK_LINK_PADRAO, ...(dados.configNubank.taxas || {}) }
-        };
-      }
-      popularOpcoesParcelasCliente();
-      atualizarElementosChavePix();
-      atualizarExibicaoBannerNovidade();
-      atualizarControlesAlertaPedidosAdmin();
-      compromissoEstadoERP({ pularSyncNuvem: true });
-    }
-
-    window.observarMeusPedidosClienteFirestore = () => {
-      if (!firestore || modoAdmin) return;
-      if (unsubMeusPedidos) { unsubMeusPedidos(); unsubMeusPedidos = null; }
-      const ids = obterIdsMeusPedidosCliente();
-      if (!ids.length) return;
-
-      unsubMeusPedidos = onSnapshot(collection(firestore, "encomendas"), snap => {
-        const idsSet = new Set(obterIdsMeusPedidosCliente());
-        let maisRecente = null;
-
-        snap.forEach(docSnap => {
-          const data = docSnap.data();
-          if (!data || !data.id) return;
-          const idStr = String(data.id);
-          if (!idsSet.has(idStr)) return;
-
-          const anterior = meusPedidosClienteMap.get(idStr);
-          meusPedidosClienteMap.set(idStr, data);
-
-          if (anterior && anterior.status !== data.status) {
-            if (data.status === "Confirmado") {
-              exibirAlertaTopoAmarelo("Boa notícia! Seu pedido foi CONFIRMADO pela confeiteira!", 9000);
-              tentarNotificarCelular("Pedido Confirmado! — Doce Gastronomia", `Sua encomenda (${data.produto}) foi confirmada pela confeiteira!`, `conf-${idStr}`);
-            } else if (data.status === "Recusado") {
-              exibirAlertaTopoAmarelo("Atualização do pedido: não foi possível agendar nesta data.", 9000);
-              tentarNotificarCelular("Atualização do Pedido — Doce Gastronomia", "Não conseguimos agendar para esta data/horário. Fale conosco no WhatsApp.", `rec-${idStr}`);
-            }
-          }
-
-          if (!maisRecente || Number(data.id) > Number(maisRecente.id)) maisRecente = data;
-        });
-
-        localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
-        renderizarListaMeusPedidosCliente();
-        if (maisRecente) renderizarStatusPedidoCliente(maisRecente);
-      });
-    };
-
-    function iniciarListenersPublicosVitrine() {
-      if (!firestore) return;
-      if (!unsubCatalogoPublico) {
-        unsubCatalogoPublico = onSnapshot(doc(firestore, "erp_doce_gastronomia", "catalogo_publico"), snap => {
-          if (snap.exists()) aplicarEstadoPublicoVitrine(snap.data());
-        });
-      }
-      if (!unsubConfigPublica) {
-        unsubConfigPublica = onSnapshot(doc(firestore, "erp_doce_gastronomia", "estado_principal"), snap => {
-          if (snap.exists()) aplicarEstadoPublicoVitrine(snap.data());
-        });
-      }
-    }
-
-    function iniciarListenersAdminRealtime() {
-      if (!firestore) return;
-      if (unsubAdminEncomendas) { unsubAdminEncomendas(); unsubAdminEncomendas = null; }
-      if (unsubAdminProducao) { unsubAdminProducao(); unsubAdminProducao = null; }
-      if (unsubAdminEstado) { unsubAdminEstado(); unsubAdminEstado = null; }
-
-      atualizarStatusNuvemPill(true, "&#9729;&#65039; Sincronizando...");
-
-      unsubAdminEncomendas = onSnapshot(collection(firestore, "encomendas"), snap => {
-        const lista = [];
-        snap.forEach(d => lista.push(d.data()));
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        processarSnapshotEncomendasNuvem(lista);
-        db.encomendas = lista;
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-        compromissoEstadoERP({ pularSyncNuvem: true });
-      }, () => {
-        atualizarStatusNuvemPill(false, "&#9888;&#65039; Reconectando...");
-      });
-
-      unsubAdminProducao = onSnapshot(collection(firestore, "producao"), snap => {
-        const lista = [];
-        snap.forEach(d => lista.push(d.data()));
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        db.producao = lista;
-        compromissoEstadoERP({ pularSyncNuvem: true });
-      });
-
-      unsubAdminEstado = onSnapshot(doc(firestore, "erp_doce_gastronomia", "estado_principal"), snap => {
-        if (!snap.exists()) return;
-        const rem = snap.data();
-        if (Array.isArray(rem.opcoesCardapio) && rem.opcoesCardapio.length > 0) db.opcoesCardapio = rem.opcoesCardapio;
-        if (Array.isArray(rem.datasBloqueadas)) db.datasBloqueadas = rem.datasBloqueadas;
-        if (typeof rem.exibirBannerNovidade === "boolean") {
-          db.exibirBannerNovidade = rem.exibirBannerNovidade;
-          localStorage.setItem(CHAVE_BANNER_NOVIDADE_LOCAL, rem.exibirBannerNovidade ? "1" : "0");
-        }
-        if (typeof rem.alertasNovosPedidosAtivos === "boolean") {
-          db.alertasNovosPedidosAtivos = rem.alertasNovosPedidosAtivos;
-          localStorage.setItem(CHAVE_ALERTAS_PEDIDOS_ATIVOS, rem.alertasNovosPedidosAtivos ? "1" : "0");
-        }
-        if (rem.configNubank && typeof rem.configNubank === "object") {
-          db.configNubank = {
-            chavePix: (rem.configNubank.chavePix && String(rem.configNubank.chavePix).trim()) ? String(rem.configNubank.chavePix).trim() : obterChavePixAtiva(),
-            repassarTaxa: rem.configNubank.repassarTaxa !== false,
-            taxas: { ...TAXAS_NUBANK_LINK_PADRAO, ...(rem.configNubank.taxas || {}) }
-          };
-        }
-        if (Array.isArray(rem.insumos)) db.insumos = rem.insumos;
-        if (Array.isArray(rem.compras)) db.compras = rem.compras;
-        if (Array.isArray(rem.receitas)) db.receitas = rem.receitas;
-        if (Array.isArray(rem.financeiro)) db.financeiro = rem.financeiro;
-        popularOpcoesParcelasCliente();
-        atualizarElementosChavePix();
-        atualizarExibicaoBannerNovidade();
-        atualizarControlesAlertaPedidosAdmin();
-        compromissoEstadoERP({ pularSyncNuvem: true });
-      });
-    }
-
-    function pararListenersAdminRealtime() {
-      if (unsubAdminEncomendas) { unsubAdminEncomendas(); unsubAdminEncomendas = null; }
-      if (unsubAdminProducao) { unsubAdminProducao(); unsubAdminProducao = null; }
-      if (unsubAdminEstado) { unsubAdminEstado(); unsubAdminEstado = null; }
-    }
-
-    window.reiniciarListenersNuvemSeNecessario = () => {
-      if (!firestore) return;
-      iniciarListenersPublicosVitrine();
-      if (modoAdmin && usuarioEhConfeiteira(usuarioAutorizadoAtual)) {
-        iniciarListenersAdminRealtime();
-      } else {
-        window.observarMeusPedidosClienteFirestore();
-      }
-    };
-
-    window.forcarSincronizacaoManualNuvem = async () => {
-      if (!firestore || !modoAdmin) return;
-      atualizarStatusNuvemPill(true, "&#128260; Atualizando...");
-      iniciarListenersAdminRealtime();
-      await window.sincronizarTudoERPFirestore();
-      exibirAlertaTopoAmarelo("Dados sincronizados com a nuvem!", 3500);
-    };
-
-    window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
-
-    window.sincronizarCatalogoFirestore = async lista => {
-      if (!firestore || !usuarioEhConfeiteira(usuarioAutorizadoAtual)) return;
-      try {
-        await setDoc(doc(firestore, "erp_doce_gastronomia", "catalogo_publico"), {
-          opcoesCardapio: lista,
-          exibirBannerNovidade: db.exibirBannerNovidade !== false,
-          alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
-          atualizadoEm: new Date().toISOString()
-        }, { merge: true });
-      } catch (_) {}
-    };
-
-    window.sincronizarEncomendaFirestore = async enc => {
-      if (!firestore || !enc) return;
-      try {
-        await setDoc(doc(firestore, "encomendas", String(enc.id)), { ...enc, atualizadoEm: new Date().toISOString() }, { merge: true });
-      } catch (_) {}
-    };
-
-    window.removerEncomendaFirestore = async id => {
-      if (!firestore || id === null || id === undefined) return;
-      try { await deleteDoc(doc(firestore, "encomendas", String(id))); } catch (_) {}
-    };
-
-    window.sincronizarTarefasProducaoFirestore = async tarefas => {
-      if (!firestore || !Array.isArray(tarefas)) return;
-      try {
-        await Promise.all(tarefas.map(t => setDoc(doc(firestore, "producao", String(t.id)), { ...t, atualizadoEm: new Date().toISOString() }, { merge: true })));
-      } catch (_) {}
-    };
-
-    window.removerTarefaProducaoFirestore = async id => {
-      if (!firestore || id === null || id === undefined) return;
-      try { await deleteDoc(doc(firestore, "producao", String(id))); } catch (_) {}
-    };
-
-    window.removerTarefasProducaoPorEncomendaFirestore = async (encomendaId, prodIds = []) => {
-      if (!firestore) return;
-      try {
-        await Promise.all((prodIds || []).map(pid => deleteDoc(doc(firestore, "producao", String(pid)))));
-      } catch (_) {}
-    };
-
-    window.sincronizarTudoERPFirestore = () => {
-      if (!firestore || !usuarioEhConfeiteira(usuarioAutorizadoAtual)) return;
-      clearTimeout(syncTimeout);
-      syncTimeout = setTimeout(async () => {
-        try {
-          const agora = new Date().toISOString();
-          await Promise.all([
-            setDoc(doc(firestore, "erp_doce_gastronomia", "estado_principal"), {
-              opcoesCardapio: db.opcoesCardapio, datasBloqueadas: db.datasBloqueadas,
-              exibirBannerNovidade: db.exibirBannerNovidade !== false,
-              alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
-              configNubank: db.configNubank, insumos: db.insumos, compras: db.compras,
-              receitas: db.receitas, financeiro: db.financeiro, atualizadoEm: agora
-            }, { merge: true }),
-            setDoc(doc(firestore, "erp_doce_gastronomia", "catalogo_publico"), {
-              opcoesCardapio: db.opcoesCardapio,
-              exibirBannerNovidade: db.exibirBannerNovidade !== false,
-              alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
-              atualizadoEm: agora
-            }, { merge: true })
-          ]);
-        } catch (_) {}
-      }, 300);
-    };
-
-    window.autenticarConfeiteiraFirebase = async event => {
-      event.preventDefault();
-      const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
-      const senha = document.getElementById("loginSenhaConfeiteira").value;
-      const erroEl = document.getElementById("loginErroMsg");
-      const btn = document.getElementById("btnEntrarFirebase");
-      erroEl.style.display = "none";
-
-      if (!EMAILS_CONFEITEIRA_AUTORIZADOS.map(e => e.toLowerCase()).includes(email)) {
-        erroEl.textContent = "Acesso negado: e-mail não autorizado.";
-        erroEl.style.display = "block";
-        return;
-      }
-
-      if (!configValida || !auth) {
-        erroEl.textContent = "Configure as credenciais do Firebase antes de autenticar.";
-        erroEl.style.display = "block";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Autenticando...";
-      try {
-        await signInWithEmailAndPassword(auth, email, senha);
-        document.getElementById("loginSenhaConfeiteira").value = "";
-      } catch (err) {
-        erroEl.textContent = err.code === "auth/invalid-credential" ? "E-mail ou senha incorretos." : `Erro: ${err.message}`;
-        erroEl.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Entrar e Desbloquear";
-      }
-    };
-
-    window.sairContaConfeiteira = async () => {
-      pararListenersAdminRealtime();
-      localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
-      if (auth) await signOut(auth).catch(() => {});
-      usuarioAutorizadoAtual = null;
-      desativarInterfaceAdmin({ preservarSessao: false });
-    };
-
-    window.exportarDados = () => {
-      if (!usuarioEhConfeiteira(usuarioAutorizadoAtual) && !modoAdmin) return;
+    function exportarDados() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = `backup-doce-gastronomia-${hojeISO()}.json`; a.click();
-      URL.revokeObjectURL(url);
-    };
+    }
 
-    window.importarDados = e => {
-      if (!usuarioEhConfeiteira(usuarioAutorizadoAtual) && !modoAdmin) return;
-      const file = e.target.files[0];
+    function importarDados(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && Array.isArray(parsed.encomendas)) {
+          if (parsed && typeof parsed === "object") {
             db = parsed;
-            if (!db.configNubank) db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
-            if (!db.configNubank.chavePix) db.configNubank.chavePix = CHAVE_PIX_DOCE_PADRAO;
-            if (!db.configNubank.taxas) db.configNubank.taxas = { ...TAXAS_NUBANK_LINK_PADRAO };
-            if (!Array.isArray(db.datasBloqueadas)) db.datasBloqueadas = [];
-            if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
-            if (typeof db.alertasNovosPedidosAtivos !== "boolean") db.alertasNovosPedidosAtivos = true;
             compromissoEstadoERP();
             exibirAlertaTopoAmarelo("Backup restaurado com sucesso!", 4500);
           }
         } catch (_) { exibirAlertaTopoAmarelo("Arquivo de backup inválido."); }
       };
       reader.readAsText(file);
+    }
+
+    document.getElementById("finData").value = hojeISO();
+    inicializarFormatacaoMoedaCampos();
+    popularOpcoesParcelasCliente();
+    alternarEnderecoUber();
+    inicializarCardInstalacao();
+    configurarLinksRodapeLoja();
+    atualizarExibicaoBannerNovidade();
+    atualizarControlesAlertaPedidosAdmin();
+    atualizarTudo();
+    restaurarRascunhoCliente();
+
+    const sessaoSalvaInicial = localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
+    if (sessaoSalvaInicial) {
+      ativarInterfaceAdmin(sessaoSalvaInicial);
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection, onSnapshot, writeBatch, enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Cole aqui os dados do seu projeto Firebase
+    const firebaseConfig = {
+      apiKey: "COLE_AQUI_SUA_API_KEY",
+      authDomain: "COLE_AQUI_SEU_AUTH_DOMAIN",
+      projectId: "COLE_AQUI_SEU_PROJECT_ID",
+      storageBucket: "COLE_AQUI_SEU_STORAGE_BUCKET",
+      messagingSenderId: "COLE_AQUI_SEU_MESSAGING_SENDER_ID",
+      appId: "COLE_AQUI_SEU_APP_ID"
     };
 
-    if (configValida) {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      firestore = getFirestore(app);
-      iniciarListenersPublicosVitrine();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const firestoreDB = getFirestore(app);
 
-      onAuthStateChanged(auth, async user => {
-        if (user && usuarioEhConfeiteira(user)) {
-          usuarioAutorizadoAtual = user;
-          localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, user.email || "1");
-          ativarInterfaceAdmin(user.email);
-        } else {
-          if (user) await signOut(auth).catch(() => {});
-          usuarioAutorizadoAtual = null;
-          pararListenersAdminRealtime();
-          desativarInterfaceAdmin({ preservarSessao: false });
-        }
-      });
-    } else {
-      const sessaoSalva = localStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
-      if (sessaoSalva) {
-        ativarInterfaceAdmin(sessaoSalva);
-      } else {
-        desativarInterfaceAdmin({ preservarSessao: false });
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+    enableIndexedDbPersistence(firestoreDB).catch(() => {});
+
+    const REF_DOC_ERP = doc(firestoreDB, "erp_doce_gastronomia", "estado_principal");
+    const REF_DOC_CATALOGO = doc(firestoreDB, "erp_doce_gastronomia", "catalogo_publico");
+    const REF_COL_ENCOMENDAS = collection(firestoreDB, "encomendas");
+    const REF_COL_PRODUCAO = collection(firestoreDB, "producao");
+
+    let aplicacaoRemotaEmCurso = false;
+    let timerDebounceSync = null;
+    let unsubEncomendas = null;
+    let unsubProducao = null;
+    let unsubEstadoERP = null;
+    let unsubCatalogoPublico = null;
+    let unsubsMeusPedidosCliente = new Map();
+
+    function emailEhConfeiteiraAutorizada(user) {
+      return Boolean(user && user.email && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(user.email.toLowerCase()));
+    }
+
+    window.obterUsuarioAutorizadoAtual = () => (emailEhConfeiteiraAutorizada(auth.currentUser) ? auth.currentUser : null);
+
+    function aplicarPreferenciasNuvemNoDB(dados) {
+      if (!dados || typeof dados !== "object") return;
+      if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
+      if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+      if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+      if (typeof dados.alertasNovosPedidosAtivos === "boolean") db.alertasNovosPedidosAtivos = dados.alertasNovosPedidosAtivos;
+      if (dados.configNubank && typeof dados.configNubank === "object") {
+        db.configNubank = {
+          chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO,
+          repassarTaxa: dados.configNubank.repassarTaxa !== false,
+          taxas: { ...TAXAS_NUBANK_LINK_PADRAO, ...(dados.configNubank.taxas || {}) }
+        };
       }
     }
+
+    function iniciarListenerCatalogoPublico() {
+      if (unsubCatalogoPublico) return;
+      unsubCatalogoPublico = onSnapshot(REF_DOC_CATALOGO, snap => {
+        if (!snap.exists() || modoAdmin) return;
+        aplicarPreferenciasNuvemNoDB(snap.data());
+        popularOpcoesParcelasCliente();
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      }, () => {});
+    }
+
+    window.observarMeusPedidosClienteFirestore = function () {
+      if (modoAdmin) return;
+      const ids = obterIdsMeusPedidosCliente();
+      if (!ids.length) return renderizarListaMeusPedidosCliente();
+
+      ids.forEach(idStr => {
+        if (unsubsMeusPedidosCliente.has(idStr)) return;
+        const unsub = onSnapshot(doc(firestoreDB, "encomendas", idStr), snap => {
+          if (!snap.exists()) {
+            meusPedidosClienteMap.delete(idStr);
+            localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
+            renderizarListaMeusPedidosCliente();
+            return;
+          }
+          const dados = snap.data();
+          const anterior = meusPedidosClienteMap.get(idStr);
+          const statusMudou = anterior && anterior.status !== dados.status;
+
+          registrarPedidoDoClienteLocal(dados);
+          renderizarListaMeusPedidosCliente();
+
+          const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+          if (String(ultimoId) === idStr || statusMudou) renderizarStatusPedidoCliente(dados);
+
+          if (statusMudou && dados.status && dados.status !== "Aguardando Confirmação") {
+            const msgAviso = dados.status === "Recusado"
+              ? `Atualização do seu pedido (${dados.produto}): não conseguimos agendar no horário solicitado.`
+              : `Seu pedido (${dados.produto}) foi atualizado para: ${dados.status}!`;
+            exibirAlertaTopoAmarelo(msgAviso, 9000);
+            tentarNotificarCelular("Status do Pedido — Doce Gastronomia", msgAviso, `status-cli-${idStr}`);
+          }
+        }, () => {});
+        unsubsMeusPedidosCliente.set(idStr, unsub);
+      });
+    };
+
+    function pararListenersClienteFirestore() {
+      unsubsMeusPedidosCliente.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubsMeusPedidosCliente.clear();
+    }
+
+    function iniciarListenersNuvemAdmin() {
+      if (unsubEstadoERP) return;
+      atualizarStatusNuvemPill(true, "&#9729;&#65039; Sincronizando...");
+
+      unsubEstadoERP = onSnapshot(REF_DOC_ERP, snap => {
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        if (!snap.exists()) { window.sincronizarTudoERPFirestore(); return; }
+        const dados = snap.data();
+        aplicacaoRemotaEmCurso = true;
+        try {
+          aplicarPreferenciasNuvemNoDB(dados);
+          if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+          if (Array.isArray(dados.compras)) db.compras = dados.compras;
+          if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+          if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+          popularOpcoesParcelasCliente();
+          compromissoEstadoERP({ pularSyncNuvem: true });
+        } finally {
+          aplicacaoRemotaEmCurso = false;
+        }
+      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Offline (Local)"));
+
+      unsubEncomendas = onSnapshot(REF_COL_ENCOMENDAS, snapshot => {
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        const lista = [];
+        snapshot.forEach(docSnap => lista.push(docSnap.data()));
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        processarSnapshotEncomendasNuvem(lista);
+        aplicacaoRemotaEmCurso = true;
+        try {
+          db.encomendas = lista;
+          compromissoEstadoERP({ pularSyncNuvem: true });
+        } finally {
+          aplicacaoRemotaEmCurso = false;
+        }
+      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Offline (Local)"));
+
+      unsubProducao = onSnapshot(REF_COL_PRODUCAO, snapshot => {
+        const lista = [];
+        snapshot.forEach(docSnap => lista.push(docSnap.data()));
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        aplicacaoRemotaEmCurso = true;
+        try {
+          db.producao = lista;
+          compromissoEstadoERP({ pularSyncNuvem: true });
+        } finally {
+          aplicacaoRemotaEmCurso = false;
+        }
+      });
+    }
+
+    function pararListenersNuvemAdmin() {
+      if (unsubEstadoERP) { unsubEstadoERP(); unsubEstadoERP = null; }
+      if (unsubEncomendas) { unsubEncomendas(); unsubEncomendas = null; }
+      if (unsubProducao) { unsubProducao(); unsubProducao = null; }
+      primeiroSnapshotNuvemRecebido = false;
+    }
+
+    window.reiniciarListenersNuvemSeNecessario = function () {
+      if (modoAdmin && emailEhConfeiteiraAutorizada(auth.currentUser)) {
+        pararListenersNuvemAdmin();
+        iniciarListenersNuvemAdmin();
+      }
+    };
+
+    window.forcarSincronizacaoManualNuvem = async function () {
+      if (!emailEhConfeiteiraAutorizada(auth.currentUser)) return;
+      atualizarStatusNuvemPill(true, "&#128260; Atualizando...");
+      try {
+        const [snapERP, snapEnc, snapProd] = await Promise.all([getDoc(REF_DOC_ERP), getDocs(REF_COL_ENCOMENDAS), getDocs(REF_COL_PRODUCAO)]);
+        aplicacaoRemotaEmCurso = true;
+        if (snapERP.exists()) {
+          const dados = snapERP.data();
+          aplicarPreferenciasNuvemNoDB(dados);
+          if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+          if (Array.isArray(dados.compras)) db.compras = dados.compras;
+          if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+          if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+        }
+        const listaEnc = []; snapEnc.forEach(d => listaEnc.push(d.data()));
+        listaEnc.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.encomendas = listaEnc;
+
+        const listaProd = []; snapProd.forEach(d => listaProd.push(d.data()));
+        listaProd.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.producao = listaProd;
+
+        popularOpcoesParcelasCliente();
+        compromissoEstadoERP({ pularSyncNuvem: true });
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado!");
+      } catch (_) {
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Falha ao atualizar");
+      } finally {
+        aplicacaoRemotaEmCurso = false;
+      }
+    };
+
+    window.sincronizarCatalogoFirestore = async function (listaProdutos) {
+      if (!emailEhConfeiteiraAutorizada(auth.currentUser)) return;
+      try {
+        await setDoc(REF_DOC_CATALOGO, {
+          opcoesCardapio: listaProdutos || db.opcoesCardapio,
+          datasBloqueadas: db.datasBloqueadas,
+          exibirBannerNovidade: db.exibirBannerNovidade !== false,
+          alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
+          configNubank: db.configNubank,
+          atualizadoEm: new Date().toISOString()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.sincronizarTudoERPFirestore = function () {
+      if (aplicacaoRemotaEmCurso || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
+      clearTimeout(timerDebounceSync);
+      timerDebounceSync = setTimeout(async () => {
+        try {
+          atualizarStatusNuvemPill(true, "&#9729;&#65039; Salvando...");
+          const payloadPreferencias = {
+            opcoesCardapio: db.opcoesCardapio,
+            datasBloqueadas: db.datasBloqueadas,
+            exibirBannerNovidade: db.exibirBannerNovidade !== false,
+            alertasNovosPedidosAtivos: db.alertasNovosPedidosAtivos !== false,
+            configNubank: db.configNubank,
+            atualizadoEm: new Date().toISOString(),
+            atualizadoPor: auth.currentUser.email
+          };
+          await Promise.all([
+            setDoc(REF_DOC_ERP, {
+              ...payloadPreferencias,
+              insumos: db.insumos,
+              compras: db.compras,
+              receitas: db.receitas,
+              financeiro: db.financeiro
+            }, { merge: true }),
+            setDoc(REF_DOC_CATALOGO, payloadPreferencias, { merge: true })
+          ]);
+          atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        } catch (_) {
+          atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao salvar");
+        }
+      }, 300);
+    };
+
+    window.sincronizarEncomendaFirestore = async function (enc) {
+      if (!enc || !enc.id) return;
+      try {
+        await setDoc(doc(firestoreDB, "encomendas", String(enc.id)), { ...enc, atualizadoEm: new Date().toISOString() }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.removerEncomendaFirestore = async function (id) {
+      if (!id || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
+      try { await deleteDoc(doc(firestoreDB, "encomendas", String(id))); } catch (_) {}
+    };
+
+    window.removerTarefasProducaoPorEncomendaFirestore = async function (encomendaId, idsTarefasLocais = []) {
+      const idsParaExcluir = new Set((Array.isArray(idsTarefasLocais) ? idsTarefasLocais : []).map(String));
+      if (encomendaId !== null && encomendaId !== undefined) {
+        idsParaExcluir.add(String(Number(encomendaId) + 1));
+        for (let i = 0; i < 15; i++) idsParaExcluir.add(String(Number(encomendaId) + 10 + i));
+      }
+      if (!idsParaExcluir.size) return;
+      try {
+        const batch = writeBatch(firestoreDB);
+        idsParaExcluir.forEach(tid => batch.delete(doc(firestoreDB, "producao", tid)));
+        await batch.commit();
+      } catch (_) {
+        for (const tid of idsParaExcluir) {
+          try { await deleteDoc(doc(firestoreDB, "producao", tid)); } catch (__) {}
+        }
+      }
+    };
+
+    window.sincronizarTarefasProducaoFirestore = async function (tarefas) {
+      if (!Array.isArray(tarefas) || !tarefas.length) return;
+      try {
+        const batch = writeBatch(firestoreDB);
+        tarefas.forEach(t => batch.set(doc(firestoreDB, "producao", String(t.id)), { ...t, atualizadoEm: new Date().toISOString() }, { merge: true }));
+        await batch.commit();
+      } catch (_) {}
+    };
+
+    window.removerTarefaProducaoFirestore = async function (id) {
+      if (!id || !emailEhConfeiteiraAutorizada(auth.currentUser)) return;
+      try { await deleteDoc(doc(firestoreDB, "producao", String(id))); } catch (_) {}
+    };
+
+    window.autenticarConfeiteiraFirebase = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
+      const senha = document.getElementById("loginSenhaConfeiteira").value;
+      const erroEl = document.getElementById("loginErroMsg");
+      const btnEntrar = document.getElementById("btnEntrarFirebase");
+      erroEl.style.display = "none";
+
+      if (!EMAILS_CONFEITEIRA_AUTORIZADOS.includes(email)) {
+        erroEl.textContent = "Acesso negado: este e-mail não possui permissão da confeiteira.";
+        erroEl.style.display = "block";
+        return;
+      }
+
+      btnEntrar.disabled = true;
+      btnEntrar.innerText = "Verificando...";
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        document.getElementById("loginSenhaConfeiteira").value = "";
+      } catch (err) {
+        erroEl.textContent = err?.code === "auth/invalid-credential" || err?.code === "auth/wrong-password"
+          ? "E-mail ou senha incorretos no Firebase."
+          : "Não foi possível autenticar no Firebase. Verifique sua conexão.";
+        erroEl.style.display = "block";
+      } finally {
+        btnEntrar.disabled = false;
+        btnEntrar.innerText = "Entrar e Desbloquear";
+      }
+    };
+
+    window.sairContaConfeiteira = async function () {
+      if (!confirm("Deseja encerrar a sessão da Área da Confeiteira e voltar para a tela pública do cliente?")) return;
+      pararListenersNuvemAdmin();
+      dispensarAlertaNovoPedido();
+      localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
+      await signOut(auth);
+      desativarInterfaceAdmin({ preservarSessao: false });
+    };
+
+    iniciarListenerCatalogoPublico();
+    window.observarMeusPedidosClienteFirestore();
+
+    onAuthStateChanged(auth, async user => {
+      if (emailEhConfeiteiraAutorizada(user)) {
+        pararListenersClienteFirestore();
+        ativarInterfaceAdmin(user.email);
+        iniciarListenersNuvemAdmin();
+      } else {
+        if (user) await signOut(auth);
+        pararListenersNuvemAdmin();
+        desativarInterfaceAdmin({ preservarSessao: false });
+      }
+    });
   </script>
 </body>
 </html>
