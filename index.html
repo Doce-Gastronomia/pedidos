@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_3" />
+  <link rel="manifest" href="./manifest.json?v=20261216_4" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -847,12 +847,12 @@
 </head>
 <body>
   <div id="autoUpdateBanner" class="update-banner">
-    🔄 Nova versão detectada no GitHub — atualizando automaticamente...
+    Nova versao detectada — atualizando automaticamente...
   </div>
 
   <div id="loginConfeiteiraModal" class="login-modal-backdrop" role="dialog" aria-modal="true">
     <div class="login-modal-card">
-      <h3 style="color:var(--marrom); margin-bottom:6px;">🔐 Acesso Exclusivo da Confeiteira</h3>
+      <h3 style="color:var(--marrom); margin-bottom:6px;">Acesso Exclusivo da Confeiteira</h3>
       <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
         Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para liberar encomendas e edição do catálogo.
       </p>
@@ -880,18 +880,18 @@
         <img
           src="./logo-doce-gastronomia.png"
           alt="Logo Doce Gastronomia"
-          onerror="this.style.display='none'; this.parentElement.innerHTML='🧁';"
+          onerror="this.style.display='none'; this.parentElement.innerHTML='&#129473;';"
         />
       </div>
       <h1>Doce Gastronomia</h1>
       <span id="badgeModo">Cliente</span>
     </div>
     <div class="backup-actions">
-      <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">🔒 Área da Confeiteira</button>
-      <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">🚪 Sair da Conta</button>
-      <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">⬇️ Backup</button>
+      <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">&#128274; Área da Confeiteira</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">&#128682; Sair da Conta</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">&#11015; Backup</button>
       <label class="btn btn-outline admin-only" style="display:none; cursor:pointer;">
-        ⬆️ Restaurar
+        &#11014; Restaurar
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDados(event)" />
       </label>
     </div>
@@ -912,17 +912,17 @@
             <span style="font-size:0.8rem; color:var(--marrom-claro);">Adicione à tela inicial para encomendar com 1 toque.</span>
           </div>
         </div>
-        <button type="button" id="btnBaixarAppCard" class="btn btn-menta" style="padding:8px 14px; font-size:0.84rem; flex-shrink:0;" onclick="instalarPWA()">📲 Baixar App</button>
+        <button type="button" id="btnBaixarAppCard" class="btn btn-menta" style="padding:8px 14px; font-size:0.84rem; flex-shrink:0;" onclick="instalarPWA()">&#128242; Baixar App</button>
       </div>
       <div id="iosInstallHint" class="ios-install-hint">
-        📱 <strong>No iPhone / iPad (Safari):</strong> toque no ícone <strong>Compartilhar (⬆️)</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.
+        <strong>No iPhone / iPad (Safari):</strong> toque no ícone <strong>Compartilhar</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.
       </div>
     </div>
 
     <div class="card">
-      <h2 class="section-title">🎂 Faça sua Encomenda — Escolha suas Opções</h2>
+      <h2 class="section-title">&#127874; Faça sua Encomenda — Escolha suas Opções</h2>
       <div class="aviso-privacidade">
-        🔒 <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo. Outros clientes não têm acesso aos pedidos registrados aqui.
+        &#128274; <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo. Outros clientes não têm acesso aos pedidos registrados aqui.
       </div>
 
       <form onsubmit="enviarPedidoCliente(event)">
@@ -985,9 +985,9 @@
           <div class="form-group">
             <label>Modalidade de Recebimento *</label>
             <select id="cliModalidade" onchange="alternarEnderecoUber()">
-              <option value="Retirada no Local">🛍️ Retirada no Local</option>
-              <option value="Entrega pelos Parceiros da Doce">🤝 Entrega pelos Parceiros da Doce</option>
-              <option value="Entrega via Uber">🚗 Entrega via Uber</option>
+              <option value="Retirada no Local">&#128717; Retirada no Local</option>
+              <option value="Entrega pelos Parceiros da Doce">&#129309; Entrega pelos Parceiros da Doce</option>
+              <option value="Entrega via Uber">&#128663; Entrega via Uber</option>
             </select>
           </div>
           <div class="form-group">
@@ -1008,7 +1008,7 @@
         </div>
 
         <div class="parcelas-box">
-          <strong>💳 Pagamento Básico Automático (50% na hora + 50% na entrega):</strong>
+          <strong>&#128179; Pagamento Básico Automático (50% na hora + 50% na entrega):</strong>
           <div class="parcelas-grid">
             <div class="parcela-card">
               <small>1ª Parcela — 50% na hora (Hoje)</small>
@@ -1020,16 +1020,16 @@
             </div>
           </div>
           <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
-            ℹ️ Outras formas de pagamento ou datas diferentes devem ser combinadas diretamente com a confeiteira.
+            &#8505; Outras formas de pagamento ou datas diferentes devem ser combinadas diretamente com a confeiteira.
           </p>
         </div>
 
         <div id="boxEnderecoUber" class="uber-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <p id="textoGuiaEntrega" style="font-size:0.85rem;">
-              🚗 <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
+              &#128663; <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
             </p>
-            <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">🚕 Abrir App Uber</button>
+            <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">&#128661; Abrir App Uber</button>
           </div>
           <div class="form-grid" style="margin-bottom:0;">
             <div class="form-group">
@@ -1045,7 +1045,7 @@
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
 
-        <button type="submit" class="btn btn-menta">📲 Confirmar e Enviar Pedido no WhatsApp</button>
+        <button type="submit" class="btn btn-menta">&#128242; Confirmar e Enviar Pedido no WhatsApp</button>
       </form>
 
       <div id="boxReciboCliente" class="recibo-cliente">
@@ -1053,17 +1053,17 @@
           <img class="recibo-wm" src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
           <img class="recibo-selo" src="./logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
         </div>
-        <h3 style="color:var(--marrom); margin-bottom:8px;">🧾 Recibo Digital — Doce Gastronomia</h3>
+        <h3 style="color:var(--marrom); margin-bottom:8px;">&#129534; Recibo Digital — Doce Gastronomia</h3>
         <div id="reciboClienteConteudo"></div>
         <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:10px;">
-          ⚠️ <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+          &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">📲 Reenviar p/ Confeiteira</a>
-          <a id="btnEnviarParaMimWpp" target="_blank" rel="noopener" class="btn btn-rosa btn-sm">🙋 Enviar Cópia p/ Meu WhatsApp</a>
-          <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">📋 Copiar Recibo</button>
-          <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">📅 Salvar na Agenda (.ics)</button>
-          <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">&#128242; Reenviar p/ Confeiteira</a>
+          <a id="btnEnviarParaMimWpp" target="_blank" rel="noopener" class="btn btn-rosa btn-sm">&#128587; Enviar Cópia p/ Meu WhatsApp</a>
+          <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">&#128203; Copiar Recibo</button>
+          <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">&#128197; Salvar na Agenda (.ics)</button>
+          <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">&#128424; Imprimir / PDF</button>
         </div>
       </div>
     </div>
@@ -1072,27 +1072,27 @@
   <div id="areaAdminWrapper">
     <div id="alertaNovoPedidoBanner" class="novo-pedido-banner" role="alert">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span style="font-size:1.35rem;">🔔</span>
+        <span style="font-size:1.35rem;">&#128276;</span>
         <div>
           <strong style="color:var(--marrom); font-size:0.95rem;">Novo pedido recebido!</strong>
           <div id="alertaNovoPedidoDetalhe" style="font-size:0.84rem; color:var(--marrom-claro);"></div>
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-menta" onclick="verNovoPedidoRecebido()">👀 Ver Pedido</button>
-        <button type="button" class="btn btn-sm btn-marrom" onclick="dispararSomAlertaNovoPedido()">🔊 Tocar Som</button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="dispensarAlertaNovoPedido()">✓ Ciente</button>
+        <button type="button" class="btn btn-sm btn-menta" onclick="verNovoPedidoRecebido()">&#128064; Ver Pedido</button>
+        <button type="button" class="btn btn-sm btn-marrom" onclick="dispararSomAlertaNovoPedido()">&#128266; Tocar Som</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="dispensarAlertaNovoPedido()">&#10003; Ciente</button>
       </div>
     </div>
 
     <nav id="menuNav">
-      <button class="active" onclick="abrirAba('abaResumo', this)">📊 Resumo</button>
-      <button id="btnNavEncomendas" onclick="abrirAba('abaEncomendas', this)">🎂 Encomendas & Planilha <span id="badgeNovosPedidos" class="pill-novos-pedidos">0</span></button>
-      <button onclick="abrirAba('abaProducao', this)">👩‍🍳 Produção</button>
-      <button onclick="abrirAba('abaCompras', this)">🛒 Lista de Compras</button>
-      <button onclick="abrirAba('abaEstoque', this)">📦 Insumos & Estoque</button>
-      <button onclick="abrirAba('abaPrecificacao', this)">🧮 Precificação</button>
-      <button onclick="abrirAba('abaFinanceiro', this)">💰 Fluxo de Caixa</button>
+      <button class="active" onclick="abrirAba('abaResumo', this)">&#128202; Resumo</button>
+      <button id="btnNavEncomendas" onclick="abrirAba('abaEncomendas', this)">&#127874; Encomendas &amp; Planilha <span id="badgeNovosPedidos" class="pill-novos-pedidos">0</span></button>
+      <button onclick="abrirAba('abaProducao', this)">&#128105;&#8205;&#127859; Produção</button>
+      <button onclick="abrirAba('abaCompras', this)">&#128722; Lista de Compras</button>
+      <button onclick="abrirAba('abaEstoque', this)">&#128230; Insumos &amp; Estoque</button>
+      <button onclick="abrirAba('abaPrecificacao', this)">&#129518; Precificação</button>
+      <button onclick="abrirAba('abaFinanceiro', this)">&#128176; Fluxo de Caixa</button>
     </nav>
 
     <main id="adminMain">
@@ -1118,20 +1118,20 @@
 
         <div class="grid-cards">
           <div class="card">
-            <h2 class="section-title">📅 Próximas Entregas / Uber</h2>
+            <h2 class="section-title">&#128197; Próximas Entregas / Uber</h2>
             <div id="dashProximasEntregas">Nenhuma encomenda pendente.</div>
           </div>
           <div class="card">
-            <h2 class="section-title">🚫 Bloquear Data Lotada (Agenda Fechada)</h2>
+            <h2 class="section-title">&#128683; Bloquear Data Lotada (Agenda Fechada)</h2>
             <form onsubmit="bloquearDataAgenda(event)" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
               <input type="date" id="dataBloqueadaInput" required style="flex:1; min-width:160px;" />
-              <button type="submit" class="btn btn-sm btn-danger">🚫 Bloquear Dia</button>
+              <button type="submit" class="btn btn-sm btn-danger">&#128683; Bloquear Dia</button>
             </form>
             <div id="listaDatasBloqueadas" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
           </div>
           <div class="card">
-            <h2 class="section-title">⚠️ Alertas de Estoque Baixo</h2>
-            <div id="dashAlertasEstoque">✅ Estoque em dia!</div>
+            <h2 class="section-title">&#9888; Alertas de Estoque Baixo</h2>
+            <div id="dashAlertasEstoque">&#9989; Estoque em dia!</div>
           </div>
         </div>
       </section>
@@ -1139,11 +1139,11 @@
       <section id="abaEncomendas" class="tab-section">
         <div class="card">
           <h2 class="section-title">
-            <span>🧁 Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
+            <span>&#129473; Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-menta btn-sm" onclick="baixarModeloPlanilhaProdutos()">📥 Baixar Planilha Modelo (.CSV)</button>
+              <button type="button" class="btn btn-menta btn-sm" onclick="baixarModeloPlanilhaProdutos()">&#11015; Baixar Planilha Modelo (.CSV)</button>
               <label class="btn btn-marrom btn-sm" style="cursor:pointer;">
-                📤 Importar Planilha (.CSV)
+                &#11014; Importar Planilha (.CSV)
                 <input type="file" accept=".csv" style="display:none;" onchange="importarPlanilhaProdutosCSV(event)" />
               </label>
             </div>
@@ -1165,11 +1165,11 @@
               <div class="form-group">
                 <label>Ícone</label>
                 <select id="optIcone">
-                  <option value="🎂">🎂 Bolo</option>
-                  <option value="🎄">🎄 Ceia</option>
-                  <option value="🍮">🍮 Sobremesa</option>
-                  <option value="🍬">🍬 Doces</option>
-                  <option value="🥟">🥟 Salgados</option>
+                  <option value="🎂">&#127874; Bolo</option>
+                  <option value="🎄">&#127876; Ceia</option>
+                  <option value="🍮">&#127854; Sobremesa</option>
+                  <option value="🍬">&#127852; Doces</option>
+                  <option value="🥟">&#129375; Salgados</option>
                 </select>
               </div>
               <div class="form-group" style="grid-column: 1 / -1;">
@@ -1177,13 +1177,13 @@
                 <input type="text" id="optProcessos" placeholder="Ex: Assar massa, Preparar recheio, Decorar, Embalar" />
               </div>
             </div>
-            <button type="submit" class="btn btn-rosa btn-sm">➕ Adicionar Opção Individual</button>
+            <button type="submit" class="btn btn-rosa btn-sm">&#10133; Adicionar Opção Individual</button>
           </form>
           <div id="listaOpcoesAdmin" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
 
         <div class="card">
-          <h2 class="section-title">🎂 Registrar Encomenda Manualmente</h2>
+          <h2 class="section-title">&#127874; Registrar Encomenda Manualmente</h2>
           <form onsubmit="salvarEncomenda(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -1197,9 +1197,9 @@
               <div class="form-group">
                 <label>Modalidade</label>
                 <select id="encModalidade">
-                  <option value="Retirada no Local">🛍️ Retirada no Local</option>
-                  <option value="Entrega pelos Parceiros da Doce">🤝 Entrega pelos Parceiros da Doce</option>
-                  <option value="Entrega via Uber">🚗 Entrega via Uber</option>
+                  <option value="Retirada no Local">&#128717; Retirada no Local</option>
+                  <option value="Entrega pelos Parceiros da Doce">&#129309; Entrega pelos Parceiros da Doce</option>
+                  <option value="Entrega via Uber">&#128663; Entrega via Uber</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1227,14 +1227,14 @@
                 <input type="text" id="encObsInterna" placeholder="Ex: Combinou parcelamento direto" />
               </div>
             </div>
-            <button type="submit" class="btn btn-menta">➕ Registrar Encomenda (Enviar p/ Produção)</button>
+            <button type="submit" class="btn btn-menta">&#10133; Registrar Encomenda (Enviar p/ Produção)</button>
           </form>
         </div>
 
         <div class="card">
           <h2 class="section-title">
-            <span>📋 Pedidos Efetuados (Exclusivo Confeiteira)</span>
-            <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">📊 Exportar Planilha Pedidos (.CSV)</button>
+            <span>&#128203; Pedidos Efetuados (Exclusivo Confeiteira)</span>
+            <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">&#128202; Exportar Planilha Pedidos (.CSV)</button>
           </h2>
           <div class="table-wrap">
             <table>
@@ -1242,10 +1242,10 @@
                 <tr>
                   <th>Entrega / Uber</th>
                   <th>Parcelas (50% + 50%)</th>
-                  <th>Cliente & Nota</th>
+                  <th>Cliente &amp; Nota</th>
                   <th>Pedido</th>
-                  <th>Status & Despacho</th>
-                  <th>Recibo & Lembretes</th>
+                  <th>Status &amp; Despacho</th>
+                  <th>Recibo &amp; Lembretes</th>
                 </tr>
               </thead>
               <tbody id="listaEncomendas"></tbody>
@@ -1256,12 +1256,12 @@
 
       <section id="abaProducao" class="tab-section">
         <div class="card">
-          <h2 class="section-title">📌 Lista Consolidada de Produção</h2>
+          <h2 class="section-title">&#128204; Lista Consolidada de Produção</h2>
           <div id="listaConsolidadaProducao">Nenhuma produção pendente.</div>
         </div>
 
         <div class="card">
-          <h2 class="section-title">👩‍🍳 Direcionar Tarefa / Produção Extra</h2>
+          <h2 class="section-title">&#128105;&#8205;&#127859; Direcionar Tarefa / Produção Extra</h2>
           <form onsubmit="adicionarTarefaProducao(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -1283,21 +1283,21 @@
                 <input type="text" id="prodObs" placeholder="Detalhes de recheio ou decoração" />
               </div>
             </div>
-            <button type="submit" class="btn btn-menta">➕ Adicionar à Fila</button>
+            <button type="submit" class="btn btn-menta">&#10133; Adicionar à Fila</button>
           </form>
         </div>
 
         <div class="kanban-grid">
           <div class="kanban-col">
-            <h3><span>⏳ A Fazer</span> <span id="countAFazer">0</span></h3>
+            <h3><span>&#9203; A Fazer</span> <span id="countAFazer">0</span></h3>
             <div id="colAFazer"></div>
           </div>
           <div class="kanban-col">
-            <h3><span>🔥 Em Produção</span> <span id="countFazendo">0</span></h3>
+            <h3><span>&#128293; Em Produção</span> <span id="countFazendo">0</span></h3>
             <div id="colFazendo"></div>
           </div>
           <div class="kanban-col">
-            <h3><span>✅ Pronto / Finalizado</span> <span id="countPronto">0</span></h3>
+            <h3><span>&#9989; Pronto / Finalizado</span> <span id="countPronto">0</span></h3>
             <div id="colPronto"></div>
           </div>
         </div>
@@ -1305,10 +1305,10 @@
 
       <section id="abaCompras" class="tab-section">
         <div class="card">
-          <h2 class="section-title">🛒 Gerar ou Adicionar na Lista de Compras</h2>
+          <h2 class="section-title">&#128722; Gerar ou Adicionar na Lista de Compras</h2>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-            <button class="btn btn-menta" onclick="gerarComprasDoEstoque()">🔄 Puxar Itens em Falta do Estoque</button>
-            <button class="btn btn-rosa" onclick="limparComprados()">🧹 Limpar Itens Já Comprados</button>
+            <button class="btn btn-menta" onclick="gerarComprasDoEstoque()">&#128260; Puxar Itens em Falta do Estoque</button>
+            <button class="btn btn-rosa" onclick="limparComprados()">&#129529; Limpar Itens Já Comprados</button>
           </div>
           <form onsubmit="adicionarItemCompra(event)">
             <div class="form-grid">
@@ -1325,13 +1325,13 @@
                 <input type="number" step="0.01" id="compValor" value="0" />
               </div>
             </div>
-            <button type="submit" class="btn btn-marrom">➕ Adicionar Item</button>
+            <button type="submit" class="btn btn-marrom">&#10133; Adicionar Item</button>
           </form>
         </div>
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h2 class="section-title" style="margin:0; border:none;">📝 Minha Lista de Mercado</h2>
+            <h2 class="section-title" style="margin:0; border:none;">&#128221; Minha Lista de Mercado</h2>
             <strong id="totalEstimadoCompras" style="color:var(--marrom);">Estimativa: R$ 0,00</strong>
           </div>
           <div id="listaComprasContainer"></div>
@@ -1340,7 +1340,7 @@
 
       <section id="abaEstoque" class="tab-section">
         <div class="card">
-          <h2 class="section-title">📦 Cadastrar Insumo / Ingrediente</h2>
+          <h2 class="section-title">&#128230; Cadastrar Insumo / Ingrediente</h2>
           <form onsubmit="salvarInsumo(event)">
             <div class="form-grid">
               <div class="form-group">
@@ -1372,12 +1372,12 @@
                 <input type="number" step="0.1" id="insEstoqueMin" required value="2" />
               </div>
             </div>
-            <button type="submit" class="btn btn-menta">💾 Salvar Insumo</button>
+            <button type="submit" class="btn btn-menta">&#128190; Salvar Insumo</button>
           </form>
         </div>
 
         <div class="card">
-          <h2 class="section-title">🥫 Controle de Estoque</h2>
+          <h2 class="section-title">&#129387; Controle de Estoque</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1398,7 +1398,7 @@
 
       <section id="abaPrecificacao" class="tab-section">
         <div class="card">
-          <h2 class="section-title">🧮 Calculadora de Ficha Técnica</h2>
+          <h2 class="section-title">&#129518; Calculadora de Ficha Técnica</h2>
           <div class="form-grid">
             <div class="form-group">
               <label>Nome da Receita / Produto</label>
@@ -1427,7 +1427,7 @@
               <label>Quantidade usada na receita (g, ml ou un)</label>
               <input type="number" step="0.01" id="recQtdUsada" placeholder="Ex: 395" />
             </div>
-            <button type="button" class="btn btn-rosa" onclick="adicionarIngredienteReceita()">➕ Adicionar Ingrediente</button>
+            <button type="button" class="btn btn-rosa" onclick="adicionarIngredienteReceita()">&#10133; Adicionar Ingrediente</button>
           </div>
 
           <div class="table-wrap">
@@ -1461,12 +1461,12 @@
               <small>Preço por Unidade:</small>
               <strong id="resPrecoUnit">R$ 0,00</strong>
             </div>
-            <button type="button" class="btn btn-marrom" onclick="salvarFichaTecnica()">💾 Salvar Receita</button>
+            <button type="button" class="btn btn-marrom" onclick="salvarFichaTecnica()">&#128190; Salvar Receita</button>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="section-title">📖 Receitas Salvas</h2>
+          <h2 class="section-title">&#128214; Receitas Salvas</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1486,14 +1486,14 @@
 
       <section id="abaFinanceiro" class="tab-section">
         <div class="card">
-          <h2 class="section-title">💰 Novo Lançamento Financeiro</h2>
+          <h2 class="section-title">&#128176; Novo Lançamento Financeiro</h2>
           <form onsubmit="salvarLancamento(event)">
             <div class="form-grid">
               <div class="form-group">
                 <label>Tipo</label>
                 <select id="finTipo">
-                  <option value="entrada">🟢 Entrada (Venda / Pix)</option>
-                  <option value="saida">🔴 Saída (Compra / Conta)</option>
+                  <option value="entrada">&#128994; Entrada (Venda / Pix)</option>
+                  <option value="saida">&#128308; Saída (Compra / Conta)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1509,12 +1509,12 @@
                 <input type="date" id="finData" required />
               </div>
             </div>
-            <button type="submit" class="btn btn-menta">➕ Lançar</button>
+            <button type="submit" class="btn btn-menta">&#10133; Lançar</button>
           </form>
         </div>
 
         <div class="card">
-          <h2 class="section-title">🧾 Extrato de Movimentações</h2>
+          <h2 class="section-title">&#129534; Extrato de Movimentações</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1538,13 +1538,13 @@
     <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Topo</button>
     <button type="button" onclick="rolarPagina(360)">↓ Rolar</button>
     <button type="button" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">⤓ Fim</button>
-    <button type="button" onclick="irParaAbaAdmin('abaResumo')">📊 Resumo</button>
-    <button type="button" onclick="irParaAbaAdmin('abaEncomendas')">🎂 Encomendas</button>
-    <button type="button" onclick="irParaAbaAdmin('abaProducao')">👩‍🍳 Produção</button>
-    <button type="button" onclick="irParaAbaAdmin('abaCompras')">🛒 Compras</button>
-    <button type="button" onclick="irParaAbaAdmin('abaEstoque')">📦 Estoque</button>
-    <button type="button" onclick="irParaAbaAdmin('abaPrecificacao')">🧮 Precificação</button>
-    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">💰 Caixa</button>
+    <button type="button" onclick="irParaAbaAdmin('abaResumo')">Resumo</button>
+    <button type="button" onclick="irParaAbaAdmin('abaEncomendas')">Encomendas</button>
+    <button type="button" onclick="irParaAbaAdmin('abaProducao')">Produção</button>
+    <button type="button" onclick="irParaAbaAdmin('abaCompras')">Compras</button>
+    <button type="button" onclick="irParaAbaAdmin('abaEstoque')">Estoque</button>
+    <button type="button" onclick="irParaAbaAdmin('abaPrecificacao')">Precificação</button>
+    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">Caixa</button>
   </div>
 
   <script>
@@ -1554,6 +1554,26 @@
     ];
     const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
+
+    const EMOJI_CUPCAKE = "\uD83E\uDDC1";
+    const EMOJI_BOLO = "\uD83C\uDF82";
+    const EMOJI_CEIA = "\uD83C\uDF84";
+    const EMOJI_PUDIM = "\uD83C\uDF6E";
+    const EMOJI_DOCE = "\uD83C\uDF6C";
+    const EMOJI_SALGADO = "\uD83E\uDD5F";
+    const EMOJI_RECIBO = "\uD83E\uDDFE";
+    const EMOJI_PESSOA = "\uD83D\uDC64";
+    const EMOJI_CALENDARIO = "\uD83D\uDCC5";
+    const EMOJI_DINHEIRO = "\uD83D\uDCB0";
+    const EMOJI_CHECK = "\u2705";
+    const EMOJI_SINO = "\uD83D\uDD14";
+    const EMOJI_CARRO = "\uD83D\uDE97";
+    const EMOJI_PARCEIRO = "\uD83E\uDD1D";
+    const EMOJI_SACOLA = "\uD83D\uDECD\uFE0F";
+    const EMOJI_CHAVE = "\uD83D\uDD11";
+    const EMOJI_INFO = "\u2139\uFE0F";
+    const EMOJI_FERRAMENTA = "\uD83D\uDEE0\uFE0F";
+    const EMOJI_CORACAO = "\u2764\uFE0F";
 
     function obterFoneConfeiteira() {
       return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO);
@@ -1568,11 +1588,11 @@
     };
 
     const CATALOGO_PADRAO_INDEX = [
-      { id: 101, icone: '🎄', nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
-      { id: 102, icone: '🎂', nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
-      { id: 103, icone: '🍮', nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
-      { id: 104, icone: '🍬', nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
-      { id: 105, icone: '🥟', nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
+      { id: 101, icone: EMOJI_CEIA, nome: 'Ceia Natalina Completa', desc: 'Serve até 10 pessoas', preco: 350.00, processos: PROCESSOS_PADRAO_CARDAPIO[101].slice() },
+      { id: 102, icone: EMOJI_BOLO, nome: 'Bolo Decorado (2kg)', desc: 'Serve 20 fatias • 2kg', preco: 160.00, processos: PROCESSOS_PADRAO_CARDAPIO[102].slice() },
+      { id: 103, icone: EMOJI_PUDIM, nome: 'Sobremesa na Travessa (1,5kg)', desc: 'Serve 12 porções', preco: 120.00, processos: PROCESSOS_PADRAO_CARDAPIO[103].slice() },
+      { id: 104, icone: EMOJI_DOCE, nome: 'Cento de Doces Gourmet', desc: '100 unidades variadas', preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
+      { id: 105, icone: EMOJI_SALGADO, nome: 'Cento de Salgados Finos', desc: '100 unidades assadas ou fritas', preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
     ];
 
     var db = JSON.parse(localStorage.getItem('doceGastronomiaDB')) || {
@@ -1602,7 +1622,7 @@
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
 
     let modoAdmin = false;
-    let totalEncomendasVistas = Array.isArray(db.encomendas) ? db.encomendas.length : 0;
+    let idsEncomendasConhecidos = new Set(Array.isArray(db.encomendas) ? db.encomendas.map(x => String(x.id)) : []);
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
@@ -1677,14 +1697,21 @@
     let snapshotInicialRecebido = false;
 
     function verificarNovosPedidosNoEstado() {
-      const qtdAtual = Array.isArray(db.encomendas) ? db.encomendas.length : 0;
-      if (qtdAtual > totalEncomendasVistas) {
-        if (snapshotInicialRecebido) {
-          const maisRecente = db.encomendas[db.encomendas.length - 1];
-          exibirAlertaNovoPedido(maisRecente);
+      const lista = Array.isArray(db.encomendas) ? db.encomendas : [];
+      const novosEncontrados = [];
+
+      lista.forEach(item => {
+        const chave = String(item.id);
+        if (!idsEncomendasConhecidos.has(chave)) {
+          idsEncomendasConhecidos.add(chave);
+          novosEncontrados.push(item);
         }
+      });
+
+      if (snapshotInicialRecebido && novosEncontrados.length > 0) {
+        exibirAlertaNovoPedido(novosEncontrados[novosEncontrados.length - 1]);
       }
-      totalEncomendasVistas = qtdAtual;
+
       snapshotInicialRecebido = true;
     }
 
@@ -1755,7 +1782,7 @@
       }
 
       if (isIOSDevice()) {
-        alert('No iPhone/iPad (Safari): toque no botão Compartilhar (⬆️) na barra inferior e depois em "Adicionar à Tela de Início".');
+        alert('No iPhone/iPad (Safari): toque no botão Compartilhar na barra inferior e depois em "Adicionar à Tela de Início".');
       } else {
         alert('Para instalar no celular: toque no menu (⋮) do navegador no canto superior direito e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".');
       }
@@ -1784,7 +1811,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_3').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_4').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -1870,21 +1897,21 @@
     function montarMensagemConfeiteira(dados) {
       const destino = precisaEnderecoEntrega(dados.modalidade)
         ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || 'A combinar'}`
-        : '🛍️ Retirada no Local';
+        : `${EMOJI_SACOLA} Retirada no Local`;
 
       const processosLista = Array.isArray(dados.processos) && dados.processos.length
         ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
         : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
 
       return (
-        `🧁 *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
+        `${EMOJI_CUPCAKE} *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
         `${LINHA_TOPO}\n` +
         `• *Cliente:* ${dados.cliente}\n` +
         `• *Telefone:* ${dados.contato}\n` +
         `• *Para onde é:* ${destino}\n` +
         `• *Data/Hora:* ${dados.dataEntStr}\n` +
         `• *Pedido:* ${dados.produto}\n\n` +
-        `🛠️ *PROCESSOS DO PEDIDO:*\n` +
+        `${EMOJI_FERRAMENTA} *PROCESSOS DO PEDIDO:*\n` +
         `${processosLista}\n` +
         `${LINHA_TOPO}`
       );
@@ -1893,7 +1920,7 @@
     function montarMensagemReciboVisualLaw(dados) {
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A combinar'}`
-        : `• *🛍️ Retirada no Local*`;
+        : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
       const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
         ? `• *Pagamento:* Combinado diretamente com a confeiteira`
@@ -1901,55 +1928,55 @@
           `• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
 
       return (
-        `🧾 *RECIBO DE ENCOMENDA*\n` +
-        `🧁 *Doce Gastronomia*\n\n` +
+        `${EMOJI_RECIBO} *RECIBO DE ENCOMENDA*\n` +
+        `${EMOJI_CUPCAKE} *Doce Gastronomia*\n\n` +
         `${LINHA_TOPO}\n` +
-        `👤 *DADOS DO PEDIDO*\n` +
+        `${EMOJI_PESSOA} *DADOS DO PEDIDO*\n` +
         `${LINHA_TITULO}\n` +
         `• *Cliente:* ${dados.cliente}\n` +
         `• *Itens:* ${dados.produto}\n\n` +
         `${LINHA_TOPO}\n` +
-        `📅 *ENTREGA & PAGAMENTO*\n` +
+        `${EMOJI_CALENDARIO} *ENTREGA & PAGAMENTO*\n` +
         `${LINHA_TITULO}\n` +
         `• *Data e Hora:* ${dados.dataEntStr}\n` +
         `${linhaEntrega}\n` +
         `${linhaPagamento}\n\n` +
         `${LINHA_TOPO}\n` +
-        `💰 *RESUMO FINANCEIRO*\n` +
+        `${EMOJI_DINHEIRO} *RESUMO FINANCEIRO*\n` +
         `${LINHA_TITULO}\n` +
         `• *Valor Total:* ${formatarMoeda(dados.total)}\n` +
         `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*\n\n` +
         `${LINHA_TOPO}\n` +
-        `ℹ️ _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
-        `✅ Pedido registrado com sucesso! Obrigada pela preferência. 🤍`
+        `${EMOJI_INFO} _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
+        `${EMOJI_CHECK} Pedido registrado com sucesso! Obrigada pela preferência. ${EMOJI_CORACAO}`
       );
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A confirmar'}`
-        : `• *🛍️ Retirada no Local*`;
+        : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
       return (
-        `🔔 *LEMBRETE DE ENCOMENDA*\n` +
-        `🧁 *Doce Gastronomia*\n\n` +
-        `Olá, *${dados.cliente}*! Tudo bem? ✨\n` +
+        `${EMOJI_SINO} *LEMBRETE DE ENCOMENDA*\n` +
+        `${EMOJI_CUPCAKE} *Doce Gastronomia*\n\n` +
+        `Olá, *${dados.cliente}*! Tudo bem?\n` +
         `Passando para confirmar sua encomenda na nossa programação:\n\n` +
         `${LINHA_TOPO}\n` +
-        `📦 *SEU PEDIDO*\n` +
+        `${EMOJI_CUPCAKE} *SEU PEDIDO*\n` +
         `${LINHA_TITULO}\n` +
         `• *Itens:* ${dados.produto}\n` +
-        `• *Data e Hora:* 📅 *${dados.dataEntStr}*\n` +
+        `• *Data e Hora:* ${EMOJI_CALENDARIO} *${dados.dataEntStr}*\n` +
         `${linhaEntrega}\n\n` +
         `${LINHA_TOPO}\n` +
-        `💳 *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
+        `${EMOJI_DINHEIRO} *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
         `${LINHA_TITULO}\n` +
         `• *Vencimento na entrega:* *${dados.dataPagStr}*\n` +
         `• *Saldo restante:* *${formatarMoeda(dados.falta)}*\n\n` +
         `${LINHA_TOPO}\n` +
-        `🔑 *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
-        `📄 _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
-        `Qualquer dúvida, estou à disposição! 🤍`
+        `${EMOJI_CHAVE} *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
+        `${EMOJI_RECIBO} _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
+        `Qualquer dúvida, estou à disposição! ${EMOJI_CORACAO}`
       );
     }
 
@@ -1979,12 +2006,12 @@
         const dataApenas = dataEntVal.split('T')[0];
         if (db.datasBloqueadas.includes(dataApenas)) {
           alertaBox.style.display = 'block';
-          alertaBox.innerHTML = `🚫 <strong>Data indisponível:</strong> o dia <strong>${formatarDataSimples(dataApenas)}</strong> está com agenda esgotada. Escolha outra data ou fale diretamente com a confeiteira.`;
+          alertaBox.innerHTML = `<strong>Data indisponível:</strong> o dia <strong>${formatarDataSimples(dataApenas)}</strong> está com agenda esgotada. Escolha outra data ou fale diretamente com a confeiteira.`;
         } else {
           const diffHoras = (new Date(dataEntVal).getTime() - Date.now()) / (1000 * 60 * 60);
           if (diffHoras < 48) {
             alertaBox.style.display = 'block';
-            alertaBox.innerHTML = `⏳ <strong>Atenção ao prazo:</strong> a data escolhida tem menos de 48 horas de antecedência. Confirme a disponibilidade de agenda com a confeiteira.`;
+            alertaBox.innerHTML = `<strong>Atenção ao prazo:</strong> a data escolhida tem menos de 48 horas de antecedência. Confirme a disponibilidade de agenda com a confeiteira.`;
           } else {
             alertaBox.style.display = 'none';
           }
@@ -2015,9 +2042,9 @@
     }
 
     function formatarRotuloModalidade(mod) {
-      if (mod === 'Entrega pelos Parceiros da Doce') return '🤝 Entrega pelos Parceiros da Doce';
-      if (mod === 'Entrega via Uber') return '🚗 Entrega via Uber';
-      return '🛍️ Retirada no Local';
+      if (mod === 'Entrega pelos Parceiros da Doce') return `${EMOJI_PARCEIRO} Entrega pelos Parceiros da Doce`;
+      if (mod === 'Entrega via Uber') return `${EMOJI_CARRO} Entrega via Uber`;
+      return `${EMOJI_SACOLA} Retirada no Local`;
     }
 
     function alternarEnderecoUber() {
@@ -2031,10 +2058,10 @@
         box.classList.add('ativo');
         endInput.required = true;
         if (mod === 'Entrega pelos Parceiros da Doce') {
-          if (guia) guia.innerHTML = '🤝 <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.';
+          if (guia) guia.innerHTML = `${EMOJI_PARCEIRO} <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.`;
           if (btnUber) btnUber.style.display = 'none';
         } else {
-          if (guia) guia.innerHTML = '🚗 <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.';
+          if (guia) guia.innerHTML = `${EMOJI_CARRO} <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.`;
           if (btnUber) btnUber.style.display = 'inline-flex';
           abrirAplicativoUber();
         }
@@ -2085,7 +2112,7 @@
       document.getElementById('areaAdminWrapper').style.display = 'block';
       document.getElementById('bottomScrollBar').classList.add('ativo');
       document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado})`;
-      document.getElementById('btnToggleAdmin').innerText = '👤 Voltar p/ Tela do Cliente';
+      document.getElementById('btnToggleAdmin').innerText = 'Voltar p/ Tela do Cliente';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
       atualizarTudo();
     }
@@ -2096,7 +2123,7 @@
       document.getElementById('bottomScrollBar').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'block';
       document.getElementById('badgeModo').innerText = 'Cliente';
-      document.getElementById('btnToggleAdmin').innerText = '🔒 Área da Confeiteira';
+      document.getElementById('btnToggleAdmin').innerText = 'Área da Confeiteira';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
     }
 
@@ -2150,7 +2177,7 @@
         <div class="opcao-item" id="cardOp_${op.id}">
           <div class="opcao-topo">
             <div style="display:flex; gap:8px; align-items:flex-start;">
-              <span class="opcao-icone">${op.icone || '🧁'}</span>
+              <span class="opcao-icone">${op.icone || EMOJI_CUPCAKE}</span>
               <div>
                 <strong>${op.nome}</strong>
                 <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ''}</p>
@@ -2245,7 +2272,7 @@
 
       const produto = escolhidos.join(', ') + (detalhesPers ? ` [${detalhesPers}]` : '');
 
-      db.encomendas.push({
+      const novaEncomenda = {
         id,
         cliente,
         contato,
@@ -2261,7 +2288,10 @@
         obsInterna: '',
         checklist: [false, false, false, false],
         status: 'Pendente'
-      });
+      };
+
+      idsEncomendasConhecidos.add(String(id));
+      db.encomendas.push(novaEncomenda);
 
       const processosPedido = [];
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
@@ -2296,7 +2326,7 @@
         db.producao.push({
           id: id + 10 + idxProc,
           encomendaId: id,
-          titulo: `🛠️ ${procLabel} — ${cliente}`,
+          titulo: `${EMOJI_FERRAMENTA} ${procLabel} — ${cliente}`,
           prazo: prazoBase,
           obs: obsBase,
           receitaId: null,
@@ -2305,6 +2335,10 @@
       });
 
       salvarDB();
+
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(novaEncomenda);
+      }
 
       const dataPagStr = formatarDataSimples(dataPagamento);
 
@@ -2342,8 +2376,8 @@
       });
 
       const foneConfeiteira = obterFoneConfeiteira();
-      const urlConfeiteira = `https://wa.me/${foneConfeiteira}?text=${encodeURIComponent(mensagemConfeiteira)}`;
-      const urlPropriaCliente = `https://wa.me/${foneDestino}?text=${encodeURIComponent(ultimoReciboTexto)}`;
+      const urlConfeiteira = `https://api.whatsapp.com/send?phone=${foneConfeiteira}&text=${encodeURIComponent(mensagemConfeiteira)}`;
+      const urlPropriaCliente = `https://api.whatsapp.com/send?phone=${foneDestino}&text=${encodeURIComponent(ultimoReciboTexto)}`;
 
       ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
       document.getElementById('btnEnviarReciboWpp').href = urlConfeiteira;
@@ -2459,7 +2493,7 @@
           const precoStr = (cols[2] || '0').replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
           novosProdutos.push({
             id: Date.now() + i,
-            icone: '🧁',
+            icone: EMOJI_CUPCAKE,
             nome: cols[0],
             desc: cols[1] || '',
             preco: parseFloat(precoStr) || 0,
@@ -2519,7 +2553,7 @@
       const sinal = parseFloat(document.getElementById('encSinal').value) || 0;
       const obsInterna = document.getElementById('encObsInterna').value.trim();
 
-      db.encomendas.push({
+      const novaEnc = {
         id,
         cliente,
         contato,
@@ -2535,7 +2569,10 @@
         obsInterna,
         checklist: [false, false, false, false],
         status: 'Pendente'
-      });
+      };
+
+      idsEncomendasConhecidos.add(String(id));
+      db.encomendas.push(novaEnc);
 
       db.producao.push({
         id: id + 1,
@@ -2559,6 +2596,11 @@
 
       e.target.reset();
       salvarDB();
+
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(novaEnc);
+      }
+
       alert('Encomenda salva e enviada para a fila de produção!');
     }
 
@@ -2628,8 +2670,12 @@
 
     function excluirEncomenda(id) {
       if (confirm('Excluir esta encomenda?')) {
+        idsEncomendasConhecidos.delete(String(id));
         db.encomendas = db.encomendas.filter(x => x.id !== id);
         salvarDB();
+        if (typeof window.removerEncomendaFirestore === 'function') {
+          window.removerEncomendaFirestore(id);
+        }
       }
     }
 
@@ -2914,7 +2960,7 @@
         const tituloProc = Array.isArray(op.processos) ? op.processos.join(' → ') : '';
         return `
         <span class="badge badge-pronto" title="${tituloProc}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
-          ${op.icone || '🧁'} ${op.nome} (${formatarMoeda(op.preco)}) • ${qtdProc} etapa(s)
+          ${op.icone || EMOJI_CUPCAKE} ${op.nome} (${formatarMoeda(op.preco)}) • ${qtdProc} etapa(s)
           <button type="button" style="border:none; background:none; color:var(--perigo); font-weight:bold; cursor:pointer;" onclick="removerOpcaoCardapio(${op.id})">✕</button>
         </span>`;
       }).join('');
@@ -2947,8 +2993,8 @@
 
       const baixos = db.insumos.filter(i => i.atual <= i.min);
       document.getElementById('dashAlertasEstoque').innerHTML = baixos.length
-        ? baixos.map(i => `<p style="padding:8px 0; border-bottom:1px solid var(--borda); color:var(--perigo);">⚠️ <strong>${i.nome}</strong>: restam ${i.atual} emb. (mín: ${i.min})</p>`).join('')
-        : '✅ Estoque em dia!';
+        ? baixos.map(i => `<p style="padding:8px 0; border-bottom:1px solid var(--borda); color:var(--perigo);"><strong>${i.nome}</strong>: restam ${i.atual} emb. (mín: ${i.min})</p>`).join('')
+        : `${EMOJI_CHECK} Estoque em dia!`;
 
       document.getElementById('listaEncomendas').innerHTML = db.encomendas
         .sort((a, b) => new Date(a.data) - new Date(b.data))
@@ -2993,11 +3039,11 @@
             <tr>
               <td>
                 <strong>${dataEntStr}</strong><br>
-                <small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ': ' + (e.endereco || '') : '🛍️ Retirada no Local'}</small>
+                <small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ': ' + (e.endereco || '') : `${EMOJI_SACOLA} Retirada no Local`}</small>
               </td>
               <td>
                 Total: <strong>${formatarMoeda(e.total)}</strong><br>
-                1ª (50%): ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? '✅' : ''}<br>
+                1ª (50%): ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI_CHECK : ''}<br>
                 2ª (${dataPagStr}): <strong style="color:${falta > 0 ? 'var(--alerta)' : 'var(--sucesso)'}">${formatarMoeda(falta)}</strong>
               </td>
               <td>
@@ -3017,11 +3063,11 @@
                 </div>
               </td>
               <td style="display:flex; flex-direction:column; gap:5px;">
-                ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">🧾 Recibo</a>` : ''}
-                ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">🔔 Lembrete</a>` : ''}
-                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">💵 Confirmar 50%</button>` : ''}
-                ${e.status !== 'Entregue' ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">✅ Quitar/Entregar</button>` : ''}
-                <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">🗑️</button>
+                ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
+                ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
+                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar 50%</button>` : ''}
+                ${e.status !== 'Entregue' ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI_CHECK} Quitar/Entregar</button>` : ''}
+                <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
               </td>
             </tr>`;
         }).join('');
@@ -3045,9 +3091,9 @@
       document.getElementById('colAFazer').innerHTML = afazer.map(p => `
         <div class="prod-item">
           <h4>${p.titulo}</h4>
-          <p>⏰ ${p.prazo} ${p.obs ? '• ' + p.obs : ''}</p>
+          <p>${p.prazo} ${p.obs ? '• ' + p.obs : ''}</p>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">🔥 Iniciar</button>
+            <button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">Iniciar</button>
             <button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>
           </div>
         </div>
@@ -3056,8 +3102,8 @@
       document.getElementById('colFazendo').innerHTML = fazendo.map(p => `
         <div class="prod-item em-andamento">
           <h4>${p.titulo}</h4>
-          <p>⏰ ${p.prazo}</p>
-          <button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'pronto')">✅ Concluir</button>
+          <p>${p.prazo}</p>
+          <button class="btn btn-sm btn-menta" onclick="moverProducao(${p.id}, 'pronto')">Concluir</button>
         </div>
       `).join('');
 
@@ -3098,7 +3144,7 @@
             <td style="display:flex; gap:4px;">
               <button class="btn btn-sm btn-menta" onclick="alterarEstoque(${i.id}, 1)">+1</button>
               <button class="btn btn-sm btn-rosa" onclick="alterarEstoque(${i.id}, -1)">-1</button>
-              <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">🗑️</button>
+              <button class="btn btn-sm btn-danger" onclick="excluirInsumo(${i.id})">Excluir</button>
             </td>
           </tr>`;
       }).join('');
@@ -3113,7 +3159,7 @@
           <td>${r.rendimento} un.</td>
           <td>${formatarMoeda(r.custoTotal)}</td>
           <td><strong>${formatarMoeda(r.precoSugerido)}</strong></td>
-          <td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">🗑️</button></td>
+          <td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td>
         </tr>`).join('');
 
       document.getElementById('listaFinanceiro').innerHTML = db.financeiro
@@ -3122,7 +3168,7 @@
           <tr>
             <td>${new Date(f.data + 'T12:00:00').toLocaleDateString('pt-BR')}</td>
             <td>${f.desc}</td>
-            <td>${f.tipo === 'entrada' ? '🟢 Entrada' : '🔴 Saída'}</td>
+            <td>${f.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
             <td><strong>${formatarMoeda(f.valor)}</strong></td>
             <td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td>
           </tr>`).join('');
@@ -3178,9 +3224,7 @@
       doc,
       setDoc,
       deleteDoc,
-      onSnapshot,
-      query,
-      orderBy
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -3217,12 +3261,15 @@
 
     function iniciarListenerEncomendasAutorizado() {
       if (unsubscribeEncomendas) return;
-      const qEncomendas = query(encomendasCol, orderBy("id", "asc"));
-      unsubscribeEncomendas = onSnapshot(qEncomendas, (snapshot) => {
+      unsubscribeEncomendas = onSnapshot(encomendasCol, (snapshot) => {
         const listaRemota = [];
         snapshot.forEach((docSnap) => {
-          listaRemota.push(docSnap.data());
+          const dadosDoc = docSnap.data();
+          if (dadosDoc && dadosDoc.id) {
+            listaRemota.push(dadosDoc);
+          }
         });
+        listaRemota.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
 
         const produtosPreservados = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
           ? db.opcoesCardapio
@@ -3330,35 +3377,6 @@
         console.warn("Erro ao remover encomenda no Firestore:", err);
       }
     };
-
-    const originalEnviarPedidoCliente = window.enviarPedidoCliente;
-    if (typeof originalEnviarPedidoCliente === "function") {
-      window.enviarPedidoCliente = function(e) {
-        const res = originalEnviarPedidoCliente.apply(this, arguments);
-        const ultima = Array.isArray(db.encomendas) ? db.encomendas[db.encomendas.length - 1] : null;
-        if (ultima) window.sincronizarEncomendaFirestore(ultima);
-        return res;
-      };
-    }
-
-    const originalSalvarEncomenda = window.salvarEncomenda;
-    if (typeof originalSalvarEncomenda === "function") {
-      window.salvarEncomenda = function(e) {
-        const res = originalSalvarEncomenda.apply(this, arguments);
-        const ultima = Array.isArray(db.encomendas) ? db.encomendas[db.encomendas.length - 1] : null;
-        if (ultima) window.sincronizarEncomendaFirestore(ultima);
-        return res;
-      };
-    }
-
-    const originalExcluirEncomenda = window.excluirEncomenda;
-    if (typeof originalExcluirEncomenda === "function") {
-      window.excluirEncomenda = function(id) {
-        const res = originalExcluirEncomenda.apply(this, arguments);
-        window.removerEncomendaFirestore(id);
-        return res;
-      };
-    }
 
     onSnapshot(catalogoDocRef, (docSnap) => {
       if (docSnap.exists()) {
