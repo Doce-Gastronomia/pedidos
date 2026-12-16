@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doce-gastronomia-cache-v4';
+const CACHE_NAME = 'doce-gastronomia-cache-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -42,10 +42,11 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-  if (event.data && event.data.type === 'CHECK_FOR_UPDATES') {
+  if (event.data.type === 'CHECK_FOR_UPDATE' || event.data.type === 'CHECK_FOR_UPDATES') {
     self.registration.update();
   }
 });
