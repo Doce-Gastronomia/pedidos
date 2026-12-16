@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_21" />
+  <link rel="manifest" href="./manifest.json?v=20261216_22" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -94,6 +94,9 @@
     .banner-novidade-vitrine { display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, var(--rosa-claro) 0%, #FFF3E0 100%); border: 1.5px dashed var(--rosa-escuro); color: var(--marrom); padding: 11px 14px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-align: center; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(216, 108, 145, 0.14); }
     .banner-novidade-vitrine.oculto { display: none; }
 
+    .banner-edicao-cliente { display: none; background: #FEF3C7; border: 2px solid #F59E0B; color: #92400E; padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.86rem; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .banner-edicao-cliente.ativo { display: flex; }
+
     .controle-banner-produtos { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda); }
     .switch-linha-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--rosa-claro); border: 1px solid var(--rosa); border-radius: 12px; padding: 12px 14px; cursor: pointer; width: 100%; }
     .switch-linha-admin input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--rosa-escuro); cursor: pointer; flex-shrink: 0; }
@@ -131,6 +134,12 @@
     .status-cliente-card.visivel { display: block; }
     .status-cliente-card.confirmado { border-color: #2E7D32; background: linear-gradient(135deg, #E8F5E9 0%, #E8F6F1 100%); }
     .status-cliente-card.recusado { border-color: var(--perigo); background: linear-gradient(135deg, #FFEBEE 0%, #FCE8EE 100%); }
+
+    .meus-pedidos-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .meu-pedido-item { background: var(--fundo); border: 1.5px solid var(--borda); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .meu-pedido-item.aguardando { border-left: 5px solid #F59E0B; background: #FFFBEB; }
+    .meu-pedido-item.confirmado { border-left: 5px solid #2E7D32; background: #F1F8F5; }
+    .meu-pedido-item.recusado { border-left: 5px solid var(--perigo); background: #FFF5F5; opacity: 0.9; }
 
     .catalogo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .opcao-item { background: var(--fundo); border: 1px solid var(--borda); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
@@ -269,8 +278,8 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
-      .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card,
-      #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade,
+      .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card, #cardMeusPedidosCliente,
+      #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade, #bannerEdicaoCliente,
       #areaAdminWrapper, .rodape-delicado, #bottomScrollBar {
         display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
       }
@@ -347,6 +356,17 @@
 
     <div id="cardStatusPedidoCliente" class="status-cliente-card" role="status"></div>
 
+    <div id="cardMeusPedidosCliente" class="card" style="display:none;">
+      <h2 class="section-title">
+        <span>&#128203; Meus Pedidos Realizados</span>
+        <small style="font-size:0.78rem; color:var(--marrom-claro);">Sincronizado em tempo real</small>
+      </h2>
+      <p style="font-size:0.81rem; color:var(--marrom-claro); margin-bottom:8px;">
+        Você pode <strong>alterar ou cancelar</strong> um pedido enquanto ele estiver <em>Aguardando Confirmação</em>. Após ser aceito pela confeiteira, qualquer ajuste ou cancelamento deve ser tratado diretamente com ela no WhatsApp.
+      </p>
+      <div id="listaMeusPedidosCliente" class="meus-pedidos-lista"></div>
+    </div>
+
     <div id="cardInstalarApp" class="install-card-pwa">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;">
         <div class="install-card-info">
@@ -364,9 +384,17 @@
     </div>
 
     <div class="card">
-      <h2 class="section-title">&#127874; Faça sua Encomenda — Escolha suas Opções</h2>
+      <h2 class="section-title" id="tituloFormEncomendaCliente">&#127874; Faça sua Encomenda — Escolha suas Opções</h2>
       <div class="aviso-privacidade">
-        &#128274; <strong>Privacidade garantida:</strong> seus dados ficam apenas no seu recibo e seu rascunho fica salvo mesmo se você atualizar a página. Após o envio, a confeiteira confirma a disponibilidade da data e agenda aqui no aplicativo e no seu WhatsApp.
+        &#128274; <strong>Privacidade garantida:</strong> você visualiza apenas o cardápio e os seus próprios pedidos. Enquanto a confeiteira ainda não aceitou sua encomenda, você pode alterá-la ou cancelá-la aqui mesmo; após o aceite, alterações ou cancelamentos são feitos diretamente com ela no WhatsApp.
+      </div>
+
+      <div id="bannerEdicaoCliente" class="banner-edicao-cliente">
+        <div>
+          <strong>&#9998;&#65039; Editando seu pedido (ainda não aceito pela confeiteira)</strong><br>
+          <span id="textoBannerEdicaoCliente">Altere os itens, data ou dados abaixo e clique em "Salvar Alteração do Pedido".</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger" onclick="cancelarModoEdicaoCliente()">&#10005; Sair da Edição</button>
       </div>
 
       <form id="formPedidoCliente" onsubmit="enviarPedidoCliente(event)" oninput="salvarRascunhoCliente()">
@@ -560,8 +588,9 @@
           &#9203; Status: Aguardando Confirmação da Confeiteira — envie o pedido no WhatsApp abaixo para agilizar o aceite.
         </div>
         <div id="reciboClienteConteudo" class="recibo-fofo-box"></div>
+        <div id="reciboAcoesControleCliente" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
         <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:10px;">
-          &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+          &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Após o aceite da confeiteira, alterações ou cancelamentos devem ser solicitados diretamente no WhatsApp.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">&#128242; Enviar p/ Confeiteira</a>
@@ -1043,6 +1072,8 @@
     const ENDERECO_LOJA_RETIRADA = "Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE";
     const CHAVE_RASCUNHO_CLIENTE = "doceRascunhoCliente";
     const CHAVE_ULTIMO_PEDIDO_CLIENTE = "doceUltimoPedidoClienteId";
+    const CHAVE_MEUS_PEDIDOS_IDS = "doceMeusPedidosClienteIds";
+    const CHAVE_MEUS_PEDIDOS_CACHE = "doceMeusPedidosClienteCache";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
 
     const TAXAS_NUBANK_LINK_PADRAO = {
@@ -1112,6 +1143,8 @@
     if (!db.configNubank.taxas) db.configNubank.taxas = { ...TAXAS_NUBANK_LINK_PADRAO };
 
     let modoAdmin = false;
+    let pedidoClienteEmEdicaoId = null;
+    let meusPedidosClienteMap = new Map();
     let idsEncomendasConhecidos = new Set(Array.isArray(db.encomendas) ? db.encomendas.map(x => String(x.id)) : []);
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
@@ -1122,6 +1155,36 @@
     let deferredPromptPWA = null;
     let swRegistrationRef = null;
     let ingredientesTemp = [];
+
+    function carregarCacheMeusPedidosCliente() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CHAVE_MEUS_PEDIDOS_CACHE) || "[]");
+        if (Array.isArray(arr)) arr.forEach(p => { if (p && p.id) meusPedidosClienteMap.set(String(p.id), p); });
+      } catch (_) {}
+    }
+    carregarCacheMeusPedidosCliente();
+
+    function obterIdsMeusPedidosCliente() {
+      let ids = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CHAVE_MEUS_PEDIDOS_IDS) || "[]");
+        if (Array.isArray(parsed)) ids = parsed.map(String);
+      } catch (_) {}
+      const ultimo = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+      if (ultimo && !ids.includes(String(ultimo))) ids.push(String(ultimo));
+      return ids;
+    }
+
+    function registrarPedidoDoClienteLocal(pedido) {
+      if (!pedido || !pedido.id) return;
+      const idStr = String(pedido.id);
+      const ids = obterIdsMeusPedidosCliente();
+      if (!ids.includes(idStr)) ids.push(idStr);
+      localStorage.setItem(CHAVE_MEUS_PEDIDOS_IDS, JSON.stringify(ids));
+      localStorage.setItem(CHAVE_ULTIMO_PEDIDO_CLIENTE, idStr);
+      meusPedidosClienteMap.set(idStr, pedido);
+      localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
+    }
 
     function formatarMoeda(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function hojeISO() { return new Date().toISOString().split("T")[0]; }
@@ -1219,11 +1282,21 @@
     }
 
     function compromissoEstadoERP({ pularSyncNuvem = false, syncEncomenda = null, syncTarefasProd = null, removerEncomendaId = null, removerProdIds = null } = {}) {
-      localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+      if (modoAdmin) {
+        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+      } else {
+        const dbSeguroCliente = {
+          opcoesCardapio: db.opcoesCardapio,
+          datasBloqueadas: db.datasBloqueadas,
+          exibirBannerNovidade: db.exibirBannerNovidade,
+          configNubank: db.configNubank
+        };
+        localStorage.setItem("doceGastronomiaDB", JSON.stringify(dbSeguroCliente));
+      }
       atualizarTudo();
 
       if (pularSyncNuvem) return;
-      if (typeof window.sincronizarTudoERPFirestore === "function") window.sincronizarTudoERPFirestore();
+      if (modoAdmin && typeof window.sincronizarTudoERPFirestore === "function") window.sincronizarTudoERPFirestore();
       if (syncEncomenda && typeof window.sincronizarEncomendaFirestore === "function") window.sincronizarEncomendaFirestore(syncEncomenda);
       if (Array.isArray(syncTarefasProd) && syncTarefasProd.length && typeof window.sincronizarTarefasProducaoFirestore === "function") {
         window.sincronizarTarefasProducaoFirestore(syncTarefasProd);
@@ -1372,6 +1445,174 @@
       });
     }
 
+    function pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido) {
+      return Boolean(pedido) && pedido.status === "Aguardando Confirmação";
+    }
+
+    function iniciarEdicaoPedidoCliente(id) {
+      const pedido = meusPedidosClienteMap.get(String(id));
+      if (!pedido) return;
+      if (!pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido)) {
+        return alert("Este pedido já foi aceito pela confeiteira. Para alterar ou cancelar, fale diretamente com ela no WhatsApp.");
+      }
+
+      pedidoClienteEmEdicaoId = String(pedido.id);
+
+      document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
+        const idProd = String(inp.dataset.id);
+        if (pedido.itensQuantidades && pedido.itensQuantidades[idProd] !== undefined) {
+          inp.value = String(Math.max(0, parseInt(pedido.itensQuantidades[idProd], 10) || 0));
+        } else {
+          inp.value = "0";
+        }
+      });
+
+      if (pedido.personalizacao) {
+        if (pedido.personalizacao.massa) document.getElementById("cliMassa").value = pedido.personalizacao.massa;
+        if (pedido.personalizacao.recheio) document.getElementById("cliRecheio").value = pedido.personalizacao.recheio;
+        if (pedido.personalizacao.cobertura) document.getElementById("cliCobertura").value = pedido.personalizacao.cobertura;
+        document.getElementById("cliObs").value = pedido.personalizacao.obs || "";
+      }
+
+      document.getElementById("cliContato").value = pedido.contato || "";
+      document.getElementById("cliNome").value = pedido.cliente || "";
+      document.getElementById("cliModalidade").value = pedido.modalidade || "Retirada no Local";
+      alternarEnderecoUber();
+      if (precisaEnderecoEntrega(pedido.modalidade)) {
+        document.getElementById("cliEndereco").value = pedido.enderecoRaw || pedido.endereco || "";
+        document.getElementById("cliReferencia").value = pedido.referenciaRaw || "";
+      }
+      document.getElementById("cliDataEntrega").value = pedido.data || "";
+      document.getElementById("cliMeioPagamento").value = pedido.meioPagamento || "pix";
+      document.getElementById("cliTipoPagamento").value = pedido.tipoPagamento || "50_50";
+      if (pedido.parcelasCartao) document.getElementById("cliParcelasCartao").value = String(pedido.parcelasCartao);
+
+      recalcularEscolhaCliente();
+
+      const bannerEd = document.getElementById("bannerEdicaoCliente");
+      if (bannerEd) bannerEd.classList.add("ativo");
+      const tituloForm = document.getElementById("tituloFormEncomendaCliente");
+      if (tituloForm) tituloForm.innerHTML = "&#9998;&#65039; Alterar Minha Encomenda (Antes do Aceite)";
+      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
+      if (btnEnviar) btnEnviar.innerHTML = "&#128190; Salvar Alteração do Pedido";
+
+      document.getElementById("formPedidoCliente")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelarModoEdicaoCliente() {
+      pedidoClienteEmEdicaoId = null;
+      document.getElementById("bannerEdicaoCliente")?.classList.remove("ativo");
+      const tituloForm = document.getElementById("tituloFormEncomendaCliente");
+      if (tituloForm) tituloForm.innerHTML = "&#127874; Faça sua Encomenda — Escolha suas Opções";
+      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
+      if (btnEnviar) btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+    }
+
+    async function cancelarPedidoPeloCliente(id) {
+      const pedido = meusPedidosClienteMap.get(String(id));
+      if (!pedido) return;
+      if (!pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido)) {
+        return alert("Este pedido já foi aceito pela confeiteira e não pode ser cancelado por aqui. Clique em falar com a confeiteira no WhatsApp.");
+      }
+
+      if (!confirm(`Tem certeza que deseja cancelar seu pedido "${pedido.produto}"?`)) return;
+
+      if (pedidoClienteEmEdicaoId === String(id)) {
+        cancelarModoEdicaoCliente();
+        apagarCamposCliente();
+      }
+
+      pedido.status = "Cancelado pelo Cliente";
+      pedido.confirmadoPelaConfeiteira = false;
+      pedido.canceladoPeloClienteEm = new Date().toISOString();
+
+      registrarPedidoDoClienteLocal(pedido);
+      renderizarListaMeusPedidosCliente();
+      renderizarStatusPedidoCliente(pedido);
+
+      const idsTarefasVinculadas = Array.isArray(pedido.tarefasProducaoIds) && pedido.tarefasProducaoIds.length
+        ? pedido.tarefasProducaoIds
+        : [Number(pedido.id) + 1];
+
+      if (typeof window.sincronizarEncomendaFirestore === "function") {
+        await window.sincronizarEncomendaFirestore(pedido);
+      }
+      if (typeof window.removerTarefasProducaoPorEncomendaFirestore === "function") {
+        await window.removerTarefasProducaoPorEncomendaFirestore(pedido.id, idsTarefasVinculadas);
+      }
+
+      const dataEntStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+      const msgCancelZap = [
+        `${EMOJI.cupcake} *CANCELAMENTO DE PEDIDO • DOCE GASTRONOMIA*`,
+        `Olá! Informo que cancelei pelo aplicativo o meu pedido que ainda aguardava confirmação:`,
+        `• *Cliente:* ${pedido.cliente}`,
+        `• *Itens:* ${pedido.produto}`,
+        dataEntStr ? `• *Data/Hora:* ${dataEntStr}` : ""
+      ].filter(Boolean).join("\n");
+
+      if (confirm("Pedido cancelado com sucesso!\n\nDeseja enviar também um aviso rápido no WhatsApp da confeiteira?")) {
+        window.open(urlWhatsAppLoja(msgCancelZap), "_blank", "noopener");
+      }
+    }
+
+    function renderizarListaMeusPedidosCliente() {
+      const card = document.getElementById("cardMeusPedidosCliente");
+      const listaEl = document.getElementById("listaMeusPedidosCliente");
+      if (!card || !listaEl) return;
+
+      const pedidos = Array.from(meusPedidosClienteMap.values())
+        .filter(p => p && p.id)
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+
+      if (!pedidos.length) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      renderizarListaHTML(listaEl, pedidos, p => {
+        const podeAlterar = pedidoPodeSerEditadoOuCanceladoPeloCliente(p);
+        const cancelado = p.status === "Cancelado pelo Cliente" || p.status === "Recusado";
+        const aceito = !podeAlterar && !cancelado;
+        const dataEntStr = p.data ? new Date(p.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "-";
+        const classeItem = podeAlterar ? "aguardando" : (aceito ? "confirmado" : "recusado");
+        const badgeClass = podeAlterar ? "badge-aguardando" : (aceito ? "badge-entregue" : "badge-baixo");
+
+        const zapTratarDireto = urlWhatsAppLoja(
+          `Olá! Gostaria de falar sobre o meu pedido já confirmado (${p.produto} — ${dataEntStr}).`
+        );
+
+        let acoesHtml = "";
+        if (podeAlterar) {
+          acoesHtml = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-rosa" onclick="iniciarEdicaoPedidoCliente(${p.id})">&#9998;&#65039; Alterar Pedido</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="cancelarPedidoPeloCliente(${p.id})">&#10005; Cancelar Pedido</button>
+            </div>`;
+        } else if (aceito) {
+          acoesHtml = `
+            <div style="margin-top:8px;">
+              <small style="display:block; color:var(--marrom-claro); font-size:0.77rem; margin-bottom:5px;">
+                &#128274; Pedido já aceito pela confeiteira. Para alterar ou cancelar, fale diretamente com ela:
+              </small>
+              <a href="${zapTratarDireto}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a>
+            </div>`;
+        }
+
+        return `
+          <div class="meu-pedido-item ${classeItem}">
+            <div style="flex:1; min-width:210px;">
+              <span class="badge ${badgeClass}" style="margin-bottom:5px;">${p.status}</span>
+              <div style="font-weight:700; color:var(--marrom); font-size:0.93rem;">${p.produto}</div>
+              <div style="font-size:0.81rem; color:var(--marrom-claro); margin-top:3px;">
+                &#128197; ${dataEntStr} • <strong>${formatarMoeda(p.total)}</strong> • ${p.modalidade || "Retirada no Local"}
+              </div>
+              ${acoesHtml}
+            </div>
+          </div>`;
+      });
+    }
+
     function renderizarStatusPedidoCliente(pedido) {
       const card = document.getElementById("cardStatusPedidoCliente");
       if (!card) return;
@@ -1383,7 +1624,8 @@
 
       const chavePix = obterChavePixAtiva();
       const dataEntStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
-      const recusado = pedido.status === "Recusado";
+      const canceladoCliente = pedido.status === "Cancelado pelo Cliente";
+      const recusado = pedido.status === "Recusado" || canceladoCliente;
       const confirmado = !recusado && pedido.status && pedido.status !== "Aguardando Confirmação";
       const zapHref = urlWhatsAppLoja(`Olá! Quero falar sobre o meu pedido de ${pedido.cliente} (${pedido.produto}).`);
       const mod = pedido.modalidade || "Retirada no Local";
@@ -1395,7 +1637,20 @@
       card.classList.toggle("confirmado", Boolean(confirmado));
       card.classList.toggle("recusado", Boolean(recusado));
 
-      if (recusado) {
+      if (canceladoCliente) {
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-baixo" style="margin-bottom:6px;">&#10005; Cancelado por Você</span>
+              <h3 style="color:var(--perigo); font-size:1rem; margin-bottom:4px;">Este pedido foi cancelado antes da confirmação</h3>
+              <p style="font-size:0.84rem; color:var(--texto);">
+                <strong>${pedido.cliente}</strong> • ${pedido.produto}${dataEntStr ? ` (${dataEntStr})` : ""}<br>
+                Caso queira fazer uma nova encomenda, basta escolher os produtos abaixo.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
+          </div>`;
+      } else if (recusado) {
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
             <div>
@@ -1426,6 +1681,9 @@
                 &#128197; <strong>Data/Hora:</strong> ${dataEntStr} • <strong>Total:</strong> ${formatarMoeda(pedido.total)}${infoLocalRetirada}
               </p>
               ${infoPagamento}
+              <div style="margin-top:8px;">
+                <a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Alterar ou Cancelar (Falar c/ Confeiteira)</a>
+              </div>
             </div>
             <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
           </div>`;
@@ -1437,23 +1695,41 @@
               <h3 style="color:#92400E; font-size:0.96rem; margin-bottom:4px;">Pedido recebido! Aguardando confirmação da confeiteira &#127874;</h3>
               <p style="font-size:0.83rem; color:var(--texto);">
                 <strong>${pedido.cliente}</strong> • ${pedido.produto} (${dataEntStr})${infoLocalRetirada}<br>
-                Assim que a confeiteira confirmar, esta tela será atualizada automaticamente e você receberá o aviso no WhatsApp.
+                Enquanto não for aceito, você pode alterar ou cancelar abaixo:
               </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn btn-sm btn-rosa" onclick="iniciarEdicaoPedidoCliente(${pedido.id})">&#9998;&#65039; Alterar Pedido</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="cancelarPedidoPeloCliente(${pedido.id})">&#10005; Cancelar Pedido</button>
+              </div>
             </div>
           </div>`;
       }
 
       const bannerRecibo = document.getElementById("reciboBannerStatusCliente");
+      const acoesReciboControle = document.getElementById("reciboAcoesControleCliente");
       if (bannerRecibo) {
-        if (recusado) {
+        if (canceladoCliente) {
+          bannerRecibo.style.cssText = "background:#FFEBEE;border:1px solid #C62828;color:#C62828;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
+          bannerRecibo.innerHTML = `&#10005; Status: <strong>Cancelado pelo Cliente</strong> antes da confirmação.`;
+          if (acoesReciboControle) acoesReciboControle.innerHTML = "";
+        } else if (recusado) {
           bannerRecibo.style.cssText = "background:#FFEBEE;border:1px solid #C62828;color:#C62828;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
           bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — entrega e retirada de terça a sábado, das 9h às 17h.`;
+          if (acoesReciboControle) acoesReciboControle.innerHTML = "";
         } else if (confirmado) {
           bannerRecibo.style.cssText = "background:#E8F5E9;border:1px solid #2E7D32;color:#1B5E20;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
           bannerRecibo.innerHTML = `&#9989; Status: <strong>${pedido.status} pela Confeiteira!</strong> Sua encomenda está garantida na agenda.`;
+          if (acoesReciboControle) {
+            acoesReciboControle.innerHTML = `<a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Alterar ou Cancelar (Falar com a Confeiteira)</a>`;
+          }
         } else {
           bannerRecibo.style.cssText = "background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
-          bannerRecibo.innerHTML = `&#9203; Status: Aguardando Confirmação da Confeiteira — envie o pedido no WhatsApp abaixo para agilizar o aceite.`;
+          bannerRecibo.innerHTML = `&#9203; Status: Aguardando Confirmação da Confeiteira — você ainda pode alterar ou cancelar este pedido.`;
+          if (acoesReciboControle) {
+            acoesReciboControle.innerHTML = `
+              <button type="button" class="btn btn-sm btn-rosa" onclick="iniciarEdicaoPedidoCliente(${pedido.id})">&#9998;&#65039; Alterar Pedido</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="cancelarPedidoPeloCliente(${pedido.id})">&#10005; Cancelar Pedido</button>`;
+          }
         }
       }
     }
@@ -1515,6 +1791,7 @@
     }
 
     function apagarCamposCliente() {
+      if (pedidoClienteEmEdicaoId) cancelarModoEdicaoCliente();
       document.getElementById("formPedidoCliente")?.reset();
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => { inp.value = "0"; });
       document.getElementById("cliDataEntrega")?.classList.remove("campo-invalido");
@@ -1800,7 +2077,7 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; acionarRecargaAtualizacao(); } });
       navigator.serviceWorker.addEventListener("message", event => { if (event.data?.type === "APP_UPDATED") acionarRecargaAtualizacao(); });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261216_21").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=20261216_22").then(reg => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -1818,6 +2095,8 @@
           }
           if (modoAdmin && typeof window.reiniciarListenersNuvemSeNecessario === "function") {
             window.reiniciarListenersNuvemSeNecessario();
+          } else if (!modoAdmin && typeof window.observarMeusPedidosClienteFirestore === "function") {
+            window.observarMeusPedidosClienteFirestore();
           }
         }
       });
@@ -1847,8 +2126,12 @@
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace(".", ",")}%: ${formatarMoeda(sim.totalComTaxa)})` : "");
       }
 
+      const tituloCabecalho = dados.ehEdicao
+        ? `${EMOJI.cupcake} *PEDIDO ALTERADO PELO CLIENTE • DOCE GASTRONOMIA* ${EMOJI.brilho}`
+        : `${EMOJI.cupcake} *NOVO PEDIDO • DOCE GASTRONOMIA* ${EMOJI.brilho}`;
+
       return [
-        `${EMOJI.cupcake} *NOVO PEDIDO • DOCE GASTRONOMIA* ${EMOJI.brilho}`,
+        tituloCabecalho,
         `${EMOJI.ampulheta} _Status: Aguardando sua confirmação_`,
         LINHA_TOPO,
         `${EMOJI.pessoa} *DADOS DO CLIENTE*`,
@@ -2026,6 +2309,7 @@
       const dataEntStr = dataEntVal ? formatarDataSimples(dataEntVal) : "Data da entrega";
       const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
       const alertaBox = document.getElementById("alertaPrazoBox");
+      const rotuloBotaoPadrao = pedidoClienteEmEdicaoId ? "&#128190; Salvar Alteração do Pedido" : "&#10003; Enviar Pedido";
 
       if (dataEntVal) {
         const validacaoHorario = validarDisponibilidadeHorarioLoja(dataEntVal);
@@ -2069,7 +2353,7 @@
             btnEnviar.disabled = false;
             btnEnviar.style.opacity = "1";
             btnEnviar.style.cursor = "pointer";
-            btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+            btnEnviar.innerHTML = rotuloBotaoPadrao;
           }
         } else {
           inputDataEnt?.classList.remove("campo-invalido");
@@ -2079,7 +2363,7 @@
             btnEnviar.disabled = false;
             btnEnviar.style.opacity = "1";
             btnEnviar.style.cursor = "pointer";
-            btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+            btnEnviar.innerHTML = rotuloBotaoPadrao;
           }
         }
       } else {
@@ -2090,7 +2374,7 @@
           btnEnviar.disabled = false;
           btnEnviar.style.opacity = "1";
           btnEnviar.style.cursor = "pointer";
-          btnEnviar.innerHTML = "&#10003; Enviar Pedido";
+          btnEnviar.innerHTML = rotuloBotaoPadrao;
         }
       }
 
@@ -2194,13 +2478,14 @@
     function buscarClienteCRM() {
       const foneAtual = normalizarFoneBR(document.getElementById("cliContato").value);
       if (foneAtual.length < 10) return;
-      const anterior = db.encomendas.slice().reverse().find(e => normalizarFoneBR(e.contato) === foneAtual);
+      const meusPedidosLista = Array.from(meusPedidosClienteMap.values());
+      const anterior = meusPedidosLista.slice().reverse().find(e => normalizarFoneBR(e.contato) === foneAtual);
       if (!anterior) return;
       if (!document.getElementById("cliNome").value.trim() && anterior.cliente) document.getElementById("cliNome").value = anterior.cliente;
       if (precisaEnderecoEntrega(anterior.modalidade) && anterior.endereco && !anterior.endereco.includes("Rua da Macaíba")) {
         document.getElementById("cliModalidade").value = anterior.modalidade;
         alternarEnderecoUber();
-        if (!document.getElementById("cliEndereco").value.trim()) document.getElementById("cliEndereco").value = anterior.endereco;
+        if (!document.getElementById("cliEndereco").value.trim()) document.getElementById("cliEndereco").value = anterior.enderecoRaw || anterior.endereco;
       }
     }
 
@@ -2239,6 +2524,13 @@
     function desativarInterfaceAdmin() {
       modoAdmin = false;
       sessionStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
+      db.encomendas = [];
+      db.producao = [];
+      db.insumos = [];
+      db.compras = [];
+      db.receitas = [];
+      db.financeiro = [];
+
       document.getElementById("areaAdminWrapper").style.display = "none";
       document.getElementById("bottomScrollBar").classList.remove("ativo");
       document.getElementById("telaClienteWrapper").style.display = "block";
@@ -2248,7 +2540,8 @@
       document.getElementById("btnToggleAdmin").innerText = "Área da Confeiteira";
       document.querySelectorAll(".admin-only").forEach(el => { el.style.display = "none"; });
       restaurarRascunhoCliente();
-      if (typeof window.observarUltimoPedidoClienteFirestore === "function") window.observarUltimoPedidoClienteFirestore();
+      renderizarListaMeusPedidosCliente();
+      if (typeof window.observarMeusPedidosClienteFirestore === "function") window.observarMeusPedidosClienteFirestore();
     }
 
     function abrirModalLoginConfeiteira() {
@@ -2318,12 +2611,17 @@
       e.preventDefault();
       const chavePix = obterChavePixAtiva();
       const escolhidos = [];
+      const itensQuantidades = {};
       let total = 0;
 
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
         const qtd = Math.max(0, parseInt(inp.value, 10) || 0);
         const op = db.opcoesCardapio.find(x => x.id === Number(inp.dataset.id) && x.ativo !== false);
-        if (op && qtd > 0) { escolhidos.push(`${qtd}x ${op.nome}`); total += op.preco * qtd; }
+        if (op && qtd > 0) {
+          escolhidos.push(`${qtd}x ${op.nome}`);
+          itensQuantidades[String(op.id)] = qtd;
+          total += op.preco * qtd;
+        }
       });
 
       if (!escolhidos.length) return alert("Por favor, selecione a quantidade de pelo menos 1 opção.");
@@ -2345,10 +2643,18 @@
         if (!refRaw) return alert("Informe o ponto de referência ou quem recebe a entrega."), document.getElementById("cliReferencia").focus();
       }
 
-      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
-      if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerHTML = "&#9203; Enviando Pedido..."; }
+      const ehEdicao = Boolean(pedidoClienteEmEdicaoId);
+      const pedidoAnterior = ehEdicao ? meusPedidosClienteMap.get(String(pedidoClienteEmEdicaoId)) : null;
 
-      const id = Date.now();
+      if (ehEdicao && pedidoAnterior && !pedidoPodeSerEditadoOuCanceladoPeloCliente(pedidoAnterior)) {
+        cancelarModoEdicaoCliente();
+        return alert("Este pedido acabou de ser aceito pela confeiteira e não pode mais ser alterado por aqui. Fale diretamente com ela no WhatsApp.");
+      }
+
+      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
+      if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerHTML = ehEdicao ? "&#9203; Salvando Alteração..." : "&#9203; Enviando Pedido..."; }
+
+      const id = ehEdicao && pedidoAnterior ? Number(pedidoAnterior.id) : Date.now();
       const cliente = document.getElementById("cliNome").value.trim();
       const contato = document.getElementById("cliContato").value.trim();
       const endereco = precisaEnderecoEntrega(modalidade) ? `${enderecoRaw} (${refRaw})` : ENDERECO_LOJA_RETIRADA;
@@ -2362,26 +2668,19 @@
       const baseCartao = sinal > 0 ? sinal : total;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(baseCartao, parcelasCartao) : null;
 
+      const massaSel = document.getElementById("cliMassa").value;
+      const recheioSel = document.getElementById("cliRecheio").value;
+      const coberturaSel = document.getElementById("cliCobertura").value;
+      const obsDigitada = document.getElementById("cliObs").value.trim();
+
       const detalhesPers = [
-        document.getElementById("cliMassa").value !== "Não se aplica" ? `Massa: ${document.getElementById("cliMassa").value}` : "",
-        document.getElementById("cliRecheio").value !== "Não se aplica" ? `Recheio: ${document.getElementById("cliRecheio").value}` : "",
-        document.getElementById("cliCobertura").value !== "Padrão da Receita" ? `Cobertura: ${document.getElementById("cliCobertura").value}` : "",
-        document.getElementById("cliObs").value.trim()
+        massaSel !== "Não se aplica" ? `Massa: ${massaSel}` : "",
+        recheioSel !== "Não se aplica" ? `Recheio: ${recheioSel}` : "",
+        coberturaSel !== "Padrão da Receita" ? `Cobertura: ${coberturaSel}` : "",
+        obsDigitada
       ].filter(Boolean).join(" • ");
 
       const produto = escolhidos.join(", ") + (detalhesPers ? ` [${detalhesPers}]` : "");
-      const novaEncomenda = {
-        id, cliente, contato, modalidade, endereco, data, dataPagamento, meioPagamento, parcelasCartao,
-        taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
-        totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
-        linkNubank: "", tipoPagamento, produto, total, sinal,
-        sinalConfirmado: false, confirmadoPelaConfeiteira: false, obsInterna: "",
-        checklist: [false, false, false, false], status: "Aguardando Confirmação"
-      };
-
-      idsEncomendasConhecidos.add(String(id));
-      db.encomendas.push(novaEncomenda);
-      localStorage.setItem(CHAVE_ULTIMO_PEDIDO_CLIENTE, String(id));
 
       const processosPedido = [];
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
@@ -2405,10 +2704,32 @@
           titulo: `${EMOJI.ferramenta} ${procLabel} — ${cliente}`, prazo: prazoBase, obs: obsBase, receitaId: null, etapa: "afazer"
         }))
       ];
-      db.producao.push(...novasTarefasProducao);
+
+      const novaEncomenda = {
+        id, cliente, contato, modalidade, endereco,
+        enderecoRaw: precisaEnderecoEntrega(modalidade) ? enderecoRaw : "",
+        referenciaRaw: precisaEnderecoEntrega(modalidade) ? refRaw : "",
+        itensQuantidades,
+        personalizacao: { massa: massaSel, recheio: recheioSel, cobertura: coberturaSel, obs: obsDigitada },
+        tarefasProducaoIds: novasTarefasProducao.map(t => t.id),
+        data, dataPagamento, meioPagamento, parcelasCartao,
+        taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
+        totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
+        linkNubank: "", tipoPagamento, produto, total, sinal,
+        sinalConfirmado: false, confirmadoPelaConfeiteira: false, obsInterna: "",
+        checklist: [false, false, false, false], status: "Aguardando Confirmação"
+      };
+
+      if (ehEdicao && pedidoAnterior && Array.isArray(pedidoAnterior.tarefasProducaoIds) && typeof window.removerTarefasProducaoPorEncomendaFirestore === "function") {
+        await window.removerTarefasProducaoPorEncomendaFirestore(id, pedidoAnterior.tarefasProducaoIds);
+      }
+
+      idsEncomendasConhecidos.add(String(id));
+      registrarPedidoDoClienteLocal(novaEncomenda);
 
       compromissoEstadoERP({ pularSyncNuvem: true, syncEncomenda: novaEncomenda, syncTarefasProd: novasTarefasProducao });
-      if (typeof window.observarUltimoPedidoClienteFirestore === "function") window.observarUltimoPedidoClienteFirestore();
+      if (typeof window.observarMeusPedidosClienteFirestore === "function") window.observarMeusPedidosClienteFirestore();
+      renderizarListaMeusPedidosCliente();
       renderizarStatusPedidoCliente(novaEncomenda);
 
       const dataPagStr = formatarDataSimples(dataPagamento);
@@ -2444,7 +2765,7 @@
       });
 
       const mensagemConfeiteira = montarMensagemConfeiteira({
-        cliente, contato, modalidade, endereco, meioPagamento, parcelasCartao, baseCartao,
+        ehEdicao, cliente, contato, modalidade, endereco, meioPagamento, parcelasCartao, baseCartao,
         dataEntStr, produto, total, processos: processosPedido
       });
 
@@ -2454,6 +2775,7 @@
       const boxRecibo = document.getElementById("boxReciboCliente");
       boxRecibo.classList.add("ativo");
 
+      cancelarModoEdicaoCliente();
       e.target.reset();
       localStorage.removeItem(CHAVE_RASCUNHO_CLIENTE);
       alternarEnderecoUber();
@@ -2597,6 +2919,9 @@
     function confirmarPedidoPelaConfeiteira(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc) return;
+      if (enc.status === "Cancelado pelo Cliente") {
+        return alert("Este pedido foi cancelado pelo próprio cliente antes da confirmação.");
+      }
       enc.status = "Confirmado";
       enc.confirmadoPelaConfeiteira = true;
       enc.confirmadoEm = new Date().toISOString();
@@ -2615,7 +2940,7 @@
       enc.recusadoEm = new Date().toISOString();
       const tarefasVinculadas = db.producao.filter(p => String(p.encomendaId) === String(id));
       db.producao = db.producao.filter(p => String(p.encomendaId) !== String(id));
-      compromissoEstadoERP({ syncEncomenda: enc, removerEncomendaId: id, removerProdIds: tarefasVinculadas.map(t => t.id) });
+      compromissoEstadoERP({ syncEncomenda: enc, removerProdIds: tarefasVinculadas.map(t => t.id) });
       const foneCliente = normalizarFoneBR(enc.contato);
       if (foneCliente) window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${encodeURIComponent(montarMensagemRecusaParaCliente(enc))}`, "_blank", "noopener");
     }
@@ -2780,6 +3105,9 @@
       let encAtualizado = null;
       if (item.encomendaId) {
         const enc = db.encomendas.find(e => String(e.id) === String(item.encomendaId));
+        if (enc && enc.status === "Cancelado pelo Cliente") {
+          return alert("Este pedido foi cancelado pelo cliente.");
+        }
         if (enc && enc.status === "Aguardando Confirmação") {
           if (!confirm(`O pedido de "${enc.cliente}" ainda está Aguardando Confirmação.\n\nDeseja confirmar o pedido agora e iniciar a produção?`)) return;
           enc.status = "Confirmado";
@@ -2907,8 +3235,11 @@
       configurarLinksRodapeLoja();
       atualizarExibicaoBannerNovidade();
       renderizarCatalogoCliente();
+      renderizarListaMeusPedidosCliente();
       renderizarConfigTaxasNubankAdmin();
-      if (rascunhoAtual) restaurarRascunhoCliente();
+      if (rascunhoAtual && !modoAdmin) restaurarRascunhoCliente();
+
+      if (!modoAdmin) return;
 
       renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
         const ativo = op.ativo !== false;
@@ -2937,7 +3268,7 @@
       const saidas = db.financeiro.filter(f => f.tipo === "saida").reduce((a, b) => a + b.valor, 0);
       document.getElementById("dashSaldo").innerText = formatarMoeda(entradas - saidas);
 
-      const ativas = db.encomendas.filter(e => e.status !== "Entregue" && e.status !== "Recusado");
+      const ativas = db.encomendas.filter(e => e.status !== "Entregue" && e.status !== "Recusado" && e.status !== "Cancelado pelo Cliente");
       const aguardandoConfCount = ativas.filter(e => e.status === "Aguardando Confirmação").length;
       document.getElementById("dashEncomendas").innerText = ativas.length;
       const elSubAguardando = document.getElementById("dashSubAguardando");
@@ -2962,9 +3293,9 @@
       renderizarListaHTML("listaEncomendas", encomendasOrdenadas, e => {
         const falta = Math.max(0, e.total - e.sinal);
         const aguardandoConf = e.status === "Aguardando Confirmação";
-        const recusado = e.status === "Recusado";
+        const canceladoOuRecusado = e.status === "Recusado" || e.status === "Cancelado pelo Cliente";
         const badgeMap = {
-          "Aguardando Confirmação": "badge-aguardando", "Recusado": "badge-baixo",
+          "Aguardando Confirmação": "badge-aguardando", "Recusado": "badge-baixo", "Cancelado pelo Cliente": "badge-baixo",
           "Confirmado": "badge-confirmado", "Em Produção": "badge-producao",
           "Pronto": "badge-pronto", "Entregue": "badge-entregue"
         };
@@ -3024,16 +3355,16 @@
               ${aguardandoConf
                 ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>
                    <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar Zap</button>`
-                : (recusado && foneCliente
+                : (e.status === "Recusado" && foneCliente
                     ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusaZap}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128242; Reenviar Aviso Recusa</a>`
-                    : (foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.check} Avisar Confirmação</a>` : ""))}
-              ${mod === "Entrega via Uber" ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${encodeURIComponent(e.endereco || "")}'))">&#128661; Abrir App Uber</button>` : ""}
+                    : (!canceladoOuRecusado && foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.check} Avisar Confirmação</a>` : ""))}
+              ${mod === "Entrega via Uber" && !canceladoOuRecusado ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${encodeURIComponent(e.endereco || "")}'))">&#128661; Abrir App Uber</button>` : ""}
               <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
-              ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI.cartao} Enviar Link</a>` : ""}
+              ${foneCliente && e.linkNubank && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLink}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI.cartao} Enviar Link</a>` : ""}
               ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI.recibo} Recibo</a>` : ""}
-              ${foneCliente && falta > 0 && !recusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI.sino} Lembrete</a>` : ""}
-              ${!e.sinalConfirmado && e.total > 0 && !recusado ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ""}
-              ${e.status !== "Entregue" && !recusado ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI.check} Quitar/Entregar</button>` : ""}
+              ${foneCliente && falta > 0 && !canceladoOuRecusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI.sino} Lembrete</a>` : ""}
+              ${!e.sinalConfirmado && e.total > 0 && !canceladoOuRecusado ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ""}
+              ${e.status !== "Entregue" && !canceladoOuRecusado ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI.check} Quitar/Entregar</button>` : ""}
               <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
             </td>
           </tr>`;
@@ -3082,306 +3413,344 @@
 
       document.getElementById("recSelectInsumo").innerHTML = db.insumos.map(i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco)} / ${i.qtdEmb}${i.unidade})</option>`).join("");
       renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `<tr><td><strong>${r.nome}</strong></td><td>${r.rendimento} un.</td><td>${formatarMoeda(r.custoTotal)}</td><td><strong>${formatarMoeda(r.precoSugerido)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td></tr>`);
-      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().sort((a, b) => new Date(b.data) - new Date(a.data)), f => `<tr><td>${new Date(f.data + "T12:00:00").toLocaleDateString("pt-BR")}</td><td>${f.desc}</td><td>${f.tipo === "entrada" ? "Entrada" : "Saída"}</td><td><strong>${formatarMoeda(f.valor)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td></tr>`);
+      renderizarListaHTML("listaFinanceiro", db.financeiro.slice().sort((a, b) => new Date(b.data) - new Date(a.data)), f => `<tr><td>${new Date(f.data + "T12:00:00").toLocaleDateString("pt-BR")}</td><td>${f.desc}</td><td><span class="badge ${f.tipo === "entrada" ? "badge-entregue" : "badge-baixo"}">${f.tipo === "entrada" ? "Entrada" : "Saída"}</span></td><td style="font-weight:700; color:${f.tipo === "entrada" ? "var(--sucesso)" : "var(--perigo)"}">${f.tipo === "entrada" ? "+" : "-"} ${formatarMoeda(f.valor)}</td><td><button class="btn btn-sm btn-danger" onclick="excluirLancamento(${f.id})">✕</button></td></tr>`);
     }
 
     function exportarDados() {
       const a = document.createElement("a");
-      a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-      a.download = `backup-doce-gastronomia-${hojeISO()}.json`;
-      document.body.appendChild(a); a.click(); a.remove();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = `backup-doce-gastronomia-${hojeISO()}.json`; a.click();
     }
 
     function importarDados(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = e => {
         try {
-          db = JSON.parse(ev.target.result);
-          if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
-          if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
-          if (!db.configNubank || !db.configNubank.taxas) db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
-          if (!db.configNubank.chavePix) db.configNubank.chavePix = CHAVE_PIX_DOCE_PADRAO;
-          popularOpcoesParcelasCliente();
+          db = JSON.parse(e.target.result);
           compromissoEstadoERP();
-          if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
-          alert("Dados restaurados e sincronizados na nuvem com sucesso!");
-        } catch (_) { alert("Arquivo de backup inválido."); }
+          alert("Backup restaurado e sincronizado na nuvem com sucesso!");
+        } catch { alert("Arquivo inválido."); }
       };
       reader.readAsText(file);
     }
 
     document.getElementById("finData").value = hojeISO();
-    popularOpcoesParcelasCliente();
     inicializarFormatacaoMoedaCampos();
-    inicializarCardInstalacao();
-    atualizarTudo();
+    popularOpcoesParcelasCliente();
+    atualizarElementosChavePix();
+    configurarLinksRodapeLoja();
+    atualizarExibicaoBannerNovidade();
+    renderizarCatalogoCliente();
     restaurarRascunhoCliente();
+    renderizarListaMeusPedidosCliente();
     alternarEnderecoUber();
-    atualizarParcelasAutomaticas();
-    const sessaoSalvaConfeiteira = sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA);
-    if (sessaoSalvaConfeiteira) ativarInterfaceAdmin(sessaoSalvaConfeiteira === "1" ? "Confeiteira" : sessaoSalvaConfeiteira);
+    recalcularEscolhaCliente();
+    inicializarCardInstalacao();
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
-      authDomain: "doce-gastronomia-2ce46.firebaseapp.com",
-      projectId: "doce-gastronomia-2ce46",
-      storageBucket: "doce-gastronomia-2ce46.firebasestorage.app",
-      messagingSenderId: "453882705937",
-      appId: "1:453882705937:web:8ae3aaa51a1406cb8b19b0",
-      measurementId: "G-E24Q73C2LW"
+      apiKey: "SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (_) {}
-
     const auth = getAuth(app);
-    const firestoreDB = getFirestore(app);
-    const encomendasCol = collection(firestoreDB, "encomendas");
-    const producaoCol = collection(firestoreDB, "producao");
-    const catalogoDocRef = doc(firestoreDB, "catalogo", "cardapio_atual");
-    const erpEstadoDocRef = doc(firestoreDB, "erp_confeitaria", "estado_geral");
+    const firestore = getFirestore(app);
+    const EMAILS_LIBERADOS = ["belgleiner@gmail.com", "docegastronomia3@gmail.com"];
 
-    let unsubscribeEncomendas = null, unsubscribeProducao = null, unsubscribeERP = null, unsubscribeUltimoPedidoCliente = null;
-    let usuarioAutorizadoAtual = null, authStateInicialResolvido = false, aplicandoSnapshotNuvem = false;
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+    enableIndexedDbPersistence(firestore).catch(() => {});
 
-    function emailEhAutorizado(email) {
-      return Boolean(email) && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(String(email).trim().toLowerCase());
+    let unsubEncomendasAdmin = null;
+    let unsubProducaoAdmin = null;
+    let unsubEstadoGeralAdmin = null;
+    let unsubCatalogoPublico = null;
+    let unsubsMeusPedidosCliente = new Map();
+
+    function ehUsuarioAutorizado(user) {
+      return Boolean(user?.email && EMAILS_LIBERADOS.includes(user.email.toLowerCase()));
     }
 
-    function escutarColecaoOrdenada(colRef, aplicarLista, labelLog) {
-      return onSnapshot(colRef, snap => {
-        const lista = [];
-        snap.forEach(d => { const data = d.data(); if (data && data.id) lista.push(data); });
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-        aplicarLista(lista);
-      }, err => {
-        console.warn(`Firestore ${labelLog} onSnapshot erro:`, err);
-        atualizarStatusNuvemPill(false, "&#9888;&#65039; Sem Permissão/Rede");
+    function iniciarListenerCatalogoPublico() {
+      if (unsubCatalogoPublico) unsubCatalogoPublico();
+      unsubCatalogoPublico = onSnapshot(doc(firestore, "doce_gastronomia_public", "catalogo"), snap => {
+        if (!snap.exists()) return;
+        const dados = snap.data();
+        if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
+        if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+        if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+        if (dados.configNubank) {
+          db.configNubank = dados.configNubank;
+          popularOpcoesParcelasCliente();
+        }
+        compromissoEstadoERP({ pularSyncNuvem: true });
       });
     }
 
-    window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
+    window.observarMeusPedidosClienteFirestore = () => {
+      if (modoAdmin) return;
+      const meusIds = obterIdsMeusPedidosCliente();
 
-    window.observarUltimoPedidoClienteFirestore = () => {
-      unsubscribeUltimoPedidoCliente?.();
-      unsubscribeUltimoPedidoCliente = null;
-      const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
-      if (!ultimoId) return renderizarStatusPedidoCliente(null);
-      const localPedido = Array.isArray(db.encomendas) ? db.encomendas.find(x => String(x.id) === String(ultimoId)) : null;
-      if (localPedido) renderizarStatusPedidoCliente(localPedido);
+      Array.from(unsubsMeusPedidosCliente.keys()).forEach(idExistente => {
+        if (!meusIds.includes(idExistente)) {
+          const fnUnsub = unsubsMeusPedidosCliente.get(idExistente);
+          if (typeof fnUnsub === "function") fnUnsub();
+          unsubsMeusPedidosCliente.delete(idExistente);
+        }
+      });
 
-      unsubscribeUltimoPedidoCliente = onSnapshot(doc(firestoreDB, "encomendas", String(ultimoId)), docSnap => {
-        if (!docSnap.exists()) return;
-        const dadosPedido = docSnap.data();
-        if (!dadosPedido?.id) return;
-        const idx = db.encomendas.findIndex(x => String(x.id) === String(dadosPedido.id));
-        if (idx >= 0) db.encomendas[idx] = dadosPedido; else db.encomendas.push(dadosPedido);
-        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-        renderizarStatusPedidoCliente(dadosPedido);
-      }, err => console.warn("Aguardando permissão de leitura individual do pedido:", err));
+      meusIds.forEach(pedidoId => {
+        if (unsubsMeusPedidosCliente.has(pedidoId)) return;
+        const unsub = onSnapshot(doc(firestore, "doce_encomendas", String(pedidoId)), snap => {
+          if (!snap.exists()) {
+            meusPedidosClienteMap.delete(String(pedidoId));
+            localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
+            renderizarListaMeusPedidosCliente();
+            return;
+          }
+          const dadosPedido = snap.data();
+          registrarPedidoDoClienteLocal(dadosPedido);
+          renderizarListaMeusPedidosCliente();
+
+          const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+          if (String(ultimoId) === String(pedidoId)) {
+            renderizarStatusPedidoCliente(dadosPedido);
+          }
+        });
+        unsubsMeusPedidosCliente.set(String(pedidoId), unsub);
+      });
     };
 
-    function iniciarListenersNuvemAutorizados() {
-      if (!unsubscribeEncomendas) {
-        unsubscribeEncomendas = escutarColecaoOrdenada(encomendasCol, lista => {
-          db.encomendas = lista;
-          localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-          processarSnapshotEncomendasNuvem(lista);
-          if (typeof atualizarTudo === "function") atualizarTudo();
-        }, "encomendas");
-      }
-      if (!unsubscribeProducao) {
-        unsubscribeProducao = escutarColecaoOrdenada(producaoCol, lista => {
-          db.producao = lista;
-          localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-          if (typeof atualizarTudo === "function") atualizarTudo();
-        }, "producao");
-      }
-      if (!unsubscribeERP) {
-        unsubscribeERP = onSnapshot(erpEstadoDocRef, docSnap => {
-          if (!docSnap.exists()) return window.sincronizarTudoERPFirestore();
-          const dados = docSnap.data() || {};
-          aplicandoSnapshotNuvem = true;
-          try {
+    function pararListenersClientePrivado() {
+      unsubsMeusPedidosCliente.forEach(fn => { if (typeof fn === "function") fn(); });
+      unsubsMeusPedidosCliente.clear();
+    }
+
+    function iniciarListenersAdminRealtime() {
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
+      pararListenersClientePrivado();
+      pararListenersAdminRealtime();
+      atualizarStatusNuvemPill(true, "&#9729;&#65039; Sincronizando...");
+
+      unsubEstadoGeralAdmin = onSnapshot(doc(firestore, "doce_gastronomia", "erp_estado"), snap => {
+        if (!snap.exists()) return;
+        const dados = snap.data();
+        if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length > 0) db.opcoesCardapio = dados.opcoesCardapio;
+        if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
+        if (Array.isArray(dados.compras)) db.compras = dados.compras;
+        if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
+        if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
+        if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+        if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
+        if (dados.configNubank) {
+          db.configNubank = dados.configNubank;
+          popularOpcoesParcelasCliente();
+        }
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Modo Offline"));
+
+      unsubEncomendasAdmin = onSnapshot(collection(firestore, "doce_encomendas"), snapshot => {
+        const lista = [];
+        snapshot.forEach(docSnap => lista.push(docSnap.data()));
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        processarSnapshotEncomendasNuvem(lista);
+        db.encomendas = lista;
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      }, () => atualizarStatusNuvemPill(false, "&#9888;&#65039; Reconectando..."));
+
+      unsubProducaoAdmin = onSnapshot(collection(firestore, "doce_producao"), snapshot => {
+        const listaProd = [];
+        snapshot.forEach(docSnap => listaProd.push(docSnap.data()));
+        listaProd.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.producao = listaProd;
+        compromissoEstadoERP({ pularSyncNuvem: true });
+      });
+    }
+
+    function pararListenersAdminRealtime() {
+      if (unsubEstadoGeralAdmin) { unsubEstadoGeralAdmin(); unsubEstadoGeralAdmin = null; }
+      if (unsubEncomendasAdmin) { unsubEncomendasAdmin(); unsubEncomendasAdmin = null; }
+      if (unsubProducaoAdmin) { unsubProducaoAdmin(); unsubProducaoAdmin = null; }
+    }
+
+    window.reiniciarListenersNuvemSeNecessario = () => {
+      if (ehUsuarioAutorizado(auth.currentUser)) iniciarListenersAdminRealtime();
+    };
+
+    window.forcarSincronizacaoManualNuvem = async () => {
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
+      atualizarStatusNuvemPill(true, "&#128260; Atualizando...");
+      try {
+        const [snapEnc, snapProd, snapEstado] = await Promise.all([
+          getDocs(collection(firestore, "doce_encomendas")),
+          getDocs(collection(firestore, "doce_producao")),
+          getDocs(collection(firestore, "doce_gastronomia"))
+        ]);
+        const listaEnc = [];
+        snapEnc.forEach(d => listaEnc.push(d.data()));
+        listaEnc.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        processarSnapshotEncomendasNuvem(listaEnc);
+        db.encomendas = listaEnc;
+
+        const listaProd = [];
+        snapProd.forEach(d => listaProd.push(d.data()));
+        listaProd.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.producao = listaProd;
+
+        snapEstado.forEach(d => {
+          if (d.id === "erp_estado") {
+            const dados = d.data();
+            if (Array.isArray(dados.opcoesCardapio) && dados.opcoesCardapio.length) db.opcoesCardapio = dados.opcoesCardapio;
             if (Array.isArray(dados.insumos)) db.insumos = dados.insumos;
             if (Array.isArray(dados.compras)) db.compras = dados.compras;
             if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
             if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
             if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
             if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
-            if (dados.configNubank && typeof dados.configNubank === "object") {
-              db.configNubank = { chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO, repassarTaxa: dados.configNubank.repassarTaxa !== false, taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO } };
-            }
-            localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-            if (typeof popularOpcoesParcelasCliente === "function") popularOpcoesParcelasCliente();
-            if (typeof atualizarTudo === "function") atualizarTudo();
-          } finally { aplicandoSnapshotNuvem = false; }
-        }, err => console.warn("Firestore ERP onSnapshot bloqueado:", err));
-      }
-    }
+            if (dados.configNubank) db.configNubank = dados.configNubank;
+          }
+        });
 
-    function pararListenersNuvem() {
-      [unsubscribeEncomendas, unsubscribeProducao, unsubscribeERP].forEach(fn => fn?.());
-      unsubscribeEncomendas = unsubscribeProducao = unsubscribeERP = null;
-    }
-
-    window.reiniciarListenersNuvemSeNecessario = () => {
-      if (usuarioAutorizadoAtual && emailEhAutorizado(usuarioAutorizadoAtual.email)) {
-        iniciarListenersNuvemAutorizados();
-      } else if (modoAdmin) {
-        atualizarStatusNuvemPill(false, "&#128274; Faça login p/ Nuvem");
-      }
-    };
-
-    window.forcarSincronizacaoManualNuvem = async () => {
-      if (!usuarioAutorizadoAtual) {
-        alert("Sua sessão na nuvem expirou. Faça login novamente com seu e-mail autorizado.");
-        return abrirModalLoginConfeiteira();
-      }
-      atualizarStatusNuvemPill(true, "&#128260; Sincronizando...");
-      pararListenersNuvem();
-      iniciarListenersNuvemAutorizados();
-      try {
-        const snap = await getDocs(encomendasCol);
-        const lista = [];
-        snap.forEach(d => { const data = d.data(); if (data && data.id) lista.push(data); });
-        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
-        db.encomendas = lista;
-        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-        processarSnapshotEncomendasNuvem(lista);
-        atualizarTudo();
-        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado Agora");
-      } catch (err) {
-        atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao Sincronizar");
-        alert("Não foi possível buscar dados na nuvem. Verifique sua internet ou faça login novamente.");
-      }
-    };
-
-    onAuthStateChanged(auth, user => {
-      if (user && emailEhAutorizado(user.email)) {
-        usuarioAutorizadoAtual = user;
-        iniciarListenersNuvemAutorizados();
-        if (sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA) && !modoAdmin) ativarInterfaceAdmin(user.email);
-        else if (modoAdmin) atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
-      } else {
-        usuarioAutorizadoAtual = null;
-        pararListenersNuvem();
-        if (user && !emailEhAutorizado(user.email)) signOut(auth).catch(() => {});
-        if (modoAdmin) {
-          atualizarStatusNuvemPill(false, "&#128274; Login Necessário");
-          if (authStateInicialResolvido) desativarInterfaceAdmin();
-        }
-      }
-      authStateInicialResolvido = true;
-    });
-
-    window.autenticarConfeiteiraFirebase = async e => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
-      const senha = document.getElementById("loginSenhaConfeiteira").value;
-      const erroEl = document.getElementById("loginErroMsg");
-      const btnEntrar = document.getElementById("btnEntrarFirebase");
-      if (!emailEhAutorizado(email)) {
-        erroEl.textContent = "Este e-mail não tem permissão para acessar as encomendas.";
-        erroEl.style.display = "block";
-        return;
-      }
-      erroEl.style.display = "none"; btnEntrar.disabled = true; btnEntrar.textContent = "Entrando...";
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, senha);
-        usuarioAutorizadoAtual = cred.user;
-        iniciarListenersNuvemAutorizados();
-        document.getElementById("loginSenhaConfeiteira").value = "";
-        ativarInterfaceAdmin(cred.user.email);
+        compromissoEstadoERP({ pularSyncNuvem: true });
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado!");
       } catch (_) {
-        erroEl.textContent = "Não foi possível entrar. Verifique o e-mail/senha cadastrados no Firebase Authentication.";
-        erroEl.style.display = "block";
-      } finally { btnEntrar.disabled = false; btnEntrar.textContent = "Entrar e Desbloquear"; }
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao atualizar");
+      }
     };
 
-    window.sairContaConfeiteira = async () => { await signOut(auth).catch(() => {}); usuarioAutorizadoAtual = null; pararListenersNuvem(); desativarInterfaceAdmin(); };
-
-    window.sincronizarTudoERPFirestore = async () => {
-      if (aplicandoSnapshotNuvem || !usuarioAutorizadoAtual) return;
+    window.sincronizarCatalogoFirestore = async opcoes => {
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
       try {
-        await setDoc(erpEstadoDocRef, {
-          insumos: db.insumos || [], compras: db.compras || [], receitas: db.receitas || [],
-          financeiro: db.financeiro || [], datasBloqueadas: db.datasBloqueadas || [],
+        await setDoc(doc(firestore, "doce_gastronomia_public", "catalogo"), {
+          opcoesCardapio: opcoes,
+          datasBloqueadas: db.datasBloqueadas,
           exibirBannerNovidade: db.exibirBannerNovidade !== false,
-          configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
-          atualizadoEm: Date.now()
+          configNubank: db.configNubank,
+          updatedAt: new Date().toISOString()
         }, { merge: true });
-        if (Array.isArray(db.producao)) await Promise.all(db.producao.map(t => setDoc(doc(firestoreDB, "producao", String(t.id)), t, { merge: true })));
-      } catch (err) { console.warn("Erro ao sincronizar ERP na nuvem:", err); }
+      } catch (_) {}
     };
 
-    window.sincronizarCatalogoFirestore = async listaProdutos => {
-      try { await setDoc(catalogoDocRef, { itens: (Array.isArray(listaProdutos) && listaProdutos.length) ? listaProdutos : CATALOGO_PADRAO_INDEX.slice(), atualizadoEm: Date.now() }, { merge: true }); }
-      catch (err) { console.warn("Erro ao sincronizar catálogo no Firestore:", err); }
+    window.sincronizarEncomendaFirestore = async enc => {
+      if (!enc?.id) return;
+      try {
+        await setDoc(doc(firestore, "doce_encomendas", String(enc.id)), { ...enc, updatedAt: new Date().toISOString() }, { merge: true });
+      } catch (_) {}
     };
 
-    window.sincronizarEncomendaFirestore = async encomenda => {
-      if (!encomenda?.id) return;
-      try { await setDoc(doc(firestoreDB, "encomendas", String(encomenda.id)), encomenda, { merge: true }); }
-      catch (err) { console.error("Erro ao gravar encomenda no Firestore (verifique regras de segurança):", err); }
+    window.removerEncomendaFirestore = async id => {
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
+      try { await deleteDoc(doc(firestore, "doce_encomendas", String(id))); } catch (_) {}
+    };
+
+    window.removerTarefasProducaoPorEncomendaFirestore = async (encomendaId, idsConhecidos = []) => {
+      try {
+        const idsParaApagar = new Set(Array.isArray(idsConhecidos) ? idsConhecidos.map(String) : []);
+        if (encomendaId !== null && encomendaId !== undefined && ehUsuarioAutorizado(auth.currentUser)) {
+          const snap = await getDocs(collection(firestore, "doce_producao"));
+          snap.forEach(d => {
+            const data = d.data();
+            if (String(data.encomendaId) === String(encomendaId)) idsParaApagar.add(String(d.id));
+          });
+        }
+        await Promise.all(Array.from(idsParaApagar).map(pid => deleteDoc(doc(firestore, "doce_producao", String(pid)))));
+      } catch (_) {}
     };
 
     window.sincronizarTarefasProducaoFirestore = async tarefas => {
       if (!Array.isArray(tarefas) || !tarefas.length) return;
-      try { await Promise.all(tarefas.map(t => setDoc(doc(firestoreDB, "producao", String(t.id)), t, { merge: true }))); }
-      catch (err) { console.warn("Erro ao sincronizar tarefas de produção no Firestore:", err); }
-    };
-
-    window.removerEncomendaFirestore = async id => {
-      if (!id) return;
-      try { await deleteDoc(doc(firestoreDB, "encomendas", String(id))); } catch (err) { console.warn("Erro ao remover encomenda no Firestore:", err); }
+      try {
+        await Promise.all(tarefas.map(t => setDoc(doc(firestore, "doce_producao", String(t.id)), { ...t, updatedAt: new Date().toISOString() }, { merge: true })));
+      } catch (_) {}
     };
 
     window.removerTarefaProducaoFirestore = async id => {
-      if (!id) return;
-      try { await deleteDoc(doc(firestoreDB, "producao", String(id))); } catch (err) { console.warn("Erro ao remover tarefa de produção no Firestore:", err); }
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
+      try { await deleteDoc(doc(firestore, "doce_producao", String(id))); } catch (_) {}
     };
 
-    window.removerTarefasProducaoPorEncomendaFirestore = async (_, idsTarefas) => {
-      if (!Array.isArray(idsTarefas) || !idsTarefas.length) return;
-      try { await Promise.all(idsTarefas.map(tid => deleteDoc(doc(firestoreDB, "producao", String(tid))))); }
-      catch (err) { console.warn("Erro ao remover tarefas vinculadas no Firestore:", err); }
+    window.sincronizarTudoERPFirestore = async () => {
+      if (!ehUsuarioAutorizado(auth.currentUser)) return;
+      try {
+        await Promise.all([
+          setDoc(doc(firestore, "doce_gastronomia", "erp_estado"), {
+            opcoesCardapio: db.opcoesCardapio, insumos: db.insumos, compras: db.compras,
+            receitas: db.receitas, financeiro: db.financeiro, datasBloqueadas: db.datasBloqueadas,
+            exibirBannerNovidade: db.exibirBannerNovidade !== false,
+            configNubank: db.configNubank, updatedAt: new Date().toISOString()
+          }, { merge: true }),
+          setDoc(doc(firestore, "doce_gastronomia_public", "catalogo"), {
+            opcoesCardapio: db.opcoesCardapio, datasBloqueadas: db.datasBloqueadas,
+            exibirBannerNovidade: db.exibirBannerNovidade !== false,
+            configNubank: db.configNubank, updatedAt: new Date().toISOString()
+          }, { merge: true }),
+          ...db.encomendas.map(enc => setDoc(doc(firestore, "doce_encomendas", String(enc.id)), enc, { merge: true })),
+          ...db.producao.map(prod => setDoc(doc(firestore, "doce_producao", String(prod.id)), prod, { merge: true }))
+        ]);
+      } catch (_) {}
     };
 
-    onSnapshot(catalogoDocRef, docSnap => {
-      if (!docSnap.exists()) return;
-      const itens = docSnap.data()?.itens;
-      if (Array.isArray(itens) && itens.length > 0) {
-        db.opcoesCardapio = itens.map(op => ({ ...op, ativo: op.ativo !== false, processos: Array.isArray(op.processos) && op.processos.length ? op.processos : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ["Preparar item", "Embalar e conferir"]) }));
-        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-        if (typeof atualizarTudo === "function") atualizarTudo();
-      }
-    }, err => console.warn("Firestore catalogo onSnapshot aguardando permissão ou rede:", err));
+    window.obterUsuarioAutorizadoAtual = () => ehUsuarioAutorizado(auth.currentUser) ? auth.currentUser : null;
 
-    onSnapshot(erpEstadoDocRef, docSnap => {
-      if (!docSnap.exists()) return;
-      const dados = docSnap.data() || {};
-      if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
-      if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
-      if (dados.configNubank && typeof dados.configNubank === "object") {
-        db.configNubank = { chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO, repassarTaxa: dados.configNubank.repassarTaxa !== false, taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO } };
-      }
-      localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-      if (typeof popularOpcoesParcelasCliente === "function") popularOpcoesParcelasCliente();
-      if (typeof atualizarTudo === "function") atualizarTudo();
-    }, () => {});
+    window.autenticarConfeiteiraFirebase = async event => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
+      const senha = document.getElementById("loginSenhaConfeiteira").value;
+      const erroEl = document.getElementById("loginErroMsg");
+      const btn = document.getElementById("btnEntrarFirebase");
+      erroEl.style.display = "none";
 
-    window.observarUltimoPedidoClienteFirestore();
+      if (!EMAILS_LIBERADOS.includes(email)) {
+        erroEl.textContent = "Acesso negado: e-mail não autorizado para a área da confeiteira.";
+        erroEl.style.display = "block";
+        return;
+      }
+      btn.disabled = true; btn.innerText = "Autenticando...";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, senha);
+        if (ehUsuarioAutorizado(cred.user)) ativarInterfaceAdmin(cred.user.email);
+        else {
+          await signOut(auth);
+          erroEl.textContent = "Conta não autorizada."; erroEl.style.display = "block";
+        }
+      } catch {
+        erroEl.textContent = "Não foi possível entrar. Verifique e-mail e senha do Firebase.";
+        erroEl.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.innerText = "Entrar e Desbloquear";
+      }
+    };
+
+    window.sairContaConfeiteira = async () => {
+      pararListenersAdminRealtime();
+      await signOut(auth);
+      desativarInterfaceAdmin();
+    };
+
+    iniciarListenerCatalogoPublico();
+
+    onAuthStateChanged(auth, user => {
+      if (ehUsuarioAutorizado(user)) {
+        ativarInterfaceAdmin(user.email);
+        iniciarListenersAdminRealtime();
+      } else {
+        pararListenersAdminRealtime();
+        if (modoAdmin) desativarInterfaceAdmin();
+        else window.observarMeusPedidosClienteFirestore();
+      }
+    });
   </script>
 </body>
 </html>
