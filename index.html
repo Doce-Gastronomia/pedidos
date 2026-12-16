@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_2" />
+  <link rel="manifest" href="./manifest.json?v=20261216_3" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -688,7 +688,7 @@
       .brand h1 { font-size: 1.05rem; }
       .card-stat .valor { font-size: 1.3rem; }
     }
-  
+
     .vitrine-brand-hero {
       background: #FFF8F5;
       border: 1.5px solid #EBDCD5;
@@ -735,6 +735,22 @@
       border-radius: 12px;
       border: 1.5px solid var(--marrom-claro);
       flex-shrink: 0;
+    }
+    .ios-install-hint {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--menta-escuro);
+      font-size: 0.78rem;
+      color: var(--marrom);
+      width: 100%;
+    }
+    .install-card-pwa.modo-ios {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .install-card-pwa.modo-ios .ios-install-hint {
+      display: block;
     }
     .recibo-brand-topo {
       display: flex;
@@ -792,14 +808,19 @@
     </div>
 
     <div id="cardInstalarApp" class="install-card-pwa">
-      <div class="install-card-info">
-        <img src="./icon-192x192.png" alt="Ícone Doce Gastronomia" />
-        <div>
-          <strong style="display:block; color:var(--marrom); font-size:0.92rem;">Instalar App Doce Gastronomia</strong>
-          <span style="font-size:0.8rem; color:var(--marrom-claro);">Adicione à tela inicial para encomendar com 1 toque.</span>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;">
+        <div class="install-card-info">
+          <img src="./icon-192x192.png" alt="Ícone Doce Gastronomia" />
+          <div>
+            <strong style="display:block; color:var(--marrom); font-size:0.92rem;">Instalar App Doce Gastronomia</strong>
+            <span style="font-size:0.8rem; color:var(--marrom-claro);">Adicione à tela inicial para encomendar com 1 toque.</span>
+          </div>
         </div>
+        <button type="button" id="btnBaixarAppCard" class="btn btn-menta" style="padding:8px 14px; font-size:0.84rem; flex-shrink:0;" onclick="instalarPWA()">📲 Baixar App</button>
       </div>
-      <button type="button" class="btn btn-menta" style="padding:8px 14px; font-size:0.84rem;" onclick="instalarPWA()">📲 Baixar App</button>
+      <div id="iosInstallHint" class="ios-install-hint">
+        📱 <strong>No iPhone / iPad (Safari):</strong> toque no ícone <strong>Compartilhar (⬆️)</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.
+      </div>
     </div>
 
     <div class="card">
@@ -928,7 +949,7 @@
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
 
-        <button type="submit" class="btn btn-menta">🧾 Confirmar Escolha e Gerar Recibo</button>
+        <button type="submit" class="btn btn-menta">📲 Confirmar e Enviar Pedido no WhatsApp</button>
       </form>
 
       <div id="boxReciboCliente" class="recibo-cliente">
@@ -942,7 +963,8 @@
           ⚠️ <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">📲 Enviar Recibo no WhatsApp</a>
+          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">📲 Reenviar p/ Confeiteira</a>
+          <a id="btnEnviarParaMimWpp" target="_blank" rel="noopener" class="btn btn-rosa btn-sm">🙋 Enviar Cópia p/ Meu WhatsApp</a>
           <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">📋 Copiar Recibo</button>
           <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">📅 Salvar na Agenda (.ics)</button>
           <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
@@ -1410,9 +1432,110 @@
     <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">💰 Caixa</button>
   </div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
+      authDomain: "doce-gastronomia-2ce46.firebaseapp.com",
+      projectId: "doce-gastronomia-2ce46",
+      storageBucket: "doce-gastronomia-2ce46.firebasestorage.app",
+      messagingSenderId: "453882705937",
+      appId: "1:453882705937:web:8ae3aaa51a1406cb8b19b0",
+      measurementId: "G-E24Q73C2LW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (_) {}
+
+    const firestoreDB = getFirestore(app);
+    const encomendasCol = collection(firestoreDB, "encomendas");
+    const producaoCol = collection(firestoreDB, "producao");
+
+    window.sincronizarEncomendaNuvem = async function(enc) {
+      if (!enc || !enc.id) return;
+      try {
+        await setDoc(doc(encomendasCol, String(enc.id)), enc);
+      } catch (err) {
+        console.warn("Erro ao sincronizar encomenda no Firestore:", err);
+      }
+    };
+
+    window.removerEncomendaNuvem = async function(id) {
+      try {
+        await deleteDoc(doc(encomendasCol, String(id)));
+      } catch (err) {
+        console.warn("Erro ao remover encomenda no Firestore:", err);
+      }
+    };
+
+    window.sincronizarProducaoNuvem = async function(item) {
+      if (!item || !item.id) return;
+      try {
+        await setDoc(doc(producaoCol, String(item.id)), item);
+      } catch (err) {
+        console.warn("Erro ao sincronizar produção no Firestore:", err);
+      }
+    };
+
+    window.removerProducaoNuvem = async function(id) {
+      try {
+        await deleteDoc(doc(producaoCol, String(id)));
+      } catch (err) {
+        console.warn("Erro ao remover produção no Firestore:", err);
+      }
+    };
+
+    onSnapshot(encomendasCol, (snapshot) => {
+      if (!window.db) return;
+      const itensNuvem = [];
+      snapshot.forEach((snap) => {
+        itensNuvem.push(snap.data());
+      });
+      if (itensNuvem.length > 0 || snapshot.metadata.hasPendingWrites === false) {
+        window.db.encomendas = itensNuvem;
+        localStorage.setItem('doceGastronomiaDB', JSON.stringify(window.db));
+        if (typeof window.atualizarTudo === 'function') {
+          window.atualizarTudo();
+        }
+      }
+    });
+
+    onSnapshot(producaoCol, (snapshot) => {
+      if (!window.db) return;
+      const itensProd = [];
+      snapshot.forEach((snap) => {
+        itensProd.push(snap.data());
+      });
+      if (itensProd.length > 0 || snapshot.metadata.hasPendingWrites === false) {
+        window.db.producao = itensProd;
+        localStorage.setItem('doceGastronomiaDB', JSON.stringify(window.db));
+        if (typeof window.atualizarTudo === 'function') {
+          window.atualizarTudo();
+        }
+      }
+    });
+  </script>
+
   <script>
     const PIN_CONFEITEIRA = "2026";
     const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
+    const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
+
+    function obterFoneConfeiteira() {
+      return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO);
+    }
 
     let modoAdmin = false;
     let ultimoReciboTexto = "";
@@ -1428,12 +1551,35 @@
       );
     }
 
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+    }
+
+    function inicializarCardInstalacao() {
+      const cardInst = document.getElementById('cardInstalarApp');
+      if (!cardInst) return;
+
+      if (appJaEstaInstalado()) {
+        cardInst.classList.remove('visivel', 'modo-ios');
+        return;
+      }
+
+      if (isIOSDevice()) {
+        cardInst.classList.add('visivel', 'modo-ios');
+      } else {
+        cardInst.classList.add('visivel');
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPromptPWA = e;
       if (!appJaEstaInstalado()) {
         const cardInst = document.getElementById('cardInstalarApp');
-        if (cardInst) cardInst.classList.add('visivel');
+        if (cardInst) {
+          cardInst.classList.remove('modo-ios');
+          cardInst.classList.add('visivel');
+        }
       }
     });
 
@@ -1441,20 +1587,28 @@
       localStorage.setItem('doceAppInstalado', '1');
       deferredPromptPWA = null;
       const cardInst = document.getElementById('cardInstalarApp');
-      if (cardInst) cardInst.classList.remove('visivel');
+      if (cardInst) cardInst.classList.remove('visivel', 'modo-ios');
     });
 
     function instalarPWA() {
-      if (!deferredPromptPWA) return;
-      deferredPromptPWA.prompt();
-      deferredPromptPWA.userChoice.then((choice) => {
-        if (choice && choice.outcome === 'accepted') {
-          localStorage.setItem('doceAppInstalado', '1');
-        }
-        deferredPromptPWA = null;
-        const cardInst = document.getElementById('cardInstalarApp');
-        if (cardInst) cardInst.classList.remove('visivel');
-      });
+      if (deferredPromptPWA) {
+        deferredPromptPWA.prompt();
+        deferredPromptPWA.userChoice.then((choice) => {
+          if (choice && choice.outcome === 'accepted') {
+            localStorage.setItem('doceAppInstalado', '1');
+            const cardInst = document.getElementById('cardInstalarApp');
+            if (cardInst) cardInst.classList.remove('visivel', 'modo-ios');
+          }
+          deferredPromptPWA = null;
+        });
+        return;
+      }
+
+      if (isIOSDevice()) {
+        alert('No iPhone/iPad (Safari): toque no botão Compartilhar (⬆️) na barra inferior e depois em "Adicionar à Tela de Início".');
+      } else {
+        alert('Para instalar no celular: toque no menu (⋮) do navegador no canto superior direito e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".');
+      }
     }
 
     function acionarRecargaAtualizacao() {
@@ -1480,7 +1634,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_2').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_3').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -1539,11 +1693,13 @@
 
     if (!db.opcoesCardapio) db.opcoesCardapio = [];
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
+    window.db = db;
 
     let ingredientesTemp = [];
 
     function salvarDB() {
       localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+      window.db = db;
       atualizarTudo();
     }
 
@@ -1909,7 +2065,7 @@
 
       const produto = escolhidos.join(', ') + (detalhesPers ? ` [${detalhesPers}]` : '');
 
-      db.encomendas.push({
+      const novaEncomenda = {
         id,
         cliente,
         contato,
@@ -1925,9 +2081,9 @@
         obsInterna: '',
         checklist: [false, false, false, false],
         status: 'Pendente'
-      });
+      };
 
-      db.producao.push({
+      const novaProducao = {
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
@@ -1935,9 +2091,14 @@
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
-      });
+      };
+
+      db.encomendas.push(novaEncomenda);
+      db.producao.push(novaProducao);
 
       salvarDB();
+      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(novaEncomenda);
+      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProducao);
 
       const dataEntStr = new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
       const dataPagStr = formatarDataSimples(dataPagamento);
@@ -1965,13 +2126,21 @@
         falta: restante
       });
 
+      const foneConfeiteira = obterFoneConfeiteira();
+      const textoEncoded = encodeURIComponent(ultimoReciboTexto);
+      const urlConfeiteira = `https://wa.me/${foneConfeiteira}?text=${textoEncoded}`;
+      const urlPropriaCliente = `https://wa.me/${foneDestino}?text=${textoEncoded}`;
+
       ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
-      document.getElementById('btnEnviarReciboWpp').href = `https://api.whatsapp.com/send?phone=${foneDestino}&text=${encodeURIComponent(ultimoReciboTexto)}`;
+      document.getElementById('btnEnviarReciboWpp').href = urlConfeiteira;
+      document.getElementById('btnEnviarParaMimWpp').href = urlPropriaCliente;
       document.getElementById('boxReciboCliente').classList.add('ativo');
 
       e.target.reset();
       alternarEnderecoUber();
       recalcularEscolhaCliente();
+
+      window.open(urlConfeiteira, '_blank', 'noopener');
     }
 
     function copiarTextoRecibo() {
@@ -2117,7 +2286,7 @@
       const sinal = parseFloat(document.getElementById('encSinal').value) || 0;
       const obsInterna = document.getElementById('encObsInterna').value.trim();
 
-      db.encomendas.push({
+      const novaEnc = {
         id,
         cliente,
         contato,
@@ -2133,9 +2302,9 @@
         obsInterna,
         checklist: [false, false, false, false],
         status: 'Pendente'
-      });
+      };
 
-      db.producao.push({
+      const novaProd = {
         id: id + 1,
         encomendaId: id,
         titulo: `${produto} (${cliente})`,
@@ -2143,7 +2312,10 @@
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : 'Retirada no local',
         receitaId: null,
         etapa: 'afazer'
-      });
+      };
+
+      db.encomendas.push(novaEnc);
+      db.producao.push(novaProd);
 
       if (sinal > 0) {
         db.financeiro.push({
@@ -2157,6 +2329,8 @@
 
       e.target.reset();
       salvarDB();
+      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(novaEnc);
+      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProd);
       alert('Encomenda salva e enviada para a fila de produção!');
     }
 
@@ -2174,6 +2348,7 @@
         data: hojeISO()
       });
       salvarDB();
+      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function atualizarObsInterna(id, valor) {
@@ -2181,6 +2356,7 @@
       if (enc) {
         enc.obsInterna = valor;
         localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+        if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
       }
     }
 
@@ -2190,6 +2366,7 @@
       if (!Array.isArray(enc.checklist)) enc.checklist = [false, false, false, false];
       enc.checklist[idx] = !enc.checklist[idx];
       salvarDB();
+      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function concluirEntrega(id) {
@@ -2210,12 +2387,14 @@
         });
       }
       salvarDB();
+      if (typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(enc);
     }
 
     function excluirEncomenda(id) {
       if (confirm('Excluir esta encomenda?')) {
         db.encomendas = db.encomendas.filter(x => x.id !== id);
         salvarDB();
+        if (typeof window.removerEncomendaNuvem === 'function') window.removerEncomendaNuvem(id);
       }
     }
 
@@ -2268,7 +2447,7 @@
     function adicionarTarefaProducao(e) {
       e.preventDefault();
       const recIdRaw = document.getElementById('prodReceitaId').value;
-      db.producao.push({
+      const novaProd = {
         id: Date.now(),
         titulo: document.getElementById('prodTitulo').value,
         prazo: document.getElementById('prodPrazo').value,
@@ -2276,9 +2455,11 @@
         receitaId: recIdRaw ? Number(recIdRaw) : null,
         estoqueBaixado: false,
         etapa: 'afazer'
-      });
+      };
+      db.producao.push(novaProd);
       e.target.reset();
       salvarDB();
+      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(novaProd);
     }
 
     function aplicarBaixaEstoqueReceita(receitaId) {
@@ -2303,18 +2484,23 @@
         item.estoqueBaixado = true;
       }
 
+      let encAtualizada = null;
       if (item.encomendaId) {
         const enc = db.encomendas.find(e => e.id === item.encomendaId);
         if (enc && enc.status !== 'Entregue') {
           enc.status = novaEtapa === 'fazendo' ? 'Em Produção' : (novaEtapa === 'pronto' ? 'Pronto' : 'Pendente');
+          encAtualizada = enc;
         }
       }
       salvarDB();
+      if (typeof window.sincronizarProducaoNuvem === 'function') window.sincronizarProducaoNuvem(item);
+      if (encAtualizada && typeof window.sincronizarEncomendaNuvem === 'function') window.sincronizarEncomendaNuvem(encAtualizada);
     }
 
     function excluirProducao(id) {
       db.producao = db.producao.filter(x => x.id !== id);
       salvarDB();
+      if (typeof window.removerProducaoNuvem === 'function') window.removerProducaoNuvem(id);
     }
 
     function gerarComprasDoEstoque() {
@@ -2708,6 +2894,8 @@
           </tr>`).join('');
     }
 
+    window.atualizarTudo = atualizarTudo;
+
     function exportarDados() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
       const a = document.createElement('a');
@@ -2735,9 +2923,9 @@
     }
 
     document.getElementById('finData').value = hojeISO();
+    inicializarCardInstalacao();
     atualizarTudo();
     atualizarParcelasAutomaticas();
   </script>
 </body>
 </html>
-
