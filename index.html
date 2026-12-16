@@ -413,6 +413,11 @@
       background: linear-gradient(135deg, #E8F5E9 0%, #E8F6F1 100%);
     }
 
+    .status-cliente-card.recusado {
+      border-color: var(--perigo);
+      background: linear-gradient(135deg, #FFEBEE 0%, #FCE8EE 100%);
+    }
+
     .catalogo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
@@ -1565,7 +1570,7 @@
 
         <div class="card">
           <h2 class="section-title">
-            <span>&#128203; Pedidos Efetuados (Confirme para Notificar no App &amp; WhatsApp)</span>
+            <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
             <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">&#128202; Exportar Planilha Pedidos (.CSV)</button>
           </h2>
           <div class="table-wrap">
@@ -1955,6 +1960,7 @@
     const EMOJI_FERRAMENTA = "\uD83D\uDEE0\uFE0F";
     const EMOJI_CORACAO = "\u2764\uFE0F";
     const EMOJI_CARTAO = "\uD83D\uDCB3";
+    const EMOJI_BRILHO = "\u2728";
 
     function obterFoneConfeiteira() {
       return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO);
@@ -2066,7 +2072,7 @@
       const card = document.getElementById('cardStatusPedidoCliente');
       if (!card) return;
       if (!pedido || !pedido.id) {
-        card.classList.remove('visivel', 'confirmado');
+        card.classList.remove('visivel', 'confirmado', 'recusado');
         card.innerHTML = '';
         return;
       }
@@ -2075,10 +2081,28 @@
       const dataEntStr = pedido.data
         ? new Date(pedido.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
         : '';
-      const confirmado = pedido.status && pedido.status !== 'Aguardando Confirmação';
+      const recusado = pedido.status === 'Recusado';
+      const confirmado = !recusado && pedido.status && pedido.status !== 'Aguardando Confirmação';
 
-      if (confirmado) {
+      if (recusado) {
+        card.classList.add('visivel', 'recusado');
+        card.classList.remove('confirmado');
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-baixo" style="margin-bottom:6px;">&#10005; Pedido Não Agendado</span>
+              <h3 style="color:var(--perigo); font-size:1rem; margin-bottom:4px;">Não conseguimos agendar este pedido no momento</h3>
+              <p style="font-size:0.84rem; color:var(--texto);">
+                <strong>${pedido.cliente}</strong> • ${pedido.produto}${dataEntStr ? ` (${dataEntStr})` : ''}<br>
+                <strong>Horários para retirada:</strong> terça a sábado, das <strong>9h às 17h30</strong>. Para outros horários ou datas, fale diretamente com a confeiteira no WhatsApp.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
+          </div>
+        `;
+      } else if (confirmado) {
         card.classList.add('visivel', 'confirmado');
+        card.classList.remove('recusado');
         const infoPagamento = pedido.meioPagamento === 'cartao_nubank'
           ? (pedido.linkNubank
               ? `<div style="margin-top:8px;"><a href="${pedido.linkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128179; Abrir Link de Pagamento</a></div>`
@@ -2101,7 +2125,7 @@
         `;
       } else {
         card.classList.add('visivel');
-        card.classList.remove('confirmado');
+        card.classList.remove('confirmado', 'recusado');
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
             <div>
@@ -2118,7 +2142,12 @@
 
       const bannerRecibo = document.getElementById('reciboBannerStatusCliente');
       if (bannerRecibo) {
-        if (confirmado) {
+        if (recusado) {
+          bannerRecibo.style.background = '#FFEBEE';
+          bannerRecibo.style.borderColor = '#C62828';
+          bannerRecibo.style.color = '#C62828';
+          bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — retirada padrão de terça a sábado, das 9h às 17h30 (outros horários, falar com a confeiteira).`;
+        } else if (confirmado) {
           bannerRecibo.style.background = '#E8F5E9';
           bannerRecibo.style.borderColor = '#2E7D32';
           bannerRecibo.style.color = '#1B5E20';
@@ -2134,7 +2163,7 @@
 
     function ocultarCardStatusCliente() {
       const card = document.getElementById('cardStatusPedidoCliente');
-      if (card) card.classList.remove('visivel', 'confirmado');
+      if (card) card.classList.remove('visivel', 'confirmado', 'recusado');
     }
 
     function obterTaxaNubankParcela(numParcelas) {
@@ -2971,6 +3000,20 @@
         `${LINHA_TOPO}\n` +
         `${EMOJI_RECIBO} _Envie o comprovante do sinal por aqui assim que realizar o pagamento._\n` +
         `Obrigada pela preferência! ${EMOJI_CORACAO}`
+      );
+    }
+
+    function montarMensagemRecusaParaCliente(enc) {
+      const dataEntStr = enc.data
+        ? new Date(enc.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+        : 'a data solicitada';
+
+      return (
+        `Olá, *${enc.cliente}*! Tudo bem? ${EMOJI_CUPCAKE}\n\n` +
+        `Agradeço muito pelo seu contato e pelo carinho com a *Doce Gastronomia*! ${EMOJI_CORACAO}\n\n` +
+        `Infelizmente, não vou conseguir atender à sua encomenda de *${enc.produto}* para o dia *${dataEntStr}* por conta da nossa agenda e capacidade de produção no momento.\n\n` +
+        `*Nossos horários padrão para retirada:* terça a sábado, das *9h às 17h30*. Caso precise de outro horário ou queira verificar outra data disponível, é só me falar por aqui para combinarmos!\n\n` +
+        `Muito obrigada pela compreensão e espero poder te atender em uma próxima oportunidade! ${EMOJI_BRILHO}`
       );
     }
 
@@ -3837,6 +3880,37 @@
       }
     }
 
+    function recusarPedidoPelaConfeiteira(id) {
+      const enc = db.encomendas.find(x => String(x.id) === String(id));
+      if (!enc) return;
+
+      if (!confirm(`Deseja recusar a encomenda de "${enc.cliente}" e abrir o WhatsApp para avisar?`)) {
+        return;
+      }
+
+      enc.status = 'Recusado';
+      enc.confirmadoPelaConfeiteira = false;
+      enc.recusadoEm = new Date().toISOString();
+
+      const tarefasVinculadas = db.producao.filter(p => String(p.encomendaId) === String(id));
+      db.producao = db.producao.filter(p => String(p.encomendaId) !== String(id));
+
+      salvarDB();
+
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(enc);
+      }
+      if (tarefasVinculadas.length > 0 && typeof window.removerTarefasProducaoPorEncomendaFirestore === 'function') {
+        window.removerTarefasProducaoPorEncomendaFirestore(id, tarefasVinculadas.map(t => t.id));
+      }
+
+      const foneCliente = normalizarFoneBR(enc.contato);
+      if (foneCliente) {
+        const msgRecusa = encodeURIComponent(montarMensagemRecusaParaCliente(enc));
+        window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusa}`, '_blank', 'noopener');
+      }
+    }
+
     function salvarEncomenda(e) {
       e.preventDefault();
       const id = Date.now();
@@ -4387,7 +4461,7 @@
       const saidas = db.financeiro.filter(f => f.tipo === 'saida').reduce((a, b) => a + b.valor, 0);
       document.getElementById('dashSaldo').innerText = formatarMoeda(entradas - saidas);
 
-      const ativas = db.encomendas.filter(e => e.status !== 'Entregue');
+      const ativas = db.encomendas.filter(e => e.status !== 'Entregue' && e.status !== 'Recusado');
       const aguardandoConfCount = ativas.filter(e => e.status === 'Aguardando Confirmação').length;
       document.getElementById('dashEncomendas').innerText = ativas.length;
       const elSubAguardando = document.getElementById('dashSubAguardando');
@@ -4424,8 +4498,10 @@
         .map(e => {
           const falta = Math.max(0, e.total - e.sinal);
           const aguardandoConf = e.status === 'Aguardando Confirmação';
+          const recusado = e.status === 'Recusado';
           let badgeClass = 'badge-pendente';
           if (aguardandoConf) badgeClass = 'badge-aguardando';
+          else if (recusado) badgeClass = 'badge-baixo';
           else if (e.status === 'Confirmado') badgeClass = 'badge-confirmado';
           else if (e.status === 'Em Produção') badgeClass = 'badge-producao';
           else if (e.status === 'Pronto') badgeClass = 'badge-pronto';
@@ -4444,6 +4520,7 @@
             : null;
 
           const msgConfirmZap = encodeURIComponent(montarMensagemConfirmacaoParaCliente(e));
+          const msgRecusaZap = encodeURIComponent(montarMensagemRecusaParaCliente(e));
 
           const msgRecibo = encodeURIComponent(montarMensagemReciboVisualLaw({
             cliente: e.cliente,
@@ -4518,15 +4595,18 @@
               </td>
               <td style="display:flex; flex-direction:column; gap:5px;">
                 ${aguardandoConf
-                  ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>`
-                  : (foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_CHECK} Avisar Confirmação</a>` : '')}
+                  ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>
+                     <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar Zap</button>`
+                  : (recusado && foneCliente
+                      ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecusaZap}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">&#128242; Reenviar Aviso Recusa</a>`
+                      : (foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgConfirmZap}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_CHECK} Avisar Confirmação</a>` : ''))}
                 ${ehUber ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${enderecoBotaoUber}'))">&#128661; Abrir App Uber</button>` : ''}
                 <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
                 ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLinkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI_CARTAO} Enviar Link</a>` : ''}
                 ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
-                ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
-                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ''}
-                ${e.status !== 'Entregue' ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI_CHECK} Quitar/Entregar</button>` : ''}
+                ${foneCliente && falta > 0 && !recusado ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
+                ${!e.sinalConfirmado && e.total > 0 && !recusado ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ''}
+                ${e.status !== 'Entregue' && !recusado ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI_CHECK} Quitar/Entregar</button>` : ''}
                 <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
               </td>
             </tr>`;
@@ -4559,7 +4639,10 @@
             <h4>${p.titulo}</h4>
             <p>${p.prazo} ${p.obs ? '• ' + p.obs : ''}</p>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${pendConf && p.encomendaId ? `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${p.encomendaId})">&#10004; Confirmar &amp; Avisar Zap</button>` : ''}
+              ${pendConf && p.encomendaId
+                ? `<button class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${p.encomendaId})">&#10004; Confirmar &amp; Avisar Zap</button>
+                   <button class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${p.encomendaId})">&#10005; Recusar</button>`
+                : ''}
               <button class="btn btn-sm btn-rosa" onclick="moverProducao(${p.id}, 'fazendo')">Iniciar</button>
               <button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button>
             </div>
