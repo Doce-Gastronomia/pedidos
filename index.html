@@ -1719,6 +1719,43 @@
       } catch (_) {}
     }
 
+    async function solicitarPermissaoNotificacaoSistema() {
+      if (!("Notification" in window)) return "unsupported";
+      if (Notification.permission === "granted") return "granted";
+      if (Notification.permission === "denied") return "denied";
+      try {
+        return await Notification.requestPermission();
+      } catch (_) {
+        return Notification.permission;
+      }
+    }
+
+    function dispararNotificacaoNovoPedidoSistema(pedido) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const dataStr = pedido?.data
+        ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+        : "";
+      const corpo = `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`;
+
+      try {
+        const notif = new Notification("Novo pedido", {
+          body: corpo,
+          icon: "./icon-192x192.png",
+          tag: `novo-pedido-${pedido?.id || Date.now()}`,
+          renotify: true
+        });
+
+        notif.onclick = () => {
+          window.focus();
+          if (typeof verNovoPedidoRecebido === "function") {
+            verNovoPedidoRecebido();
+          }
+          notif.close();
+        };
+      } catch (_) {}
+    }
+
     function exibirAlertaNovoPedido(pedido) {
       if (!pedido) return;
       ultimoPedidoAlerta = pedido;
@@ -1741,6 +1778,7 @@
       }
 
       dispararSomAlertaNovoPedido();
+      dispararNotificacaoNovoPedidoSistema(pedido);
     }
 
     function verNovoPedidoRecebido() {
@@ -2180,6 +2218,7 @@
       document.getElementById('badgeModo').innerText = `Confeiteira (${emailLogado})`;
       document.getElementById('btnToggleAdmin').innerText = 'Voltar p/ Tela do Cliente';
       document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'inline-flex');
+      solicitarPermissaoNotificacaoSistema();
       atualizarTudo();
     }
 
