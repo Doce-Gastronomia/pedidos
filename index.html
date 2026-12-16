@@ -171,12 +171,15 @@
     .alerta-prazo { background: #FFEBEE; border: 1.5px solid #EF9A9A; border-left: 4px solid var(--perigo); color: #7F1D1D; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
     .alerta-prazo-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 
-    .recibo-cliente { background: var(--menta-claro); border: 2px dashed var(--menta-escuro); border-radius: 16px; padding: 16px; margin-top: 16px; display: none; }
+.recibo-cliente { background: var(--menta-claro); border: 2px dashed var(--menta-escuro); border-radius: 16px; padding: 16px; margin-top: 16px; display: none; max-width: 100%; box-sizing: border-box; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
     .recibo-cliente.ativo { display: block; }
-    .recibo-fofo-box { background: #FFFDFC; border: 1px solid #D6EBE3; border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
-    .recibo-linha { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(78, 52, 46, 0.14); font-size: 0.92rem; }
+    .recibo-fofo-box { background: #FFFDFC; border: 1px solid #D6EBE3; border-radius: 12px; padding: 10px 12px; margin-top: 6px; max-width: 100%; box-sizing: border-box; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+    .recibo-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(78, 52, 46, 0.14); font-size: 0.92rem; min-width: 0; max-width: 100%; box-sizing: border-box; }
     .recibo-linha:last-child { border-bottom: none; }
-    .aviso-privacidade { background: var(--rosa-claro); border-left: 4px solid var(--rosa-escuro); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
+    .recibo-linha > span { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .recibo-linha > span:last-child { text-align: right; flex: 1 1 auto; }
+    
+.aviso-privacidade { background: var(--rosa-claro); border-left: 4px solid var(--rosa-escuro); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
 
  .acoes-form-cliente { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: stretch; }
 .acoes-form-cliente .btn { flex: 1 1 140px; min-width: 0; padding: 11px 12px; font-size: 0.86rem; white-space: normal; line-height: 1.25; text-align: center; }
@@ -270,37 +273,10 @@
     .install-card-pwa.modo-ios { flex-direction: column; align-items: stretch; }
     .install-card-pwa.modo-ios .ios-install-hint { display: block; }
 
- .recibo-brand-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: #FFF8F5;
-  border: 1px solid #EBDCD5;
-  border-radius: 10px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
-  overflow: hidden;
-  max-width: 100%;
-}
-
-.recibo-brand-topo img.recibo-wm {
-  max-width: calc(100% - 54px);
-  max-height: 36px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
-
-.recibo-brand-topo img.recibo-selo {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
+.recibo-brand-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFF8F5; border: 1px solid #EBDCD5; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+    .recibo-brand-topo img.recibo-wm { max-width: calc(100% - 54px); max-height: 36px; width: auto; height: auto; object-fit: contain; min-width: 0; }
+    .recibo-brand-topo img.recibo-selo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    #boxReciboCliente > div:last-child .btn { max-width: 100%; white-space: normal; text-align: center; }
 }
 
     @media print {
@@ -612,7 +588,7 @@
           <img class="recibo-wm" src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
           <img class="recibo-selo" src="./logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
         </div>
-        <h3 style="color:var(--marrom); margin-bottom:8px;">&#127874;&#10024; Recibo Fofinho da Encomenda — Doce Gastronomia</h3>
+        <h3 style="color:var(--marrom); margin-bottom:8px;">&#127874;&#10024; Recibo da Encomenda — Doce Gastronomia</h3>
         <div id="reciboBannerStatusCliente" style="background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; padding:8px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:8px;">
           &#9203; Status: Aguardando Confirmação da Confeiteira — envie o pedido no WhatsApp abaixo para agilizar o aceite.
         </div>
