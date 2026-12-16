@@ -876,22 +876,6 @@
         padding: 0 !important;
       }
 
-      body.imprimindo-recibo-admin #telaClienteWrapper {
-        display: none !important;
-      }
-
-      body.imprimindo-recibo-admin #areaAdminWrapper {
-        display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-
-      body.imprimindo-recibo-admin #alertaNovoPedidoBanner,
-      body.imprimindo-recibo-admin #menuNav,
-      body.imprimindo-recibo-admin #adminMain {
-        display: none !important;
-      }
-
       #telaClienteWrapper {
         display: block !important;
         max-width: 100% !important;
@@ -906,8 +890,7 @@
         background: #FFFFFF !important;
       }
 
-      #boxReciboCliente.ativo,
-      body.imprimindo-recibo-admin #boxReciboConfeiteiraPrint.ativo {
+      #boxReciboCliente.ativo {
         display: block !important;
         position: relative !important;
         margin: 0 auto !important;
@@ -922,8 +905,7 @@
         break-inside: avoid !important;
       }
 
-      #boxReciboCliente > div:last-child,
-      #boxReciboConfeiteiraPrint > div:last-child {
+      #boxReciboCliente > div:last-child {
         display: none !important;
       }
     }
@@ -1129,7 +1111,7 @@
 
         <div id="alertaPrazoBox" class="alerta-prazo"></div>
 
-        <button type="submit" class="btn btn-menta">&#128242; Confirmar e Enviar Pedido no WhatsApp</button>
+        <button type="submit" class="btn btn-menta">&#10003; Confirmar Pedido</button>
       </form>
 
       <div id="boxReciboCliente" class="recibo-cliente">
@@ -1143,7 +1125,7 @@
           &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">&#128242; Reenviar p/ Confeiteira</a>
+          <a id="btnEnviarReciboWpp" target="_blank" rel="noopener" class="btn btn-wpp btn-sm">&#128242; Enviar p/ Confeiteira</a>
           <a id="btnEnviarParaMimWpp" target="_blank" rel="noopener" class="btn btn-rosa btn-sm">&#128587; Enviar Cópia p/ Meu WhatsApp</a>
           <button type="button" class="btn btn-menta btn-sm" onclick="copiarTextoRecibo()">&#128203; Copiar Recibo</button>
           <button type="button" class="btn btn-rosa btn-sm" onclick="baixarEventoCalendarioICS()">&#128197; Salvar na Agenda (.ics)</button>
@@ -1154,22 +1136,6 @@
   </main>
 
   <div id="areaAdminWrapper">
-    <div id="boxReciboConfeiteiraPrint" class="recibo-cliente" style="max-width:1120px; margin:14px auto 0;">
-      <div class="recibo-brand-topo">
-        <img class="recibo-wm" src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
-        <img class="recibo-selo" src="./logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
-      </div>
-      <h3 style="color:var(--marrom); margin-bottom:8px;">&#129534; Recibo da Encomenda — Doce Gastronomia</h3>
-      <div id="reciboConfeiteiraConteudo"></div>
-      <p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:10px;">
-        &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
-      </p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn btn-marrom btn-sm" onclick="window.print()">&#128424; Imprimir Agora</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="fecharReciboConfeiteira()">&#10005; Fechar Recibo</button>
-      </div>
-    </div>
-
     <div id="alertaNovoPedidoBanner" class="novo-pedido-banner" role="alert">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span style="font-size:1.35rem;">&#128276;</span>
@@ -1859,7 +1825,6 @@
     let swRegistrationRef = null;
 
     function imprimirReciboCliente() {
-      document.body.classList.remove('imprimindo-recibo-admin');
       window.print();
     }
 
@@ -1872,30 +1837,153 @@
       const dataPagStr = formatarDataSimples(enc.dataPagamento || enc.data);
       const mod = enc.modalidade || 'Retirada no Local';
       const tipoPag = enc.tipoPagamento || '50_50';
+      const baseUrl = new URL('./', window.location.href).href;
 
-      document.getElementById('reciboConfeiteiraConteudo').innerHTML = `
-        <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
-        <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || '-'}</span></div>
-        <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
-        <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
-        <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
-        <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
-        <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
-        <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
-        <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
-        ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
-      `;
+      const popup = window.open(
+        '',
+        'ReciboConfeiteiraPopup',
+        'width=540,height=720,scrollbars=yes,resizable=yes'
+      );
 
-      const box = document.getElementById('boxReciboConfeiteiraPrint');
-      box.classList.add('ativo');
-      document.body.classList.add('imprimindo-recibo-admin');
-      window.print();
+      if (!popup) {
+        alert('O navegador bloqueou a janela pop-up. Permita pop-ups para este site e clique em Imprimir novamente.');
+        return;
+      }
+
+      popup.document.open();
+      popup.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recibo — ${enc.cliente}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-
-    function fecharReciboConfeiteira() {
-      document.body.classList.remove('imprimindo-recibo-admin');
-      const box = document.getElementById('boxReciboConfeiteiraPrint');
-      if (box) box.classList.remove('ativo');
+    body {
+      background: #FAF7F5;
+      color: #3E2723;
+      padding: 18px;
+    }
+    .recibo-popup-card {
+      background: #E8F6F1;
+      border: 2px dashed #459A81;
+      border-radius: 14px;
+      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .recibo-brand-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFF8F5;
+      border: 1px solid #EBDCD5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .recibo-brand-topo img.recibo-wm {
+      height: 40px;
+      width: auto;
+    }
+    .recibo-brand-topo img.recibo-selo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+    }
+    h3 {
+      color: #4E342E;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+    .recibo-linha {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(78, 52, 46, 0.14);
+      font-size: 0.92rem;
+    }
+    .aviso-rodape {
+      font-size: 0.78rem;
+      color: #795548;
+      margin-top: 10px;
+    }
+    .acoes-popup {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .btn-pop {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-imprimir-pop {
+      background: #4E342E;
+      color: #FFFFFF;
+    }
+    .btn-fechar-pop {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .recibo-popup-card {
+        background: #FFFFFF !important;
+        border: 2px dashed #459A81 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .acoes-popup {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="recibo-popup-card">
+    <div class="recibo-brand-topo">
+      <img class="recibo-wm" src="${baseUrl}wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
+      <img class="recibo-selo" src="${baseUrl}logo-doce-gastronomia.png" alt="Selo Doce Gastronomia" />
+    </div>
+    <h3>&#129534; Recibo da Encomenda — Doce Gastronomia</h3>
+    <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${enc.cliente}</span></div>
+    <div class="recibo-linha"><span><strong>WhatsApp:</strong></span><span>${enc.contato || '-'}</span></div>
+    <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
+    <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
+    <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
+    <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
+    <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
+    <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
+    <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
+    ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
+    <p class="aviso-rodape">
+      &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
+    </p>
+    <div class="acoes-popup">
+      <button type="button" class="btn-pop btn-imprimir-pop" onclick="window.print()">&#128424; Imprimir</button>
+      <button type="button" class="btn-pop btn-fechar-pop" onclick="window.close()">&#10005; Fechar</button>
+    </div>
+  </div>
+</body>
+</html>`);
+      popup.document.close();
+      popup.focus();
     }
 
     function appJaEstaInstalado() {
@@ -2285,7 +2373,6 @@
 
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
-      document.body.classList.remove('imprimindo-recibo-admin');
       document.getElementById('loginConfeiteiraModal').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'none';
       document.getElementById('areaAdminWrapper').style.display = 'block';
@@ -2299,9 +2386,6 @@
 
     function desativarInterfaceAdmin() {
       modoAdmin = false;
-      document.body.classList.remove('imprimindo-recibo-admin');
-      const boxRecAdmin = document.getElementById('boxReciboConfeiteiraPrint');
-      if (boxRecAdmin) boxRecAdmin.classList.remove('ativo');
       document.getElementById('areaAdminWrapper').style.display = 'none';
       document.getElementById('bottomScrollBar').classList.remove('ativo');
       document.getElementById('telaClienteWrapper').style.display = 'block';
@@ -2565,14 +2649,13 @@
       ultimoDadosEvento = { cliente, produto, modalidade, endereco, data };
       document.getElementById('btnEnviarReciboWpp').href = urlConfeiteira;
       document.getElementById('btnEnviarParaMimWpp').href = urlPropriaCliente;
-      document.body.classList.remove('imprimindo-recibo-admin');
-      document.getElementById('boxReciboCliente').classList.add('ativo');
+      const boxRecibo = document.getElementById('boxReciboCliente');
+      boxRecibo.classList.add('ativo');
 
       e.target.reset();
       alternarEnderecoUber();
       recalcularEscolhaCliente();
-
-      window.open(urlConfeiteira, '_blank', 'noopener');
+      boxRecibo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function copiarTextoRecibo() {
