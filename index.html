@@ -1177,7 +1177,7 @@
           <div class="form-group">
             <label>Forma de Pagamento *</label>
             <select id="cliMeioPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
-              <option value="pix">&#128178; Pix (Chave: 81997012935)</option>
+              <option value="pix" id="optClienteMeioPix">&#128178; Pix (Chave: 81997012935)</option>
               <option value="cartao_nubank">&#128179; Cartão de Crédito (Link Nubank)</option>
             </select>
           </div>
@@ -1206,8 +1206,8 @@
 
           <div id="boxPixCliente" class="pix-info-box">
             <div>
-              <small style="color:var(--marrom-claro); display:block;">Chave Pix (Celular):</small>
-              <strong style="font-size:1rem; color:var(--marrom);">81997012935</strong>
+              <small style="color:var(--marrom-claro); display:block;">Chave Pix:</small>
+              <strong id="cliChavePixExibicao" style="font-size:1rem; color:var(--marrom);">81997012935</strong>
             </div>
             <button type="button" class="btn btn-sm btn-menta" onclick="copiarChavePix()">&#128203; Copiar Chave Pix</button>
           </div>
@@ -1424,7 +1424,7 @@
               <div class="form-group">
                 <label>Forma de Pagamento</label>
                 <select id="encMeioPagamento">
-                  <option value="pix">Pix (81997012935)</option>
+                  <option value="pix" id="optEncMeioPix">Pix (81997012935)</option>
                   <option value="cartao_nubank">Cartão de Crédito (Link Nubank)</option>
                 </select>
               </div>
@@ -1720,26 +1720,6 @@
       </section>
 
       <section id="abaFinanceiro" class="tab-section">
-        <div id="cardConfigCartaoPixFinanceiro" class="card">
-          <h2 class="section-title">
-            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
-            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
-          </h2>
-          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
-            <strong>Chave Pix ativa:</strong> <code>81997012935</code> • No Link de Pagamento Nubank, você escolhe se repassa as taxas do parcelamento ao cliente ou se assume no preço.
-          </p>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Quem paga a taxa do cartão no link?</label>
-              <select id="adminRepassarTaxaNubank" onchange="salvarConfigTaxasNubank()">
-                <option value="repassar">Repassar taxa estimada ao cliente (acrescenta no valor)</option>
-                <option value="absorver">Confeiteira absorve a taxa (cliente vê sem juros)</option>
-              </select>
-            </div>
-          </div>
-          <div id="gridTaxasNubankAdmin" class="taxas-grid-admin"></div>
-        </div>
-
         <div class="card">
           <h2 class="section-title">&#128176; Novo Lançamento Financeiro</h2>
           <form onsubmit="salvarLancamento(event)">
@@ -1785,6 +1765,33 @@
             </table>
           </div>
         </div>
+
+        <div id="cardConfigCartaoPixFinanceiro" class="card">
+          <h2 class="section-title">
+            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
+            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
+          </h2>
+          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
+            <strong>Chave Pix ativa:</strong> <code id="adminChavePixBadge">81997012935</code> • Altere sua chave Pix abaixo quando quiser e configure se repassa ou absorve as taxas estimadas no Link de Pagamento Nubank.
+          </p>
+          <div class="form-grid" style="align-items:end;">
+            <div class="form-group">
+              <label>Chave Pix para Recebimentos</label>
+              <input type="text" id="adminChavePixInput" placeholder="Ex: 81997012935, e-mail ou CPF/CNPJ" />
+            </div>
+            <div class="form-group">
+              <button type="button" class="btn btn-menta" onclick="salvarChavePixAdmin()">&#128190; Salvar Chave Pix</button>
+            </div>
+            <div class="form-group">
+              <label>Quem paga a taxa do cartão no link?</label>
+              <select id="adminRepassarTaxaNubank" onchange="salvarConfigTaxasNubank()">
+                <option value="repassar">Repassar taxa estimada ao cliente (acrescenta no valor)</option>
+                <option value="absorver">Confeiteira absorve a taxa (cliente vê sem juros)</option>
+              </select>
+            </div>
+          </div>
+          <div id="gridTaxasNubankAdmin" class="taxas-grid-admin"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -1800,7 +1807,7 @@
     <button type="button" onclick="irParaAbaAdmin('abaEstoque')">Estoque</button>
     <button type="button" onclick="irParaAbaAdmin('abaPrecificacao')">Precificação</button>
     <button type="button" onclick="irParaAbaAdmin('abaFinanceiro')">Caixa</button>
-    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro'); setTimeout(() => document.getElementById('cardConfigCartaoPixFinanceiro')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)">Cartão / Pix</button>
+    <button type="button" onclick="irParaAbaAdmin('abaFinanceiro'); setTimeout(() => document.getElementById('cardConfigCartaoPixFinanceiro')?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 120)">Cartão / Pix</button>
   </div>
 
   <script>
@@ -1808,7 +1815,7 @@
       "belgleiner@gmail.com",
       "docegastronomia3@gmail.com"
     ];
-    const CHAVE_PIX_DOCE = "81997012935";
+    const CHAVE_PIX_DOCE_PADRAO = "81997012935";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
     const CHAVE_RASCUNHO_CLIENTE = "doceRascunhoCliente";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
@@ -1883,6 +1890,7 @@
       financeiro: [],
       datasBloqueadas: [],
       configNubank: {
+        chavePix: CHAVE_PIX_DOCE_PADRAO,
         repassarTaxa: true,
         taxas: { ...TAXAS_NUBANK_LINK_PADRAO }
       }
@@ -1899,10 +1907,52 @@
     }));
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
     if (!db.configNubank || typeof db.configNubank !== 'object') {
-      db.configNubank = { repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+      db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+    }
+    if (!db.configNubank.chavePix || !String(db.configNubank.chavePix).trim()) {
+      db.configNubank.chavePix = CHAVE_PIX_DOCE_PADRAO;
     }
     if (!db.configNubank.taxas) {
       db.configNubank.taxas = { ...TAXAS_NUBANK_LINK_PADRAO };
+    }
+
+    function obterChavePixAtiva() {
+      const chave = db?.configNubank?.chavePix;
+      return chave && String(chave).trim() ? String(chave).trim() : CHAVE_PIX_DOCE_PADRAO;
+    }
+
+    function atualizarElementosChavePix() {
+      const chave = obterChavePixAtiva();
+      const elCliExib = document.getElementById('cliChavePixExibicao');
+      if (elCliExib) elCliExib.innerText = chave;
+
+      const optCliPix = document.getElementById('optClienteMeioPix');
+      if (optCliPix) optCliPix.textContent = `💸 Pix (Chave: ${chave})`;
+
+      const optEncPix = document.getElementById('optEncMeioPix');
+      if (optEncPix) optEncPix.textContent = `Pix (${chave})`;
+
+      const elAdminBadge = document.getElementById('adminChavePixBadge');
+      if (elAdminBadge) elAdminBadge.textContent = chave;
+
+      const elAdminInp = document.getElementById('adminChavePixInput');
+      if (elAdminInp && document.activeElement !== elAdminInp) {
+        elAdminInp.value = chave;
+      }
+    }
+
+    function salvarChavePixAdmin() {
+      const elInp = document.getElementById('adminChavePixInput');
+      if (!elInp) return;
+      const novaChave = elInp.value.trim();
+      if (!novaChave) {
+        alert('Informe uma chave Pix válida.');
+        elInp.focus();
+        return;
+      }
+      db.configNubank.chavePix = novaChave;
+      salvarDB();
+      alert(`Chave Pix atualizada para: ${novaChave}`);
     }
 
     let modoAdmin = false;
@@ -1950,6 +2000,7 @@
     }
 
     function renderizarConfigTaxasNubankAdmin() {
+      atualizarElementosChavePix();
       const selRepassar = document.getElementById('adminRepassarTaxaNubank');
       const grid = document.getElementById('gridTaxasNubankAdmin');
       if (!selRepassar || !grid) return;
@@ -1984,7 +2035,9 @@
     }
 
     function restaurarTaxasPadraoNubank() {
+      const chaveAtual = obterChavePixAtiva();
       db.configNubank = {
+        chavePix: chaveAtual,
         repassarTaxa: true,
         taxas: { ...TAXAS_NUBANK_LINK_PADRAO }
       };
@@ -1993,10 +2046,11 @@
     }
 
     function copiarChavePix() {
-      navigator.clipboard.writeText(CHAVE_PIX_DOCE).then(() => {
-        alert(`Chave Pix ${CHAVE_PIX_DOCE} copiada!`);
+      const chave = obterChavePixAtiva();
+      navigator.clipboard.writeText(chave).then(() => {
+        alert(`Chave Pix ${chave} copiada!`);
       }).catch(() => {
-        alert(`Chave Pix: ${CHAVE_PIX_DOCE}`);
+        alert(`Chave Pix: ${chave}`);
       });
     }
 
@@ -2303,7 +2357,7 @@
           : ` — ${parc}x de ${formatarMoeda(sim.valorParcela)}`;
         return `Cartão de Crédito (Link Nubank)${detTaxa}`;
       }
-      return `Pix (Chave: ${CHAVE_PIX_DOCE})`;
+      return `Pix (Chave: ${obterChavePixAtiva()})`;
     }
 
     function imprimirReciboEncomenda(id) {
@@ -2680,6 +2734,7 @@
     const LINHA_TITULO = '┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈';
 
     function montarMensagemConfeiteira(dados) {
+      const chavePix = obterChavePixAtiva();
       const destino = precisaEnderecoEntrega(dados.modalidade)
         ? `${formatarRotuloModalidade(dados.modalidade)} — ${dados.endereco || 'A combinar'}`
         : `${EMOJI_SACOLA} Retirada no Local`;
@@ -2688,7 +2743,7 @@
         ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
         : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
 
-      let linhaPagamentoConf = `• *Pagamento:* Pix (Chave: ${CHAVE_PIX_DOCE})`;
+      let linhaPagamentoConf = `• *Pagamento:* Pix (Chave: ${chavePix})`;
       if (dados.meioPagamento === 'cartao_nubank') {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
         linhaPagamentoConf =
@@ -2713,11 +2768,12 @@
     }
 
     function montarMensagemReciboVisualLaw(dados) {
+      const chavePix = obterChavePixAtiva();
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A combinar'}`
         : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
-      let blocoMeio = `• *Forma:* Pix (Chave: *${CHAVE_PIX_DOCE}*)\n`;
+      let blocoMeio = `• *Forma:* Pix (Chave: *${chavePix}*)\n`;
       if (dados.meioPagamento === 'cartao_nubank') {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
         blocoMeio =
@@ -2765,13 +2821,14 @@
     }
 
     function montarMensagemLembreteVisualLaw(dados) {
+      const chavePix = obterChavePixAtiva();
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A confirmar'}`
         : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
       const blocoPagamentoLembrete = dados.linkNubank
-        ? `${EMOJI_CARTAO} *Link Nubank para Pagamento:* ${dados.linkNubank}\n${EMOJI_CHAVE} *Ou via Chave Pix:* ${CHAVE_PIX_DOCE}\n`
-        : `${EMOJI_CHAVE} *Chave Pix:* ${CHAVE_PIX_DOCE}\n`;
+        ? `${EMOJI_CARTAO} *Link Nubank para Pagamento:* ${dados.linkNubank}\n${EMOJI_CHAVE} *Ou via Chave Pix:* ${chavePix}\n`
+        : `${EMOJI_CHAVE} *Chave Pix:* ${chavePix}\n`;
 
       return (
         `${EMOJI_SINO} *LEMBRETE DE ENCOMENDA*\n` +
@@ -3079,6 +3136,7 @@
 
     function enviarPedidoCliente(e) {
       e.preventDefault();
+      const chavePix = obterChavePixAtiva();
       const escolhidos = [];
       let total = 0;
 
@@ -3231,7 +3289,7 @@
 
       const dataPagStr = formatarDataSimples(dataPagamento);
 
-      let linhaMeioRecibo = `<div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Pix (Chave: ${CHAVE_PIX_DOCE})</span></div>`;
+      let linhaMeioRecibo = `<div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Pix (Chave: ${chavePix})</span></div>`;
       if (meioPagamento === 'cartao_nubank' && simCartao) {
         const textoParc = simCartao.taxaPct > 0
           ? `${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)} (Total est. c/ taxa ${simCartao.taxaPct.toFixed(2).replace('.', ',')}%: ${formatarMoeda(simCartao.totalComTaxa)})`
@@ -3911,6 +3969,7 @@
 
     function atualizarTudo() {
       const rascunhoAtual = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
+      const chavePix = obterChavePixAtiva();
       renderizarCatalogoCliente();
       renderizarConfigTaxasNubankAdmin();
       if (rascunhoAtual) {
@@ -4024,7 +4083,7 @@
               <td>
                 ${ehCartao
                   ? `<span class="badge badge-nubank">${EMOJI_CARTAO} Cartão Nubank (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>`
-                  : `<span class="badge badge-pronto">Pix (${CHAVE_PIX_DOCE})</span><br>`}
+                  : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
                 Total: <strong>${formatarMoeda(e.total)}</strong><br>
                 1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI_CHECK : ''}<br>
                 2ª (${dataPagStr}): <strong style="color:${falta > 0 ? 'var(--alerta)' : 'var(--sucesso)'}">${formatarMoeda(falta)}</strong>
@@ -4181,7 +4240,10 @@
             db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
           }
           if (!db.configNubank || !db.configNubank.taxas) {
-            db.configNubank = { repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+            db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+          }
+          if (!db.configNubank.chavePix) {
+            db.configNubank.chavePix = CHAVE_PIX_DOCE_PADRAO;
           }
           popularOpcoesParcelasCliente();
           salvarDB();
