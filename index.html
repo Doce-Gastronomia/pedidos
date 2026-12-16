@@ -82,10 +82,93 @@
 
     h2.section-title { font-size: 1.12rem; color: var(--marrom); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid var(--rosa-claro); padding-bottom: 6px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     label { font-size: 0.82rem; font-weight: 600; color: var(--marrom); }
-    input, select, textarea { padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; font-size: 0.94rem; background: var(--fundo); color: var(--texto); width: 100%; }
+    input, select, textarea { padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; font-size: 0.94rem; background: var(--fundo); color: var(--texto); width: 100%; max-width: 100%; min-width: 0; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--menta-escuro); background: var(--branco); }
+    input.campo-invalido { border-color: var(--perigo) !important; background: #FFEBEE !important; }
+
+    /* Banner de novidade na vitrine do cliente */
+    .banner-novidade-vitrine {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--rosa-claro) 0%, #FFF3E0 100%);
+      border: 1.5px dashed var(--rosa-escuro);
+      color: var(--marrom);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(216, 108, 145, 0.14);
+    }
+    .banner-novidade-vitrine.oculto { display: none; }
+
+    /* Interruptor sutil no final da aba Produtos (Admin) */
+    .controle-banner-produtos {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--borda);
+    }
+    .switch-linha-admin {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--rosa-claro);
+      border: 1px solid var(--rosa);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .switch-linha-admin input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--rosa-escuro);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Caixa do modo manual da confeiteira */
+    .caixa-manual-confeiteira {
+      background: var(--menta-claro);
+      border: 1px solid var(--menta);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+    .caixa-manual-confeiteira label.check-manual-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: var(--marrom);
+    }
+    .caixa-manual-confeiteira input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--menta-escuro);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .badge-manual-ativo {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #E8F5E9;
+      border: 1px solid #A5D6A7;
+      color: #1B5E20;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-manual-ativo.ativo { display: block; }
 
     .btn { padding: 10px 15px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; transition: 0.2s; }
     .btn-menta { background: var(--menta); color: var(--marrom); }
@@ -203,7 +286,7 @@
     .rodape-link-zap:hover { background: #2E7D32; color: #FFFFFF; }
     .rodape-link-insta { color: #9D174D; background: rgba(252, 232, 238, 0.75); border: 1px solid rgba(249, 168, 212, 0.7); }
     .rodape-link-insta:hover { background: #D86C91; color: #FFFFFF; }
-    .rodape-delicado-sub { font-size: 0.76rem; color: var(--marrom-claro); opacity: 0.88; }
+    .rodape-delicado-sub { font-size: 0.78rem; color: var(--marrom); font-weight: 600; opacity: 0.92; }
 
     .bottom-scroll-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--marrom); color: var(--branco); padding: 8px 12px; border-top: 2px solid var(--menta); box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.16); z-index: 200; align-items: center; gap: 8px; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; scrollbar-color: var(--menta) var(--marrom-claro); }
     .bottom-scroll-bar.ativo { display: flex; }
@@ -249,7 +332,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
-      .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .install-card-pwa, .status-cliente-card,
+      .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card,
       #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade,
       #areaAdminWrapper, .rodape-delicado, #bottomScrollBar {
         display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;
@@ -312,6 +395,12 @@
     <div class="vitrine-brand-hero">
       <img src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
       <div class="vitrine-brand-sub">Bolos • Travessas • Doces &amp; Sobremesas Artesanais</div>
+    </div>
+
+    <!-- Banner de novidade ativável pela confeiteira na aba Produtos -->
+    <div id="bannerNovidadeCliente" class="banner-novidade-vitrine" role="status">
+      <span>&#10024;</span>
+      <span>Tem novidade chegando! Fique de olho no cardápio.</span>
     </div>
 
     <div id="cardStatusPedidoCliente" class="status-cliente-card" role="status"></div>
@@ -404,7 +493,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Data e Hora Desejada (Ter a Sáb, 9h às 17h30) *</label>
+            <label for="cliDataEntrega">Data e Hora Desejada (Ter a Sáb, 9h às 17h) *</label>
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
@@ -507,7 +596,7 @@
           </div>
 
           <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
-            &#8505; Funcionamento da loja: <strong>terça a sábado, das 9h às 17h30</strong> (fechado aos domingos e segundas).
+            &#8505; Entrega e retirada padrão: <strong>terça a sábado, das 9h às 17h</strong>. Para outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.
           </p>
         </div>
 
@@ -670,6 +759,17 @@
               <tbody id="tabelaProdutosAdmin"></tbody>
             </table>
           </div>
+
+          <!-- Interruptor no final da aba Produtos para ativar/desativar o banner na vitrine do cliente -->
+          <div class="controle-banner-produtos">
+            <label class="switch-linha-admin" for="adminToggleBannerNovidade">
+              <div>
+                <strong style="display:block; color:var(--marrom); font-size:0.9rem;">&#10024; Exibir banner "Tem novidade chegando!" na tela do cliente</strong>
+                <small style="color:var(--marrom-claro); font-size:0.78rem;">Ativa ou oculta o aviso de lançamento no topo do cardápio para todos os clientes.</small>
+              </div>
+              <input type="checkbox" id="adminToggleBannerNovidade" checked onchange="alternarBannerNovidadeAdmin(this.checked)" />
+            </label>
+          </div>
         </div>
       </section>
 
@@ -689,7 +789,7 @@
                 </select>
               </div>
               <div class="form-group"><label>Endereço Uber / Parceiro (se aplicável)</label><input type="text" id="encEndereco" placeholder="Rua, nº, bairro, ref." /></div>
-              <div class="form-group"><label>Data e Hora da Entrega</label><input type="datetime-local" id="encData" required /></div>
+              <div class="form-group"><label>Data e Hora da Entrega / Retirada</label><input type="datetime-local" id="encData" required /></div>
               <div class="form-group"><label>Produto / Descrição</label><input type="text" id="encProduto" required placeholder="Ex: Bolo + 50 docinhos" /></div>
               <div class="form-group">
                 <label>Forma de Pagamento</label>
@@ -702,8 +802,23 @@
               <div class="form-group"><label>Valor Total (R$)</label><input type="text" inputmode="numeric" id="encTotal" required placeholder="0,00" /></div>
               <div class="form-group"><label>1ª Parcela / Sinal Pago (R$)</label><input type="text" inputmode="numeric" id="encSinal" value="0,00" placeholder="0,00" /></div>
               <div class="form-group"><label>Link Checkout Cartão (opcional)</label><input type="url" id="encLinkNubank" placeholder="https://..." /></div>
-              <div class="form-group"><label>Observação Interna (Só Você Vê)</label><input type="text" id="encObsInterna" placeholder="Ex: Combinou parcelamento direto" /></div>
+              <div class="form-group"><label>Observação Interna (Só Você Vê)</label><input type="text" id="encObsInterna" placeholder="Ex: Combinou horário especial de retirada" /></div>
             </div>
+
+            <!-- Modo manual da confeiteira para permitir horários e dias fora do padrão (terça a sábado, 9h às 17h) -->
+            <div class="caixa-manual-confeiteira">
+              <label class="check-manual-label" for="encModoManualHorario">
+                <div>
+                  <strong>&#128275; Modo manual da confeiteira (liberar outros horários de retirada/entrega)</strong>
+                  <small style="display:block; color:var(--marrom-claro); font-size:0.78rem;">Marque para agendar domingo, segunda ou horários fora de 9h às 17h combinados diretamente com o cliente.</small>
+                </div>
+                <input type="checkbox" id="encModoManualHorario" onchange="atualizarIndicadorModoManualConfeiteira()" />
+              </label>
+              <div id="badgeModoManualConfeiteira" class="badge-manual-ativo">
+                &#9989; Modo manual ativo: este pedido será registrado mesmo fora do horário padrão (terça a sábado, 9h às 17h).
+              </div>
+            </div>
+
             <button type="submit" class="btn btn-menta">&#10133; Registrar Encomenda Confirmada</button>
           </form>
         </div>
@@ -962,7 +1077,7 @@
       <a id="linkRodapeInsta" href="https://www.instagram.com/doceegastronomia/" target="_blank" rel="noopener" class="rodape-link-insta">&#128248; @docegastronomia</a>
     </div>
     <div class="rodape-delicado-sub">
-      Doce Gastronomia • Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE • Ter a Sáb, 9h às 17h30
+      Entrega e retirada: terça a sábado, das 9h às 17h • Rua da Macaíba, 211, Nossa Sra. do Ó, Ipojuca/PE
     </div>
   </footer>
 
@@ -1037,6 +1152,7 @@
       receitas: [],
       financeiro: [],
       datasBloqueadas: [],
+      exibirBannerNovidade: true,
       configNubank: { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } }
     };
 
@@ -1049,6 +1165,7 @@
         : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ["Preparar item", "Embalar e conferir"])
     }));
     if (!Array.isArray(db.datasBloqueadas)) db.datasBloqueadas = [];
+    if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
     if (!db.configNubank || typeof db.configNubank !== "object") {
       db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
     }
@@ -1099,13 +1216,33 @@
       if (insta) insta.href = INSTAGRAM_LOJA_URL;
     }
 
+    function atualizarExibicaoBannerNovidade() {
+      const ativo = db.exibirBannerNovidade !== false;
+      const bannerEl = document.getElementById("bannerNovidadeCliente");
+      if (bannerEl) bannerEl.classList.toggle("oculto", !ativo);
+      const toggleAdmin = document.getElementById("adminToggleBannerNovidade");
+      if (toggleAdmin) toggleAdmin.checked = ativo;
+    }
+
+    function alternarBannerNovidadeAdmin(ativo) {
+      db.exibirBannerNovidade = Boolean(ativo);
+      atualizarExibicaoBannerNovidade();
+      compromissoEstadoERP();
+    }
+
+    function atualizarIndicadorModoManualConfeiteira() {
+      const check = document.getElementById("encModoManualHorario");
+      const badge = document.getElementById("badgeModoManualConfeiteira");
+      if (badge) badge.classList.toggle("ativo", Boolean(check?.checked));
+    }
+
     function copiarEnderecoLoja() {
       navigator.clipboard?.writeText(ENDERECO_LOJA_RETIRADA)
         .then(() => alert(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`))
         .catch(() => alert(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`));
     }
 
-    // Validação e bloqueio dos horários e dias em que a loja não funciona (Terça a Sábado, 09:00 às 17:30)
+    // Validação e bloqueio dos horários e dias em que a loja não funciona (Terça a Sábado, 09:00 às 17:00)
     function validarDisponibilidadeHorarioLoja(dataLocalStr) {
       if (!dataLocalStr) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
       const dataApenas = dataLocalStr.split("T")[0];
@@ -1122,22 +1259,22 @@
       const diaSemana = dt.getDay(); // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb
       const nomesDias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
       const minutos = dt.getHours() * 60 + dt.getMinutes();
-      const aberturaMin = 9 * 60;       // 09:00
-      const fechamentoMin = 17 * 60 + 30; // 17:30
+      const aberturaMin = 9 * 60;  // 09:00
+      const fechamentoMin = 17 * 60; // 17:00
 
       if (diaSemana === 0 || diaSemana === 1) {
         return {
           permitido: false,
-          motivoCurto: `Loja fechada (${nomesDias[diaSemana]})`,
-          motivoDetalhado: `a loja <strong>não funciona aos domingos e segundas-feiras</strong> (atendimento padrão de terça a sábado, das 9h às 17h30)`
+          motivoCurto: `Fora do expediente (${nomesDias[diaSemana]})`,
+          motivoDetalhado: `nosso atendimento padrão de entrega e retirada é de <strong>terça a sábado, das 9h às 17h</strong> (fechado aos domingos e segundas-feiras)`
         };
       }
       if (minutos < aberturaMin || minutos > fechamentoMin) {
         const horaFmt = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
         return {
           permitido: false,
-          motivoCurto: `Fora do expediente (${horaFmt})`,
-          motivoDetalhado: `o horário selecionado (<strong>${horaFmt}</strong>) está fora do expediente de funcionamento da loja (<strong>9h às 17h30</strong>)`
+          motivoCurto: `Fora do horário padrão (${horaFmt})`,
+          motivoDetalhado: `o horário selecionado (<strong>${horaFmt}</strong>) está fora do horário padrão de entrega e retirada (<strong>terça a sábado, das 9h às 17h</strong>)`
         };
       }
       return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
@@ -1329,9 +1466,9 @@
               <h3 style="color:var(--perigo); font-size:1rem; margin-bottom:4px;">Não conseguimos agendar este pedido no momento</h3>
               <p style="font-size:0.84rem; color:var(--texto);">
                 <strong>${pedido.cliente}</strong> • ${pedido.produto}${dataEntStr ? ` (${dataEntStr})` : ""}<br>
-                <strong>Funcionamento da loja:</strong> terça a sábado, das <strong>9h às 17h30</strong>. Para outro horário, fale com a doceira no WhatsApp.
+                <strong>Entrega e retirada padrão:</strong> terça a sábado, das <strong>9h às 17h</strong>. Para outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.
               </p>
-              <div style="margin-top:8px;"><a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Doceira no Zap</a></div>
+              <div style="margin-top:8px;"><a href="${zapHref}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a></div>
             </div>
             <button type="button" class="btn btn-sm btn-outline" style="color:var(--marrom); border-color:var(--borda);" onclick="ocultarCardStatusCliente()">Fechar</button>
           </div>`;
@@ -1373,7 +1510,7 @@
       if (bannerRecibo) {
         if (recusado) {
           bannerRecibo.style.cssText = "background:#FFEBEE;border:1px solid #C62828;color:#C62828;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
-          bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — funcionamento de terça a sábado, das 9h às 17h30.`;
+          bannerRecibo.innerHTML = `&#10005; Status: <strong>Não Agendado</strong> — entrega e retirada de terça a sábado, das 9h às 17h.`;
         } else if (confirmado) {
           bannerRecibo.style.cssText = "background:#E8F5E9;border:1px solid #2E7D32;color:#1B5E20;padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;margin-bottom:8px;";
           bannerRecibo.innerHTML = `&#9989; Status: <strong>${pedido.status} pela Confeiteira!</strong> Sua encomenda está garantida na agenda.`;
@@ -1443,6 +1580,7 @@
     function apagarCamposCliente() {
       document.getElementById("formPedidoCliente")?.reset();
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => { inp.value = "0"; });
+      document.getElementById("cliDataEntrega")?.classList.remove("campo-invalido");
       alternarEnderecoUber();
       recalcularEscolhaCliente();
       localStorage.removeItem(CHAVE_RASCUNHO_CLIENTE);
@@ -1800,7 +1938,7 @@
         "",
         `Agradeço muito pelo seu carinho com a *Doce Gastronomia*! No momento, não conseguirei agendar *${enc.produto}* para *${dataEntStr}* devido à capacidade da agenda.`,
         "",
-        `${EMOJI.calendario} *Funcionamento da loja:* terça a sábado, das *9h às 17h30*. Para outra data ou horário, é só falar diretamente comigo por aqui!`,
+        `${EMOJI.calendario} *Entrega e retirada padrão:* terça a sábado, das *9h às 17h*. Para outra data ou horário de retirada, é só falar diretamente comigo por aqui!`,
         LINHA_TOPO,
         `Muito obrigada e até breve! ${EMOJI.brilho}`
       ].join("\n");
@@ -1847,7 +1985,7 @@
         `• *Valor Total Produtos:* *${formatarMoeda(dados.total)}*`,
         `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*`,
         LINHA_TOPO,
-        `${EMOJI.info} _Funcionamento: ter a sáb, 9h às 17h30. Alterações até 72h antes._`,
+        `${EMOJI.info} _Entrega e retirada: ter a sáb, 9h às 17h. Alterações até 72h antes._`,
         `Obrigada pela preferência! ${EMOJI.coracao}`
       ].join("\n");
     }
@@ -1897,7 +2035,8 @@
       const { total } = obterTotalSelecionadoCliente();
       const tipoPag = document.getElementById("cliTipoPagamento").value;
       const meioPag = document.getElementById("cliMeioPagamento").value;
-      const dataEntVal = document.getElementById("cliDataEntrega").value;
+      const inputDataEnt = document.getElementById("cliDataEntrega");
+      const dataEntVal = inputDataEnt.value;
       const dataEntStr = dataEntVal ? formatarDataSimples(dataEntVal) : "Data da entrega";
       const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
       const alertaBox = document.getElementById("alertaPrazoBox");
@@ -1909,31 +2048,34 @@
 
         if (!validacaoHorario.permitido) {
           const dtFmt = new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-          const textoZapBloqueado = `Olá! Tentei agendar para ${dtFmt} (${validacaoHorario.motivoCurto}) e gostaria de verificar disponibilidade com a doceira.`;
+          const textoZapBloqueado = `Olá! Tentei agendar retirada/entrega para ${dtFmt} (${validacaoHorario.motivoCurto}) e gostaria de verificar disponibilidade de horário com a confeiteira.`;
+          inputDataEnt?.classList.add("campo-invalido");
           alertaBox.style.display = "block";
           alertaBox.style.background = "#FFEBEE";
           alertaBox.style.borderLeftColor = "var(--perigo)";
           alertaBox.style.color = "#7F1D1D";
           alertaBox.innerHTML = `
-            <div>&#128683; <strong>Horário indisponível para agendamento automático:</strong> ${validacaoHorario.motivoDetalhado}. Escolha um horário entre <strong>terça e sábado, das 9h às 17h30</strong>, ou fale com a doceira no WhatsApp.</div>
+            <div>&#128683; <strong>Horário fora do atendimento padrão:</strong> ${validacaoHorario.motivoDetalhado}.<br>
+            &#128172; <strong>Precisa retirar em outro horário?</strong> Fale diretamente com a confeiteira no WhatsApp para verificar disponibilidade e agendamento manual.</div>
             <div class="alerta-prazo-acoes">
-              <a href="${urlWhatsAppLoja(textoZapBloqueado)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Tratar com a Doceira no Zap</a>
+              <a href="${urlWhatsAppLoja(textoZapBloqueado)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Falar com a Confeiteira no Zap</a>
             </div>`;
           if (btnEnviar) {
             btnEnviar.disabled = true;
             btnEnviar.style.opacity = "0.55";
             btnEnviar.style.cursor = "not-allowed";
-            btnEnviar.innerHTML = "&#128683; Horário Fechado";
+            btnEnviar.innerHTML = "&#128683; Fale com a Confeiteira p/ Outro Horário";
           }
         } else if (urgente) {
+          inputDataEnt?.classList.remove("campo-invalido");
           const dtFmt = new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-          const textoZapUrgente = `Olá! Escolhi a data/hora ${dtFmt} (com menos de 48h de antecedência) e gostaria de confirmar disponibilidade com a doceira.`;
+          const textoZapUrgente = `Olá! Escolhi a data/hora ${dtFmt} (com menos de 48h de antecedência) e gostaria de confirmar disponibilidade com a confeiteira.`;
           alertaBox.style.display = "block";
           alertaBox.style.background = "#FFF3E0";
           alertaBox.style.borderLeftColor = "var(--alerta)";
           alertaBox.style.color = "#7C2D12";
           alertaBox.innerHTML = `
-            <div>&#9200; <strong>Atenção ao prazo curto:</strong> a data escolhida tem <strong>menos de 48 horas</strong> de antecedência. Você pode enviar o pedido e confirmar disponibilidade com a doceira no WhatsApp.</div>
+            <div>&#9200; <strong>Atenção ao prazo curto:</strong> a data escolhida tem <strong>menos de 48 horas</strong> de antecedência. Você pode enviar o pedido e confirmar disponibilidade com a confeiteira no WhatsApp.</div>
             <div class="alerta-prazo-acoes">
               <a href="${urlWhatsAppLoja(textoZapUrgente)}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Confirmar Prazo no Zap</a>
             </div>`;
@@ -1944,6 +2086,7 @@
             btnEnviar.innerHTML = "&#10003; Enviar Pedido";
           }
         } else {
+          inputDataEnt?.classList.remove("campo-invalido");
           alertaBox.style.display = "none";
           alertaBox.innerHTML = "";
           if (btnEnviar) {
@@ -1954,6 +2097,7 @@
           }
         }
       } else {
+        inputDataEnt?.classList.remove("campo-invalido");
         alertaBox.style.display = "none";
         alertaBox.innerHTML = "";
         if (btnEnviar) {
@@ -2187,7 +2331,7 @@
       const data = document.getElementById("cliDataEntrega").value;
       const validacaoHorario = validarDisponibilidadeHorarioLoja(data);
       if (!validacaoHorario.permitido) {
-        return alert(`Horário indisponível: a loja funciona de terça a sábado, das 9h às 17h30 (e não funciona em datas bloqueadas).\n\nEscolha um horário dentro do expediente ou clique no botão do WhatsApp para falar com a doceira.`);
+        return alert(`Horário indisponível no agendamento automático.\n\nA entrega e retirada padrão funciona de terça a sábado, das 9h às 17h (e não funciona em datas bloqueadas).\n\nPara outros horários de retirada, fale diretamente com a confeiteira no WhatsApp.`);
       }
 
       const dataApenas = data.split("T")[0];
@@ -2472,12 +2616,23 @@
 
     function salvarEncomenda(e) {
       e.preventDefault();
+      const data = document.getElementById("encData").value;
+      const modoManualAtivo = Boolean(document.getElementById("encModoManualHorario")?.checked);
+      const validacao = validarDisponibilidadeHorarioLoja(data);
+
+      if (!validacao.permitido && !modoManualAtivo) {
+        const confirmarExcecao = confirm(
+          `Este dia/horário está fora do expediente padrão (terça a sábado, 9h às 17h).\n\n` +
+          `Deseja ativar o modo manual da confeiteira e registrar esta encomenda mesmo assim?`
+        );
+        if (!confirmarExcecao) return;
+      }
+
       const id = Date.now();
       const cliente = document.getElementById("encCliente").value;
       const contato = document.getElementById("encContato").value;
       const modalidade = document.getElementById("encModalidade").value;
       const endereco = document.getElementById("encEndereco").value.trim() || (precisaEnderecoEntrega(modalidade) ? "A confirmar" : ENDERECO_LOJA_RETIRADA);
-      const data = document.getElementById("encData").value;
       const dataPagamento = data.split("T")[0];
       const produto = document.getElementById("encProduto").value;
       const meioPagamento = document.getElementById("encMeioPagamento").value;
@@ -2485,7 +2640,11 @@
       const total = lerMoedaInput("encTotal");
       const sinal = lerMoedaInput("encSinal");
       const linkNubank = document.getElementById("encLinkNubank").value.trim();
-      const obsInterna = document.getElementById("encObsInterna").value.trim();
+      const obsDigitada = document.getElementById("encObsInterna").value.trim();
+      const ehExcecaoManual = !validacao.permitido;
+      const obsInterna = ehExcecaoManual
+        ? `[Horário especial manual] ${obsDigitada}`.trim()
+        : obsDigitada;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao) : null;
 
       const novaEnc = {
@@ -2493,7 +2652,9 @@
         taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
         totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
         linkNubank, tipoPagamento: "50_50", produto, total, sinal,
-        sinalConfirmado: sinal > 0, confirmadoPelaConfeiteira: true, obsInterna,
+        sinalConfirmado: sinal > 0, confirmadoPelaConfeiteira: true,
+        lancamentoManualExcecao: ehExcecaoManual,
+        obsInterna,
         checklist: [false, false, false, false], status: "Confirmado"
       };
       idsEncomendasConhecidos.add(String(id));
@@ -2508,6 +2669,7 @@
       if (sinal > 0) db.financeiro.push({ id: id + 2, tipo: "entrada", desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO() });
 
       e.target.reset();
+      atualizarIndicadorModoManualConfeiteira();
       definirMoedaInput("encTotal", 0);
       definirMoedaInput("encSinal", 0);
       compromissoEstadoERP({ syncEncomenda: novaEnc });
@@ -2739,6 +2901,7 @@
       const rascunhoAtual = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
       const chavePix = obterChavePixAtiva();
       configurarLinksRodapeLoja();
+      atualizarExibicaoBannerNovidade();
       renderizarCatalogoCliente();
       renderizarConfigTaxasNubankAdmin();
       if (rascunhoAtual) restaurarRascunhoCliente();
@@ -2830,7 +2993,7 @@
 
         return `
           <tr class="${aguardandoConf ? "linha-aguardando-confirmacao" : ""}">
-            <td><strong>${dataEntStr}</strong><br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
+            <td><strong>${dataEntStr}</strong>${e.lancamentoManualExcecao ? '<br><span class="badge badge-nubank">Horário Manual</span>' : ""}<br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
             <td>
               ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
@@ -2933,6 +3096,7 @@
         try {
           db = JSON.parse(ev.target.result);
           if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
+          if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
           if (!db.configNubank || !db.configNubank.taxas) db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
           if (!db.configNubank.chavePix) db.configNubank.chavePix = CHAVE_PIX_DOCE_PADRAO;
           popularOpcoesParcelasCliente();
@@ -3043,6 +3207,7 @@
             if (Array.isArray(dados.receitas)) db.receitas = dados.receitas;
             if (Array.isArray(dados.financeiro)) db.financeiro = dados.financeiro;
             if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+            if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
             if (dados.configNubank && typeof dados.configNubank === "object") {
               db.configNubank = { chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO, repassarTaxa: dados.configNubank.repassarTaxa !== false, taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO } };
             }
@@ -3105,6 +3270,7 @@
         await setDoc(erpEstadoDocRef, {
           insumos: db.insumos || [], compras: db.compras || [], receitas: db.receitas || [],
           financeiro: db.financeiro || [], datasBloqueadas: db.datasBloqueadas || [],
+          exibirBannerNovidade: db.exibirBannerNovidade !== false,
           configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
           atualizadoEm: Date.now()
         }, { merge: true });
@@ -3159,6 +3325,7 @@
       if (!docSnap.exists()) return;
       const dados = docSnap.data() || {};
       if (Array.isArray(dados.datasBloqueadas)) db.datasBloqueadas = dados.datasBloqueadas;
+      if (typeof dados.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = dados.exibirBannerNovidade;
       if (dados.configNubank && typeof dados.configNubank === "object") {
         db.configNubank = { chavePix: dados.configNubank.chavePix || CHAVE_PIX_DOCE_PADRAO, repassarTaxa: dados.configNubank.repassarTaxa !== false, taxas: dados.configNubank.taxas || { ...TAXAS_NUBANK_LINK_PADRAO } };
       }
