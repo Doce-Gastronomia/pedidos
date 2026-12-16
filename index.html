@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_9" />
+  <link rel="manifest" href="./manifest.json?v=20261216_10" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -36,6 +36,8 @@
       --sucesso: #2E7D32;
       --alerta: #EF6C00;
       --perigo: #C62828;
+      --nubank: #820AD1;
+      --nubank-claro: #F5E8FF;
     }
 
     * {
@@ -340,6 +342,9 @@
     .btn-marrom { background: var(--marrom); color: var(--branco); }
     .btn-marrom:hover { background: var(--marrom-claro); }
 
+    .btn-nubank { background: var(--nubank); color: var(--branco); }
+    .btn-nubank:hover { background: #6807A8; color: var(--branco); }
+
     .btn-uber { background: #111827; color: #FFFFFF; }
     .btn-uber:hover { background: #374151; }
 
@@ -468,6 +473,46 @@
       border: 1px solid var(--borda);
     }
 
+    .pix-info-box {
+      background: var(--branco);
+      border: 1.5px solid var(--menta-escuro);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nubank-cartao-box {
+      display: none;
+      background: var(--nubank-claro);
+      border: 1.5px solid var(--nubank);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .nubank-cartao-box.ativo {
+      display: block;
+    }
+
+    .nubank-resumo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nubank-mini-card {
+      background: var(--branco);
+      border: 1px solid #DFC4F7;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
     .uber-box {
       background: #F3F4F6;
       border: 1px solid #D1D5DB;
@@ -591,6 +636,7 @@
     .badge-pronto { background: var(--menta-claro); color: var(--menta-escuro); }
     .badge-entregue { background: #E8F5E9; color: var(--sucesso); }
     .badge-baixo { background: #FFEBEE; color: var(--perigo); }
+    .badge-nubank { background: var(--nubank-claro); color: var(--nubank); }
 
     .kanban-grid {
       display: grid;
@@ -673,6 +719,13 @@
       display: block;
       font-size: 1.15rem;
       color: var(--marrom);
+    }
+
+    .taxas-grid-admin {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .bottom-scroll-bar {
@@ -1095,9 +1148,17 @@
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
           <div class="form-group">
+            <label>Forma de Pagamento *</label>
+            <select id="cliMeioPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
+              <option value="pix">&#128178; Pix (Chave: 81997012935)</option>
+              <option value="cartao_nubank">&#128179; Cartão de Crédito (Link Nubank)</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>Condição de Pagamento</label>
             <select id="cliTipoPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
               <option value="50_50">Padrão: 50% na hora + 50% na entrega</option>
+              <option value="total_agora">100% no ato do pedido</option>
               <option value="combinado_confeiteira">Outra combinação (tratar direto com a confeiteira)</option>
             </select>
           </div>
@@ -1108,17 +1169,52 @@
         </div>
 
         <div class="parcelas-box">
-          <strong>&#128179; Pagamento Básico Automático (50% na hora + 50% na entrega):</strong>
+          <strong>&#128179; Resumo de Pagamento &amp; Parcelamento:</strong>
           <div class="parcelas-grid">
             <div class="parcela-card">
-              <small>1ª Parcela — 50% na hora (Hoje)</small>
+              <small id="parc1Titulo">1ª Parcela — 50% na hora (Hoje)</small>
               <div id="parc1Detalhe" style="font-weight:800; color:var(--marrom); margin-top:4px;">R$ 0,00 — Hoje</div>
             </div>
             <div class="parcela-card">
-              <small>2ª Parcela — 50% na entrega</small>
+              <small id="parc2Titulo">2ª Parcela — 50% na entrega</small>
               <div id="parc2Detalhe" style="font-weight:800; color:var(--terracota); margin-top:4px;">R$ 0,00 — Aguardando data</div>
             </div>
           </div>
+
+          <div id="boxPixCliente" class="pix-info-box">
+            <div>
+              <small style="color:var(--marrom-claro); display:block;">Chave Pix (Celular):</small>
+              <strong style="font-size:1rem; color:var(--marrom);">81997012935</strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-menta" onclick="copiarChavePix()">&#128203; Copiar Chave Pix</button>
+          </div>
+
+          <div id="boxCartaoNubankCliente" class="nubank-cartao-box">
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div class="form-group">
+                <label style="color:var(--nubank);">Parcelas no Cartão (Link Nubank):</label>
+                <select id="cliParcelasCartao" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();"></select>
+              </div>
+              <div class="form-group">
+                <label style="color:var(--nubank);">Base cobrada no link agora:</label>
+                <input type="text" id="cliBaseCartaoExibicao" readonly value="R$ 0,00" style="font-weight:700; background:#FFFFFF;" />
+              </div>
+            </div>
+            <div class="nubank-resumo-grid">
+              <div class="nubank-mini-card">
+                <small>Valor Estimado da Parcela:</small>
+                <div id="nubankValorParcela" style="font-weight:800; color:var(--nubank); font-size:1rem; margin-top:2px;">1x de R$ 0,00</div>
+              </div>
+              <div class="nubank-mini-card">
+                <small id="nubankLabelTotal">Total Estimado c/ Taxa Nubank:</small>
+                <div id="nubankTotalComJuros" style="font-weight:800; color:var(--marrom); font-size:1rem; margin-top:2px;">R$ 0,00</div>
+              </div>
+            </div>
+            <p style="font-size:0.78rem; color:#4A148C; margin-top:8px;">
+              &#128279; <strong>Como funciona:</strong> cada link de pagamento do Nubank é gerado individualmente para o valor do seu pedido. Após enviar o pedido, a confeiteira gera o seu link exclusivo do Nubank e manda no seu WhatsApp.
+            </p>
+          </div>
+
           <p id="avisoCombinacaoDireta" style="font-size:0.8rem; color:var(--marrom-claro); margin-top:8px;">
             &#8505; Outras formas de pagamento ou datas diferentes devem ser combinadas diretamente com a confeiteira.
           </p>
@@ -1212,7 +1308,7 @@
             <span class="card-acao-dica">Abrir Encomendas →</span>
           </div>
           <div class="card card-stat terracota card-navegavel" role="button" tabindex="0" onclick="irParaAbaAdmin('abaEncomendas')" onkeydown="if(event.key==='Enter'||event.key===' ') irParaAbaAdmin('abaEncomendas')">
-            <h3><span>2ª Parcela na Entrega (50%)</span> <span>→</span></h3>
+            <h3><span>Saldo a Receber (Entregas)</span> <span>→</span></h3>
             <div class="valor" id="dashAReceber">R$ 0,00</div>
             <span class="card-acao-dica">Ver parcelas em Encomendas →</span>
           </div>
@@ -1244,6 +1340,26 @@
       </section>
 
       <section id="abaEncomendas" class="tab-section">
+        <div class="card">
+          <h2 class="section-title">
+            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
+            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
+          </h2>
+          <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
+            <strong>Chave Pix ativa:</strong> <code>81997012935</code> • No Link de Pagamento Nubank, você escolhe se repassa as taxas do parcelamento ao cliente ou se assume no preço.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Quem paga a taxa do cartão no link?</label>
+              <select id="adminRepassarTaxaNubank" onchange="salvarConfigTaxasNubank()">
+                <option value="repassar">Repassar taxa estimada ao cliente (acrescenta no valor)</option>
+                <option value="absorver">Confeiteira absorve a taxa (cliente vê sem juros)</option>
+              </select>
+            </div>
+          </div>
+          <div id="gridTaxasNubankAdmin" class="taxas-grid-admin"></div>
+        </div>
+
         <div class="card">
           <h2 class="section-title">
             <span>&#129473; Catálogo de Produtos (Manual ou via Planilha .CSV)</span>
@@ -1322,12 +1438,40 @@
                 <input type="text" id="encProduto" required placeholder="Ex: Bolo + 50 docinhos" />
               </div>
               <div class="form-group">
+                <label>Forma de Pagamento</label>
+                <select id="encMeioPagamento">
+                  <option value="pix">Pix (81997012935)</option>
+                  <option value="cartao_nubank">Cartão de Crédito (Link Nubank)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Parcelas no Cartão</label>
+                <select id="encParcelasCartao">
+                  <option value="1">1x (à vista)</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                  <option value="4">4x</option>
+                  <option value="5">5x</option>
+                  <option value="6">6x</option>
+                  <option value="7">7x</option>
+                  <option value="8">8x</option>
+                  <option value="9">9x</option>
+                  <option value="10">10x</option>
+                  <option value="11">11x</option>
+                  <option value="12">12x</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label>Valor Total (R$)</label>
                 <input type="text" inputmode="numeric" id="encTotal" required placeholder="0,00" />
               </div>
               <div class="form-group">
                 <label>1ª Parcela / Sinal Pago (R$)</label>
                 <input type="text" inputmode="numeric" id="encSinal" value="0,00" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label>Link Checkout Nubank (opcional)</label>
+                <input type="url" id="encLinkNubank" placeholder="https://checkout.nubank.com.br/..." />
               </div>
               <div class="form-group">
                 <label>Observação Interna (Só Você Vê)</label>
@@ -1348,8 +1492,8 @@
               <thead>
                 <tr>
                   <th>Entrega / Uber</th>
-                  <th>Parcelas (50% + 50%)</th>
-                  <th>Cliente &amp; Nota</th>
+                  <th>Pagamento &amp; Parcelas</th>
+                  <th>Cliente &amp; Link Nubank</th>
                   <th>Pedido</th>
                   <th>Status &amp; Despacho</th>
                   <th>Recibo &amp; Lembretes</th>
@@ -1659,10 +1803,25 @@
       "belgleiner@gmail.com",
       "docegastronomia3@gmail.com"
     ];
-    const CHAVE_PIX_DOCE = "Sua Chave Pix aqui";
+    const CHAVE_PIX_DOCE = "81997012935";
     const WHATSAPP_CONFEITEIRA_PADRAO = "558197012935";
     const CHAVE_RASCUNHO_CLIENTE = "doceRascunhoCliente";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
+
+    const TAXAS_NUBANK_LINK_PADRAO = {
+      1: 3.99,
+      2: 5.99,
+      3: 6.99,
+      4: 7.89,
+      5: 8.79,
+      6: 9.59,
+      7: 10.49,
+      8: 11.49,
+      9: 13.99,
+      10: 14.99,
+      11: 15.79,
+      12: 16.49
+    };
 
     const EMOJI_CUPCAKE = "\uD83E\uDDC1";
     const EMOJI_BOLO = "\uD83C\uDF82";
@@ -1683,6 +1842,7 @@
     const EMOJI_INFO = "\u2139\uFE0F";
     const EMOJI_FERRAMENTA = "\uD83D\uDEE0\uFE0F";
     const EMOJI_CORACAO = "\u2764\uFE0F";
+    const EMOJI_CARTAO = "\uD83D\uDCB3";
 
     function obterFoneConfeiteira() {
       return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO);
@@ -1716,7 +1876,11 @@
       compras: [],
       receitas: [],
       financeiro: [],
-      datasBloqueadas: []
+      datasBloqueadas: [],
+      configNubank: {
+        repassarTaxa: true,
+        taxas: { ...TAXAS_NUBANK_LINK_PADRAO }
+      }
     };
 
     if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) {
@@ -1729,12 +1893,107 @@
         : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ['Preparar item', 'Embalar e conferir'])
     }));
     if (!db.datasBloqueadas) db.datasBloqueadas = [];
+    if (!db.configNubank || typeof db.configNubank !== 'object') {
+      db.configNubank = { repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+    }
+    if (!db.configNubank.taxas) {
+      db.configNubank.taxas = { ...TAXAS_NUBANK_LINK_PADRAO };
+    }
 
     let modoAdmin = false;
     let idsEncomendasConhecidos = new Set(Array.isArray(db.encomendas) ? db.encomendas.map(x => String(x.id)) : []);
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
+
+    function obterTaxaNubankParcela(numParcelas) {
+      const n = Math.min(12, Math.max(1, parseInt(numParcelas, 10) || 1));
+      if (!db.configNubank || db.configNubank.repassarTaxa === false) return 0;
+      const val = db.configNubank.taxas[n];
+      return typeof val === 'number' && !isNaN(val) ? val : (TAXAS_NUBANK_LINK_PADRAO[n] || 0);
+    }
+
+    function calcularSimulacaoCartaoNubank(valorBase, numParcelas) {
+      const n = Math.min(12, Math.max(1, parseInt(numParcelas, 10) || 1));
+      const base = Math.max(0, Number(valorBase) || 0);
+      const taxaPct = obterTaxaNubankParcela(n);
+      const totalComTaxa = Number((base * (1 + taxaPct / 100)).toFixed(2));
+      const valorParcela = Number((totalComTaxa / n).toFixed(2));
+      return {
+        parcelas: n,
+        taxaPct,
+        base,
+        totalComTaxa,
+        valorParcela
+      };
+    }
+
+    function popularOpcoesParcelasCliente() {
+      const sel = document.getElementById('cliParcelasCartao');
+      if (!sel) return;
+      const valorAtual = sel.value || '1';
+      let html = '';
+      for (let i = 1; i <= 12; i++) {
+        const taxa = obterTaxaNubankParcela(i);
+        const sufixo = taxa > 0
+          ? ` (+${taxa.toFixed(2).replace('.', ',')}% est. Nubank)`
+          : ' (sem acréscimo)';
+        html += `<option value="${i}">${i}x${i === 1 ? ' à vista' : ''}${sufixo}</option>`;
+      }
+      sel.innerHTML = html;
+      sel.value = valorAtual;
+    }
+
+    function renderizarConfigTaxasNubankAdmin() {
+      const selRepassar = document.getElementById('adminRepassarTaxaNubank');
+      const grid = document.getElementById('gridTaxasNubankAdmin');
+      if (!selRepassar || !grid) return;
+
+      selRepassar.value = db.configNubank.repassarTaxa === false ? 'absorver' : 'repassar';
+      let html = '';
+      for (let i = 1; i <= 12; i++) {
+        const taxa = Number(db.configNubank.taxas[i] ?? TAXAS_NUBANK_LINK_PADRAO[i] ?? 0);
+        html += `
+          <div class="form-group">
+            <label>${i}x (%)</label>
+            <input type="number" step="0.01" min="0" max="99" value="${taxa.toFixed(2)}" onchange="atualizarTaxaIndividualNubank(${i}, this.value)" />
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function salvarConfigTaxasNubank() {
+      const sel = document.getElementById('adminRepassarTaxaNubank');
+      if (!sel) return;
+      db.configNubank.repassarTaxa = sel.value === 'repassar';
+      popularOpcoesParcelasCliente();
+      salvarDB();
+    }
+
+    function atualizarTaxaIndividualNubank(parcela, valorStr) {
+      const num = Math.max(0, parseFloat(valorStr) || 0);
+      db.configNubank.taxas[parcela] = num;
+      popularOpcoesParcelasCliente();
+      salvarDB();
+    }
+
+    function restaurarTaxasPadraoNubank() {
+      db.configNubank = {
+        repassarTaxa: true,
+        taxas: { ...TAXAS_NUBANK_LINK_PADRAO }
+      };
+      popularOpcoesParcelasCliente();
+      salvarDB();
+    }
+
+    function copiarChavePix() {
+      navigator.clipboard.writeText(CHAVE_PIX_DOCE).then(() => {
+        alert(`Chave Pix ${CHAVE_PIX_DOCE} copiada!`);
+      }).catch(() => {
+        alert(`Chave Pix: ${CHAVE_PIX_DOCE}`);
+      });
+    }
 
     function formatarValorEntradaMoeda(valorBruto) {
       if (typeof valorBruto === 'number' && !isNaN(valorBruto)) {
@@ -1805,7 +2064,9 @@
         nome: document.getElementById('cliNome')?.value || '',
         modalidade: document.getElementById('cliModalidade')?.value || 'Retirada no Local',
         dataEntrega: document.getElementById('cliDataEntrega')?.value || '',
+        meioPagamento: document.getElementById('cliMeioPagamento')?.value || 'pix',
         tipoPagamento: document.getElementById('cliTipoPagamento')?.value || '50_50',
+        parcelasCartao: document.getElementById('cliParcelasCartao')?.value || '1',
         obs: document.getElementById('cliObs')?.value || '',
         endereco: document.getElementById('cliEndereco')?.value || '',
         referencia: document.getElementById('cliReferencia')?.value || ''
@@ -1857,8 +2118,14 @@
         if (rascunho.dataEntrega !== undefined && document.getElementById('cliDataEntrega')) {
           document.getElementById('cliDataEntrega').value = rascunho.dataEntrega;
         }
+        if (rascunho.meioPagamento && document.getElementById('cliMeioPagamento')) {
+          document.getElementById('cliMeioPagamento').value = rascunho.meioPagamento;
+        }
         if (rascunho.tipoPagamento && document.getElementById('cliTipoPagamento')) {
           document.getElementById('cliTipoPagamento').value = rascunho.tipoPagamento;
+        }
+        if (rascunho.parcelasCartao && document.getElementById('cliParcelasCartao')) {
+          document.getElementById('cliParcelasCartao').value = rascunho.parcelasCartao;
         }
         if (rascunho.obs !== undefined && document.getElementById('cliObs')) document.getElementById('cliObs').value = rascunho.obs;
         if (rascunho.endereco !== undefined && document.getElementById('cliEndereco')) document.getElementById('cliEndereco').value = rascunho.endereco;
@@ -2022,6 +2289,18 @@
       return window.innerWidth <= 600 || /android|iphone|ipad|ipod|mobile/i.test(window.navigator.userAgent || '');
     }
 
+    function formatarDescricaoMeioPagamento(enc) {
+      if (enc.meioPagamento === 'cartao_nubank') {
+        const parc = enc.parcelasCartao || 1;
+        const sim = calcularSimulacaoCartaoNubank(enc.sinal > 0 ? enc.sinal : enc.total, parc);
+        const detTaxa = sim.taxaPct > 0
+          ? ` — est. ${parc}x de ${formatarMoeda(sim.valorParcela)} (taxa est. ${sim.taxaPct.toFixed(2).replace('.', ',')}%)`
+          : ` — ${parc}x de ${formatarMoeda(sim.valorParcela)}`;
+        return `Cartão de Crédito (Link Nubank)${detTaxa}`;
+      }
+      return `Pix (Chave: ${CHAVE_PIX_DOCE})`;
+    }
+
     function imprimirReciboEncomenda(id) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -2031,11 +2310,12 @@
       const dataPagStr = formatarDataSimples(enc.dataPagamento || enc.data);
       const mod = enc.modalidade || 'Retirada no Local';
       const tipoPag = enc.tipoPagamento || '50_50';
+      const meioPagDesc = formatarDescricaoMeioPagamento(enc);
       const baseUrl = new URL('./', window.location.href).href;
 
       const noCelular = ehTelaCelular();
       const larguraPopup = noCelular ? 390 : 440;
-      const alturaPopup = noCelular ? 520 : 560;
+      const alturaPopup = noCelular ? 540 : 580;
       const leftPos = Math.max(12, Math.round(((screen.availWidth || window.innerWidth) - larguraPopup) / 2));
       const topPos = Math.max(12, Math.round(((screen.availHeight || window.innerHeight) - alturaPopup) / 2));
       const specsPopup = `left=${leftPos},top=${topPos},width=${larguraPopup},height=${alturaPopup},scrollbars=yes,resizable=yes`;
@@ -2192,10 +2472,12 @@
       <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${enc.produto}</span></div>
       <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(mod)}${precisaEnderecoEntrega(mod) ? ' — ' + (enc.endereco || '') : ''}</span></div>
       <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
-      <div class="recibo-linha"><span><strong>1ª Parcela (50%):</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
+      <div class="recibo-linha"><span><strong>Meio:</strong></span><span>${meioPagDesc}</span></div>
+      <div class="recibo-linha"><span><strong>1ª Parcela:</strong></span><span>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(enc.sinal) + (enc.sinalConfirmado ? ' (Confirmada)' : '')}</span></div>
       <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
-      <div class="recibo-linha"><span><strong>Valor Total:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
+      <div class="recibo-linha"><span><strong>Valor Total Produtos:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
       <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
+      ${enc.linkNubank ? `<div class="recibo-linha"><span><strong>Link Nubank:</strong></span><span style="word-break:break-all;">${enc.linkNubank}</span></div>` : ''}
       ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
       <p class="aviso-rodape">
         &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
@@ -2309,7 +2591,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_9').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_10').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2401,6 +2683,15 @@
         ? dados.processos.map((etapa, idx) => `  ${idx + 1}. ${etapa}`).join('\n')
         : '  1. Preparar pedido conforme especificações\n  2. Embalar e conferir entrega/retirada';
 
+      let linhaPagamentoConf = `• *Pagamento:* Pix (Chave: ${CHAVE_PIX_DOCE})`;
+      if (dados.meioPagamento === 'cartao_nubank') {
+        const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
+        linhaPagamentoConf =
+          `• *Pagamento:* ${EMOJI_CARTAO} Cartão de Crédito (Gerar Link Nubank)\n` +
+          `• *Parcelamento desejado:* ${sim.parcelas}x de ${formatarMoeda(sim.valorParcela)}` +
+          (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace('.', ',')}%: ${formatarMoeda(sim.totalComTaxa)})` : '');
+      }
+
       return (
         `${EMOJI_CUPCAKE} *NOVO PEDIDO — DOCE GASTRONOMIA*\n` +
         `${LINHA_TOPO}\n` +
@@ -2408,7 +2699,8 @@
         `• *Telefone:* ${dados.contato}\n` +
         `• *Para onde é:* ${destino}\n` +
         `• *Data/Hora:* ${dados.dataEntStr}\n` +
-        `• *Pedido:* ${dados.produto}\n\n` +
+        `• *Pedido:* ${dados.produto}\n` +
+        `${linhaPagamentoConf}\n\n` +
         `${EMOJI_FERRAMENTA} *PROCESSOS DO PEDIDO:*\n` +
         `${processosLista}\n` +
         `${LINHA_TOPO}`
@@ -2420,10 +2712,26 @@
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A combinar'}`
         : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
-      const linhaPagamento = dados.tipoPagamento === 'combinado_confeiteira'
-        ? `• *Pagamento:* Combinado diretamente com a confeiteira`
-        : `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n` +
+      let blocoMeio = `• *Forma:* Pix (Chave: *${CHAVE_PIX_DOCE}*)\n`;
+      if (dados.meioPagamento === 'cartao_nubank') {
+        const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
+        blocoMeio =
+          `• *Forma:* ${EMOJI_CARTAO} Cartão de Crédito (Link Nubank)\n` +
+          `• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
+          (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace('.', ',')}%: *${formatarMoeda(sim.totalComTaxa)}*)\n` : '\n') +
+          (dados.linkNubank ? `• *Link Nubank:* ${dados.linkNubank}\n` : `• _A confeiteira enviará seu link exclusivo do Nubank para pagamento._\n`);
+      }
+
+      let linhaPagamento = '';
+      if (dados.tipoPagamento === 'combinado_confeiteira') {
+        linhaPagamento = `• *Condição:* Combinado diretamente com a confeiteira`;
+      } else if (dados.tipoPagamento === 'total_agora') {
+        linhaPagamento = `• *Condição:* 100% no ato do pedido (${formatarMoeda(dados.total)})`;
+      } else {
+        linhaPagamento =
+          `• *1ª Parcela (50% hoje - ${formatarDataSimples(hojeISO())}):* ${formatarMoeda(dados.sinal)}\n` +
           `• *2ª Parcela (50% na entrega - ${dados.dataPagStr}):* *${formatarMoeda(dados.falta)}*`;
+      }
 
       return (
         `${EMOJI_RECIBO} *RECIBO DE ENCOMENDA*\n` +
@@ -2438,11 +2746,12 @@
         `${LINHA_TITULO}\n` +
         `• *Data e Hora:* ${dados.dataEntStr}\n` +
         `${linhaEntrega}\n` +
+        `${blocoMeio}` +
         `${linhaPagamento}\n\n` +
         `${LINHA_TOPO}\n` +
         `${EMOJI_DINHEIRO} *RESUMO FINANCEIRO*\n` +
         `${LINHA_TITULO}\n` +
-        `• *Valor Total:* ${formatarMoeda(dados.total)}\n` +
+        `• *Valor Total Produtos:* ${formatarMoeda(dados.total)}\n` +
         `• *Saldo Restante na Entrega:* *${formatarMoeda(dados.falta)}*\n\n` +
         `${LINHA_TOPO}\n` +
         `${EMOJI_INFO} _Outras combinações de pagamento são tratadas diretamente com a confeiteira. Alterações até 72h antes._\n` +
@@ -2454,6 +2763,10 @@
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
         ? `• *${formatarRotuloModalidade(dados.modalidade)}:* ${dados.endereco || 'A confirmar'}`
         : `• *${EMOJI_SACOLA} Retirada no Local*`;
+
+      const blocoPagamentoLembrete = dados.linkNubank
+        ? `${EMOJI_CARTAO} *Link Nubank para Pagamento:* ${dados.linkNubank}\n${EMOJI_CHAVE} *Ou via Chave Pix:* ${CHAVE_PIX_DOCE}\n`
+        : `${EMOJI_CHAVE} *Chave Pix:* ${CHAVE_PIX_DOCE}\n`;
 
       return (
         `${EMOJI_SINO} *LEMBRETE DE ENCOMENDA*\n` +
@@ -2467,12 +2780,12 @@
         `• *Data e Hora:* ${EMOJI_CALENDARIO} *${dados.dataEntStr}*\n` +
         `${linhaEntrega}\n\n` +
         `${LINHA_TOPO}\n` +
-        `${EMOJI_DINHEIRO} *ACERTO FINANCEIRO (2ª PARCELA - 50%)*\n` +
+        `${EMOJI_DINHEIRO} *ACERTO FINANCEIRO*\n` +
         `${LINHA_TITULO}\n` +
         `• *Vencimento na entrega:* *${dados.dataPagStr}*\n` +
         `• *Saldo restante:* *${formatarMoeda(dados.falta)}*\n\n` +
         `${LINHA_TOPO}\n` +
-        `${EMOJI_CHAVE} *Chave Pix:* ${CHAVE_PIX_DOCE}\n` +
+        `${blocoPagamentoLembrete}` +
         `${EMOJI_RECIBO} _Envie o comprovante por aqui após o pagamento para darmos baixa no seu recibo._\n\n` +
         `Qualquer dúvida, estou à disposição! ${EMOJI_CORACAO}`
       );
@@ -2496,6 +2809,7 @@
     function atualizarParcelasAutomaticas() {
       const { total } = obterTotalSelecionadoCliente();
       const tipoPag = document.getElementById('cliTipoPagamento').value;
+      const meioPag = document.getElementById('cliMeioPagamento').value;
       const dataEntVal = document.getElementById('cliDataEntrega').value;
       const dataEntStr = dataEntVal ? formatarDataSimples(dataEntVal) : 'Data da entrega';
 
@@ -2518,13 +2832,58 @@
         alertaBox.style.display = 'none';
       }
 
+      let baseCobrancaAgora = total / 2;
       if (tipoPag === 'combinado_confeiteira') {
+        document.getElementById('parc1Titulo').innerText = '1ª Parcela';
+        document.getElementById('parc2Titulo').innerText = '2ª Parcela';
         document.getElementById('parc1Detalhe').innerText = 'A combinar com a confeiteira';
         document.getElementById('parc2Detalhe').innerText = 'A combinar com a confeiteira';
+        baseCobrancaAgora = total;
+      } else if (tipoPag === 'total_agora') {
+        document.getElementById('parc1Titulo').innerText = 'Pagamento Integral (100% agora)';
+        document.getElementById('parc2Titulo').innerText = 'Saldo na Entrega';
+        document.getElementById('parc1Detalhe').innerText = `${formatarMoeda(total)} — Hoje (${formatarDataSimples(hojeISO())})`;
+        document.getElementById('parc2Detalhe').innerText = `R$ 0,00 — Quitado no pedido`;
+        baseCobrancaAgora = total;
       } else {
         const metade = total / 2;
+        document.getElementById('parc1Titulo').innerText = '1ª Parcela — 50% na hora (Hoje)';
+        document.getElementById('parc2Titulo').innerText = '2ª Parcela — 50% na entrega';
         document.getElementById('parc1Detalhe').innerText = `${formatarMoeda(metade)} — Hoje (${formatarDataSimples(hojeISO())})`;
         document.getElementById('parc2Detalhe').innerText = `${formatarMoeda(metade)} — Na entrega (${dataEntStr})`;
+        baseCobrancaAgora = metade;
+      }
+
+      const boxPix = document.getElementById('boxPixCliente');
+      const boxCartao = document.getElementById('boxCartaoNubankCliente');
+      if (meioPag === 'cartao_nubank') {
+        if (boxPix) boxPix.style.display = 'none';
+        if (boxCartao) boxCartao.classList.add('ativo');
+
+        const parcelasSel = parseInt(document.getElementById('cliParcelasCartao')?.value || '1', 10);
+        const sim = calcularSimulacaoCartaoNubank(baseCobrancaAgora, parcelasSel);
+
+        const baseInput = document.getElementById('cliBaseCartaoExibicao');
+        if (baseInput) baseInput.value = formatarMoeda(baseCobrancaAgora);
+
+        const elParc = document.getElementById('nubankValorParcela');
+        const elTot = document.getElementById('nubankTotalComJuros');
+        const elLabelTot = document.getElementById('nubankLabelTotal');
+
+        if (elParc) {
+          elParc.innerText = `${sim.parcelas}x de ${formatarMoeda(sim.valorParcela)}`;
+        }
+        if (elLabelTot) {
+          elLabelTot.innerText = sim.taxaPct > 0
+            ? `Total Estimado (+${sim.taxaPct.toFixed(2).replace('.', ',')}% Nubank):`
+            : 'Total Estimado no Cartão:';
+        }
+        if (elTot) {
+          elTot.innerText = formatarMoeda(sim.totalComTaxa);
+        }
+      } else {
+        if (boxPix) boxPix.style.display = 'flex';
+        if (boxCartao) boxCartao.classList.remove('ativo');
       }
     }
 
@@ -2756,10 +3115,27 @@
         ? `${enderecoRaw}${refRaw ? ' (' + refRaw + ')' : ''}`
         : 'Retirada no Local';
 
+      const meioPagamento = document.getElementById('cliMeioPagamento').value;
+      const parcelasCartao = meioPagamento === 'cartao_nubank'
+        ? Math.min(12, Math.max(1, parseInt(document.getElementById('cliParcelasCartao').value, 10) || 1))
+        : 1;
+
       const tipoPagamento = document.getElementById('cliTipoPagamento').value;
       const dataPagamento = dataApenas;
-      const sinal = tipoPagamento === 'combinado_confeiteira' ? 0 : Number((total / 2).toFixed(2));
+
+      let sinal = 0;
+      if (tipoPagamento === 'total_agora') {
+        sinal = Number(total.toFixed(2));
+      } else if (tipoPagamento === '50_50') {
+        sinal = Number((total / 2).toFixed(2));
+      } else {
+        sinal = 0;
+      }
       const restante = Math.max(0, Number((total - sinal).toFixed(2)));
+      const baseCartao = sinal > 0 ? sinal : total;
+      const simCartao = meioPagamento === 'cartao_nubank'
+        ? calcularSimulacaoCartaoNubank(baseCartao, parcelasCartao)
+        : null;
 
       const massa = document.getElementById('cliMassa').value;
       const recheio = document.getElementById('cliRecheio').value;
@@ -2783,6 +3159,11 @@
         endereco,
         data,
         dataPagamento,
+        meioPagamento,
+        parcelasCartao,
+        taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
+        totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
+        linkNubank: '',
         tipoPagamento,
         produto,
         total,
@@ -2845,13 +3226,36 @@
 
       const dataPagStr = formatarDataSimples(dataPagamento);
 
+      let linhaMeioRecibo = `<div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Pix (Chave: ${CHAVE_PIX_DOCE})</span></div>`;
+      if (meioPagamento === 'cartao_nubank' && simCartao) {
+        const textoParc = simCartao.taxaPct > 0
+          ? `${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)} (Total est. c/ taxa ${simCartao.taxaPct.toFixed(2).replace('.', ',')}%: ${formatarMoeda(simCartao.totalComTaxa)})`
+          : `${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)}`;
+        linhaMeioRecibo = `
+          <div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Cartão de Crédito (Link Nubank)</span></div>
+          <div class="recibo-linha"><span><strong>Simulação Cartão:</strong></span><span>${textoParc}</span></div>
+        `;
+      }
+
+      let linhaCondicaoRecibo = '';
+      if (tipoPagamento === 'combinado_confeiteira') {
+        linhaCondicaoRecibo = `<div class="recibo-linha"><span><strong>Condição:</strong></span><span>Combinado direto com a confeiteira</span></div>`;
+      } else if (tipoPagamento === 'total_agora') {
+        linhaCondicaoRecibo = `<div class="recibo-linha"><span><strong>Condição:</strong></span><span>100% no ato (${formatarMoeda(total)})</span></div>`;
+      } else {
+        linhaCondicaoRecibo = `
+          <div class="recibo-linha"><span><strong>1ª Parcela (50% hoje):</strong></span><span>${formatarMoeda(sinal)} (${formatarDataSimples(hojeISO())})</span></div>
+          <div class="recibo-linha"><span><strong>2ª Parcela (50% entrega):</strong></span><span><strong>${formatarMoeda(restante)} (${dataPagStr})</strong></span></div>
+        `;
+      }
+
       document.getElementById('reciboClienteConteudo').innerHTML = `
         <div class="recibo-linha"><span><strong>Cliente:</strong></span><span>${cliente}</span></div>
         <div class="recibo-linha"><span><strong>Pedido:</strong></span><span>${produto}</span></div>
         <div class="recibo-linha"><span><strong>Recebimento:</strong></span><span>${formatarRotuloModalidade(modalidade)}${precisaEnderecoEntrega(modalidade) ? ' — ' + endereco : ''}</span></div>
         <div class="recibo-linha"><span><strong>Data/Hora:</strong></span><span>${dataEntStr}</span></div>
-        <div class="recibo-linha"><span><strong>1ª Parcela (50% hoje):</strong></span><span>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(sinal) + ' (' + formatarDataSimples(hojeISO()) + ')'}</span></div>
-        <div class="recibo-linha"><span><strong>2ª Parcela (50% entrega):</strong></span><span><strong>${tipoPagamento === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(restante) + ' (' + dataPagStr + ')'}</strong></span></div>
+        ${linhaMeioRecibo}
+        ${linhaCondicaoRecibo}
         <div class="recibo-linha"><span><strong>Total Produtos:</strong></span><span>${formatarMoeda(total)}</span></div>
       `;
 
@@ -2860,6 +3264,10 @@
         produto,
         modalidade,
         endereco,
+        meioPagamento,
+        parcelasCartao,
+        baseCartao,
+        linkNubank: '',
         tipoPagamento,
         dataEntStr,
         dataPagStr,
@@ -2873,8 +3281,12 @@
         contato,
         modalidade,
         endereco,
+        meioPagamento,
+        parcelasCartao,
+        baseCartao,
         dataEntStr,
         produto,
+        total,
         processos: processosPedido
       });
 
@@ -3054,9 +3466,17 @@
       const data = document.getElementById('encData').value;
       const dataPagamento = data.split('T')[0];
       const produto = document.getElementById('encProduto').value;
+      const meioPagamento = document.getElementById('encMeioPagamento').value;
+      const parcelasCartao = meioPagamento === 'cartao_nubank'
+        ? Math.min(12, Math.max(1, parseInt(document.getElementById('encParcelasCartao').value, 10) || 1))
+        : 1;
       const total = lerMoedaInput('encTotal');
       const sinal = lerMoedaInput('encSinal');
+      const linkNubank = document.getElementById('encLinkNubank').value.trim();
       const obsInterna = document.getElementById('encObsInterna').value.trim();
+      const simCartao = meioPagamento === 'cartao_nubank'
+        ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao)
+        : null;
 
       const novaEnc = {
         id,
@@ -3066,6 +3486,11 @@
         endereco,
         data,
         dataPagamento,
+        meioPagamento,
+        parcelasCartao,
+        taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
+        totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
+        linkNubank,
         tipoPagamento: '50_50',
         produto,
         total,
@@ -3093,7 +3518,7 @@
         db.financeiro.push({
           id: id + 2,
           tipo: 'entrada',
-          desc: `1ª Parcela (50% Sinal): ${cliente}`,
+          desc: `1ª Parcela (Sinal): ${cliente}`,
           valor: sinal,
           data: hojeISO()
         });
@@ -3109,6 +3534,17 @@
       }
 
       alert('Encomenda salva e enviada para a fila de produção!');
+    }
+
+    function atualizarLinkNubankEncomenda(id, valor) {
+      const enc = db.encomendas.find(x => x.id === id);
+      if (!enc) return;
+      enc.linkNubank = String(valor || '').trim();
+      localStorage.setItem('doceGastronomiaDB', JSON.stringify(db));
+      if (typeof window.sincronizarEncomendaFirestore === 'function') {
+        window.sincronizarEncomendaFirestore(enc);
+      }
+      atualizarTudo();
     }
 
     function confirmarSinal50(id) {
@@ -3193,11 +3629,14 @@
         'Modalidade',
         'Endereco_Uber',
         'Pedido',
+        'Meio_Pagamento',
+        'Parcelas_Cartao',
+        'Link_Nubank',
         'Data_Hora_Entrega',
         'Data_2a_Parcela_Entrega',
         'Valor_Total',
-        '1a_Parcela_50_Pago',
-        '2a_Parcela_50_Restante',
+        '1a_Parcela_Pago',
+        '2a_Parcela_Restante',
         'Observacao_Interna',
         'Status_Pedido'
       ];
@@ -3210,6 +3649,9 @@
           e.modalidade || 'Retirada no Local',
           e.endereco || '',
           e.produto,
+          e.meioPagamento === 'cartao_nubank' ? 'Cartão Nubank' : 'Pix',
+          e.parcelasCartao || 1,
+          e.linkNubank || '',
           new Date(e.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
           formatarDataSimples(e.dataPagamento || e.data),
           Number(e.total).toFixed(2).replace('.', ','),
@@ -3465,6 +3907,7 @@
     function atualizarTudo() {
       const rascunhoAtual = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
       renderizarCatalogoCliente();
+      renderizarConfigTaxasNubankAdmin();
       if (rascunhoAtual) {
         restaurarRascunhoCliente();
       }
@@ -3525,12 +3968,20 @@
           const mod = e.modalidade || 'Retirada no Local';
           const chk = Array.isArray(e.checklist) ? e.checklist : [false, false, false, false];
           const feitos = chk.filter(Boolean).length;
+          const ehCartao = e.meioPagamento === 'cartao_nubank';
+          const simCartao = ehCartao
+            ? calcularSimulacaoCartaoNubank(e.sinal > 0 ? e.sinal : e.total, e.parcelasCartao || 1)
+            : null;
 
           const msgRecibo = encodeURIComponent(montarMensagemReciboVisualLaw({
             cliente: e.cliente,
             produto: e.produto,
             modalidade: mod,
             endereco: e.endereco,
+            meioPagamento: e.meioPagamento || 'pix',
+            parcelasCartao: e.parcelasCartao || 1,
+            baseCartao: e.sinal > 0 ? e.sinal : e.total,
+            linkNubank: e.linkNubank || '',
             tipoPagamento: e.tipoPagamento || '50_50',
             dataEntStr,
             dataPagStr,
@@ -3544,10 +3995,20 @@
             produto: e.produto,
             modalidade: mod,
             endereco: e.endereco,
+            linkNubank: e.linkNubank || '',
             dataEntStr,
             dataPagStr,
             falta
           }));
+
+          const msgEnvioLinkNubank = e.linkNubank
+            ? encodeURIComponent(
+                `${EMOJI_CARTAO} *LINK DE PAGAMENTO NUBANK — DOCE GASTRONOMIA*\n` +
+                `Olá, *${e.cliente}*! Segue o link exclusivo gerado para o pagamento do seu pedido (*${e.produto}*):\n\n` +
+                `${e.linkNubank}\n\n` +
+                `Após concluir o pagamento, me envie o comprovante por aqui! ${EMOJI_CORACAO}`
+              )
+            : '';
 
           return `
             <tr>
@@ -3556,13 +4017,17 @@
                 <small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ': ' + (e.endereco || '') : `${EMOJI_SACOLA} Retirada no Local`}</small>
               </td>
               <td>
+                ${ehCartao
+                  ? `<span class="badge badge-nubank">${EMOJI_CARTAO} Cartão Nubank (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>`
+                  : `<span class="badge badge-pronto">Pix (${CHAVE_PIX_DOCE})</span><br>`}
                 Total: <strong>${formatarMoeda(e.total)}</strong><br>
-                1ª (50%): ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI_CHECK : ''}<br>
+                1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI_CHECK : ''}<br>
                 2ª (${dataPagStr}): <strong style="color:${falta > 0 ? 'var(--alerta)' : 'var(--sucesso)'}">${formatarMoeda(falta)}</strong>
               </td>
               <td>
                 <strong>${e.cliente}</strong><br>
                 <small>${e.contato || ''}</small><br>
+                <input type="url" value="${e.linkNubank || ''}" placeholder="Colar link checkout Nubank..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem; border-color:#C084FC;" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" />
                 <input type="text" value="${e.obsInterna || ''}" placeholder="Nota interna..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem;" onchange="atualizarObsInterna(${e.id}, this.value)" />
               </td>
               <td>${e.produto}</td>
@@ -3578,9 +4043,10 @@
               </td>
               <td style="display:flex; flex-direction:column; gap:5px;">
                 <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
+                ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLinkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI_CARTAO} Enviar Link Nubank</a>` : ''}
                 ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
                 ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
-                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar 50%</button>` : ''}
+                ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ''}
                 ${e.status !== 'Entregue' ? `<button class="btn btn-sm btn-menta" onclick="concluirEntrega(${e.id})">${EMOJI_CHECK} Quitar/Entregar</button>` : ''}
                 <button class="btn btn-sm btn-danger" onclick="excluirEncomenda(${e.id})">Excluir</button>
               </td>
@@ -3709,6 +4175,10 @@
           if (!Array.isArray(db.opcoesCardapio) || db.opcoesCardapio.length === 0) {
             db.opcoesCardapio = CATALOGO_PADRAO_INDEX.slice();
           }
+          if (!db.configNubank || !db.configNubank.taxas) {
+            db.configNubank = { repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
+          }
+          popularOpcoesParcelasCliente();
           salvarDB();
           alert('Dados restaurados com sucesso!');
         } catch (err) {
@@ -3719,6 +4189,7 @@
     }
 
     document.getElementById('finData').value = hojeISO();
+    popularOpcoesParcelasCliente();
     inicializarFormatacaoMoedaCampos();
     inicializarCardInstalacao();
     atualizarTudo();
