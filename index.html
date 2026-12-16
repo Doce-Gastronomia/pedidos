@@ -566,7 +566,7 @@
 
          <div id="avisoCombinacaoDireta" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--borda); font-size:0.8rem; color:var(--marrom-claro);">
             <span>&#8505; Atendimento padrão: <strong>terça a sábado, das 9h às 17h</strong>.</span>
-            <a href="https://api.whatsapp.com/send?phone=558197012935&text=Ol%C3%A1!%20Gostaria%20de%20combinar%20outro%20hor%C3%A1rio%20de%20retirada%2Fentrega." target="_blank" rel="noopener" class="btn btn-sm btn-wpp">&#128242; Outro horário? Fale com a Confeiteira</a>
+          
           </div>
         </div>
 
@@ -2354,7 +2354,7 @@
         const diffHoras = (new Date(dataEntVal).getTime() - Date.now()) / (1000 * 60 * 60);
         const urgente = diffHoras < 48;
 
-        if (!validacaoHorario.permitido) {
+      if (!validacaoHorario.permitido) {
           const dtFmt = new Date(dataEntVal).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
           const textoZapBloqueado = `Olá! Tentei agendar retirada/entrega para ${dtFmt} (${validacaoHorario.motivoCurto}) e gostaria de verificar disponibilidade de horário com a confeiteira.`;
           inputDataEnt?.classList.add("campo-invalido");
@@ -2372,7 +2372,7 @@
             btnEnviar.disabled = true;
             btnEnviar.style.opacity = "0.55";
             btnEnviar.style.cursor = "not-allowed";
-            btnEnviar.innerHTML = "&#128683; Fale com a Confeiteira p/ Outro Horário";
+            btnEnviar.innerHTML = rotuloBotaoPadrao;
           }
         } else if (urgente) {
           inputDataEnt?.classList.remove("campo-invalido");
@@ -2415,7 +2415,6 @@
           btnEnviar.innerHTML = rotuloBotaoPadrao;
         }
       }
-
       let baseCobrancaAgora = total / 2;
       if (tipoPag === "combinado_confeiteira") {
         document.getElementById("parc1Titulo").innerText = "1ª Parcela";
