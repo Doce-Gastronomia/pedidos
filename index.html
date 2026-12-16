@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_20" />
+  <link rel="manifest" href="./manifest.json?v=20261216_21" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -40,19 +40,22 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
-    body { background-color: var(--fundo); color: var(--texto); padding-bottom: 95px; }
+    body { background-color: var(--fundo); color: var(--texto); padding-bottom: 95px; overflow-x: hidden; }
 
     .update-banner { display: none; background: #E8F5E9; color: #1B5E20; border-bottom: 1px solid #A5D6A7; padding: 8px 16px; font-size: 0.84rem; font-weight: 700; text-align: center; }
     .update-banner.ativo { display: block; }
 
-    header { background: linear-gradient(135deg, var(--marrom) 0%, var(--marrom-claro) 100%); color: var(--branco); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 3px 10px rgba(78, 52, 46, 0.2); position: sticky; top: 0; z-index: 100; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-circle { width: 48px; height: 48px; border-radius: 50%; background: #CBE8DF; border: 2px solid var(--rosa); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.4rem; }
+    header { background: linear-gradient(135deg, var(--marrom) 0%, var(--marrom-claro) 100%); color: var(--branco); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 3px 10px rgba(78, 52, 46, 0.2); position: sticky; top: 0; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+    .brand-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .brand-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .logo-circle { width: 44px; height: 44px; border-radius: 50%; background: #CBE8DF; border: 2px solid var(--rosa); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.4rem; }
     .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.4px; }
-    .brand span { background: var(--rosa); color: var(--marrom); font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 12px; text-transform: uppercase; }
-    .sync-pill { background: rgba(255, 255, 255, 0.16); color: #E8F5E9; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 12px; display: none; align-items: center; gap: 4px; }
-    .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.12rem; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand span.modo-pill { background: var(--rosa); color: var(--marrom); font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; text-transform: uppercase; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sync-pill { background: rgba(255, 255, 255, 0.16); color: #E8F5E9; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 12px; display: none; align-items: center; gap: 4px; white-space: nowrap; }
+    .sync-pill.offline { background: rgba(255, 235, 238, 0.25); color: #FFCDD2; border-color: #EF9A9A; }
+    .backup-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     nav { background: var(--branco); border-bottom: 2px solid var(--menta-claro); display: flex; overflow-x: auto; white-space: nowrap; padding: 10px 12px 12px; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--menta-escuro) var(--menta-claro); }
     nav::-webkit-scrollbar { height: 7px; }
@@ -88,86 +91,17 @@
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--menta-escuro); background: var(--branco); }
     input.campo-invalido { border-color: var(--perigo) !important; background: #FFEBEE !important; }
 
-    /* Banner de novidade na vitrine do cliente */
-    .banner-novidade-vitrine {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: linear-gradient(135deg, var(--rosa-claro) 0%, #FFF3E0 100%);
-      border: 1.5px dashed var(--rosa-escuro);
-      color: var(--marrom);
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-align: center;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(216, 108, 145, 0.14);
-    }
+    .banner-novidade-vitrine { display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, var(--rosa-claro) 0%, #FFF3E0 100%); border: 1.5px dashed var(--rosa-escuro); color: var(--marrom); padding: 11px 14px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-align: center; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(216, 108, 145, 0.14); }
     .banner-novidade-vitrine.oculto { display: none; }
 
-    /* Interruptor sutil no final da aba Produtos (Admin) */
-    .controle-banner-produtos {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--borda);
-    }
-    .switch-linha-admin {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--rosa-claro);
-      border: 1px solid var(--rosa);
-      border-radius: 12px;
-      padding: 12px 14px;
-      cursor: pointer;
-      width: 100%;
-    }
-    .switch-linha-admin input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--rosa-escuro);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .controle-banner-produtos { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda); }
+    .switch-linha-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--rosa-claro); border: 1px solid var(--rosa); border-radius: 12px; padding: 12px 14px; cursor: pointer; width: 100%; }
+    .switch-linha-admin input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--rosa-escuro); cursor: pointer; flex-shrink: 0; }
 
-    /* Caixa do modo manual da confeiteira */
-    .caixa-manual-confeiteira {
-      background: var(--menta-claro);
-      border: 1px solid var(--menta);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 14px;
-    }
-    .caixa-manual-confeiteira label.check-manual-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      color: var(--marrom);
-    }
-    .caixa-manual-confeiteira input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--menta-escuro);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .badge-manual-ativo {
-      display: none;
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #E8F5E9;
-      border: 1px solid #A5D6A7;
-      color: #1B5E20;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
+    .caixa-manual-confeiteira { background: var(--menta-claro); border: 1px solid var(--menta); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px; }
+    .caixa-manual-confeiteira label.check-manual-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: 0.86rem; color: var(--marrom); }
+    .caixa-manual-confeiteira input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--menta-escuro); cursor: pointer; flex-shrink: 0; }
+    .badge-manual-ativo { display: none; margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: #E8F5E9; border: 1px solid #A5D6A7; color: #1B5E20; font-size: 0.8rem; font-weight: 700; }
     .badge-manual-ativo.ativo { display: block; }
 
     .btn { padding: 10px 15px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; transition: 0.2s; }
@@ -187,7 +121,7 @@
     .btn-wpp:hover { background: #2E7D32; color: var(--branco); }
     .btn-insta { background: #FCE8EE; color: #9D174D; border: 1px solid #F9A8D4; }
     .btn-insta:hover { background: #D86C91; color: var(--branco); }
-    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.45); color: var(--branco); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.45); color: var(--branco); padding: 6px 10px; font-size: 0.78rem; }
     .btn-outline:hover { background: rgba(255,255,255,0.15); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-danger { background: #FFEBEE; color: var(--perigo); }
@@ -278,7 +212,6 @@
     .calc-box div strong { display: block; font-size: 1.15rem; color: var(--marrom); }
     .taxas-grid-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
 
-    /* Rodapé delicado e sutil sem card */
     .rodape-delicado { max-width: 1120px; margin: 14px auto 8px; padding: 14px 16px; border-top: 1px dashed rgba(121, 85, 72, 0.25); text-align: center; color: var(--marrom-claro); font-size: 0.82rem; }
     .rodape-delicado-links { display: inline-flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
     .rodape-delicado-links a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 600; font-size: 0.84rem; padding: 5px 12px; border-radius: 999px; transition: 0.2s; }
@@ -307,7 +240,11 @@
     .login-modal-card { background: var(--branco); border: 2px solid var(--menta); border-radius: 18px; padding: 22px; max-width: 410px; width: 100%; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
 
     @media (max-width: 600px) {
-      .brand h1 { font-size: 1.05rem; }
+      header { padding: 10px 12px; }
+      .logo-circle { width: 38px; height: 38px; }
+      .brand h1 { font-size: 1rem; }
+      .backup-actions { width: 100%; justify-content: flex-start; }
+      .backup-actions .btn-outline { font-size: 0.74rem; padding: 5px 8px; }
       .card-stat .valor { font-size: 1.3rem; }
       .acoes-form-cliente { gap: 8px; }
       .acoes-form-cliente .btn { padding: 10px 8px; font-size: 0.8rem; }
@@ -351,7 +288,7 @@
     <div class="login-modal-card">
       <h3 style="color:var(--marrom); margin-bottom:6px;">Acesso Exclusivo da Confeiteira</h3>
       <p style="font-size:0.84rem; color:var(--marrom-claro); margin-bottom:14px;">
-        Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para liberar encomendas e edição do catálogo.
+        Entre com um dos e-mails autorizados (<strong>belgleiner@gmail.com</strong> ou <strong>docegastronomia3@gmail.com</strong>) para sincronizar pedidos em tempo real.
       </p>
       <form onsubmit="autenticarConfeiteiraFirebase(event)">
         <div class="form-group" style="margin-bottom:10px;">
@@ -376,13 +313,19 @@
       <div class="logo-circle">
         <img src="./logo-doce-gastronomia.png" alt="Logo Doce Gastronomia" onerror="this.style.display='none'; this.parentElement.innerHTML='&#129473;';" />
       </div>
-      <h1>Doce Gastronomia</h1>
-      <span id="badgeModo">Cliente</span>
-      <span id="badgeNuvemSync" class="sync-pill">&#9729;&#65039; Nuvem Ativa</span>
+      <div class="brand-info">
+        <h1>Doce Gastronomia</h1>
+        <div class="brand-badges">
+          <span id="badgeModo" class="modo-pill">Cliente</span>
+          <span id="badgeNuvemSync" class="sync-pill">&#9729;&#65039; Conectando...</span>
+        </div>
+      </div>
     </div>
     <div class="backup-actions">
       <button class="btn btn-outline" id="btnToggleAdmin" onclick="alternarModoAdmin()">&#128274; Área da Confeiteira</button>
-      <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">&#128682; Sair da Conta</button>
+      <button class="btn btn-outline admin-only" id="btnAtivarNotifCelular" style="display:none;" onclick="ativarNotificacoesCelularUsuario()">&#128276; Alertas</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="forcarSincronizacaoManualNuvem()">&#128260; Atualizar</button>
+      <button class="btn btn-outline admin-only" style="display:none;" onclick="sairContaConfeiteira()">&#128682; Sair</button>
       <button class="btn btn-outline admin-only" style="display:none;" onclick="exportarDados()">&#11015; Backup</button>
       <label class="btn btn-outline admin-only" style="display:none; cursor:pointer;">
         &#11014; Restaurar
@@ -397,7 +340,6 @@
       <div class="vitrine-brand-sub">Bolos • Travessas • Doces &amp; Sobremesas Artesanais</div>
     </div>
 
-    <!-- Banner de novidade ativável pela confeiteira na aba Produtos -->
     <div id="bannerNovidadeCliente" class="banner-novidade-vitrine" role="status">
       <span>&#10024;</span>
       <span>Tem novidade chegando! Fique de olho no cardápio.</span>
@@ -760,7 +702,6 @@
             </table>
           </div>
 
-          <!-- Interruptor no final da aba Produtos para ativar/desativar o banner na vitrine do cliente -->
           <div class="controle-banner-produtos">
             <label class="switch-linha-admin" for="adminToggleBannerNovidade">
               <div>
@@ -805,7 +746,6 @@
               <div class="form-group"><label>Observação Interna (Só Você Vê)</label><input type="text" id="encObsInterna" placeholder="Ex: Combinou horário especial de retirada" /></div>
             </div>
 
-            <!-- Modo manual da confeiteira para permitir horários e dias fora do padrão (terça a sábado, 9h às 17h) -->
             <div class="caixa-manual-confeiteira">
               <label class="check-manual-label" for="encModoManualHorario">
                 <div>
@@ -1070,7 +1010,6 @@
     </main>
   </div>
 
-  <!-- Rodapé delicado sem card -->
   <footer class="rodape-delicado" id="rodapeLoja">
     <div class="rodape-delicado-links">
       <a id="linkRodapeZap" href="https://api.whatsapp.com/send?phone=558197012935" target="_blank" rel="noopener" class="rodape-link-zap">&#128242; WhatsApp</a>
@@ -1177,7 +1116,7 @@
     let contadorNovosPedidosNaoLidos = 0;
     let ultimoPedidoAlerta = null;
     let audioCtxAlerta = null;
-    let snapshotInicialRecebido = false;
+    let primeiroSnapshotNuvemRecebido = false;
     let ultimoReciboTexto = "";
     let ultimoDadosEvento = null;
     let deferredPromptPWA = null;
@@ -1242,7 +1181,6 @@
         .catch(() => alert(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`));
     }
 
-    // Validação e bloqueio dos horários e dias em que a loja não funciona (Terça a Sábado, 09:00 às 17:00)
     function validarDisponibilidadeHorarioLoja(dataLocalStr) {
       if (!dataLocalStr) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
       const dataApenas = dataLocalStr.split("T")[0];
@@ -1256,11 +1194,11 @@
       const dt = new Date(dataLocalStr);
       if (Number.isNaN(dt.getTime())) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
 
-      const diaSemana = dt.getDay(); // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sáb
+      const diaSemana = dt.getDay();
       const nomesDias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
       const minutos = dt.getHours() * 60 + dt.getMinutes();
-      const aberturaMin = 9 * 60;  // 09:00
-      const fechamentoMin = 17 * 60; // 17:00
+      const aberturaMin = 9 * 60;
+      const fechamentoMin = 17 * 60;
 
       if (diaSemana === 0 || diaSemana === 1) {
         return {
@@ -1282,7 +1220,6 @@
 
     function compromissoEstadoERP({ pularSyncNuvem = false, syncEncomenda = null, syncTarefasProd = null, removerEncomendaId = null, removerProdIds = null } = {}) {
       localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-      verificarNovosPedidosNoEstado();
       atualizarTudo();
 
       if (pularSyncNuvem) return;
@@ -1593,46 +1530,73 @@
         if (!audioCtxAlerta) audioCtxAlerta = new AudioCtx();
         if (audioCtxAlerta.state === "suspended") audioCtxAlerta.resume().catch(() => {});
         const agora = audioCtxAlerta.currentTime;
-        [587.33, 880.0].forEach((freq, idx) => {
+        [587.33, 880.0, 1046.5].forEach((freq, idx) => {
           const osc = audioCtxAlerta.createOscillator();
           const gain = audioCtxAlerta.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(freq, agora + idx * 0.16);
           gain.gain.setValueAtTime(0.001, agora + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, agora + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.22, agora + idx * 0.16 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0008, agora + idx * 0.16 + 0.35);
           osc.connect(gain);
           gain.connect(audioCtxAlerta.destination);
           osc.start(agora + idx * 0.16);
           osc.stop(agora + idx * 0.16 + 0.36);
         });
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       } catch (_) {}
     }
 
-    async function solicitarPermissaoNotificacaoSistema() {
-      if (!("Notification" in window)) return "unsupported";
-      if (Notification.permission === "granted" || Notification.permission === "denied") return Notification.permission;
-      try { return await Notification.requestPermission(); } catch (_) { return Notification.permission; }
+    async function ativarNotificacoesCelularUsuario() {
+      dispararSomAlertaNovoPedido();
+      if (!("Notification" in window)) {
+        return alert("Este navegador não suporta notificações push. Instale o app na tela inicial para receber alertas.");
+      }
+      const perm = await Notification.requestPermission();
+      const btn = document.getElementById("btnAtivarNotifCelular");
+      if (perm === "granted") {
+        if (btn) btn.innerHTML = "&#128276; Alertas OK";
+        if (swRegistrationRef?.showNotification) {
+          swRegistrationRef.showNotification("Alertas Ativados — Doce Gastronomia", {
+            body: "Você receberá avisos sonoros e visuais sempre que chegar uma nova encomenda!",
+            icon: "./icon-192x192.png",
+            vibrate: [200, 100, 200]
+          });
+        }
+      } else {
+        alert("Permissão de notificação bloqueada. Ative as notificações nas configurações do navegador/app no seu celular.");
+      }
     }
 
     function dispararNotificacaoNovoPedidoSistema(pedido) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const dataStr = pedido?.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+      const titulo = "Novo pedido — Doce Gastronomia";
+      const opcoes = {
+        body: `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`,
+        icon: "./icon-192x192.png",
+        badge: "./icon-192x192.png",
+        tag: `novo-pedido-${pedido?.id || Date.now()}`,
+        renotify: true,
+        vibrate: [250, 100, 250]
+      };
+
+      if (swRegistrationRef && typeof swRegistrationRef.showNotification === "function") {
+        swRegistrationRef.showNotification(titulo, opcoes).catch(() => {});
+        return;
+      }
       try {
-        const notif = new Notification("Novo pedido aguardando confirmação — Doce Gastronomia", {
-          body: `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`,
-          icon: "./icon-192x192.png",
-          tag: `novo-pedido-${pedido?.id || Date.now()}`,
-          renotify: true
-        });
-        notif.onclick = () => { window.focus(); if (typeof verNovoPedidoRecebido === "function") verNovoPedidoRecebido(); notif.close(); };
+        const notif = new Notification(titulo, opcoes);
+        notif.onclick = () => { window.focus(); verNovoPedidoRecebido(); notif.close(); };
       } catch (_) {}
     }
 
-    function exibirAlertaNovoPedido(pedido) {
+    function exibirAlertaNovoPedido(pedido, tocarSom = true) {
       if (!pedido) return;
       ultimoPedidoAlerta = pedido;
-      contadorNovosPedidosNaoLidos += 1;
+      const pendentes = db.encomendas.filter(e => e.status === "Aguardando Confirmação");
+      contadorNovosPedidosNaoLidos = Math.max(1, pendentes.length);
+
       const banner = document.getElementById("alertaNovoPedidoBanner");
       const detalhe = document.getElementById("alertaNovoPedidoDetalhe");
       if (banner && detalhe) {
@@ -1642,8 +1606,10 @@
       }
       const pill = document.getElementById("badgeNovosPedidos");
       if (pill) { pill.textContent = String(contadorNovosPedidosNaoLidos); pill.classList.add("ativo"); }
-      dispararSomAlertaNovoPedido();
-      dispararNotificacaoNovoPedidoSistema(pedido);
+      if (tocarSom) {
+        dispararSomAlertaNovoPedido();
+        dispararNotificacaoNovoPedidoSistema(pedido);
+      }
     }
 
     function verNovoPedidoRecebido() {
@@ -1658,15 +1624,30 @@
       if (pill) { pill.textContent = "0"; pill.classList.remove("ativo"); }
     }
 
-    function verificarNovosPedidosNoEstado() {
-      const lista = Array.isArray(db.encomendas) ? db.encomendas : [];
+    function processarSnapshotEncomendasNuvem(lista) {
       const novos = [];
       lista.forEach(item => {
         const k = String(item.id);
-        if (!idsEncomendasConhecidos.has(k)) { idsEncomendasConhecidos.add(k); novos.push(item); }
+        if (!idsEncomendasConhecidos.has(k)) {
+          idsEncomendasConhecidos.add(k);
+          novos.push(item);
+        }
       });
-      if (snapshotInicialRecebido && novos.length > 0 && modoAdmin) exibirAlertaNovoPedido(novos[novos.length - 1]);
-      snapshotInicialRecebido = true;
+
+      if (!primeiroSnapshotNuvemRecebido) {
+        primeiroSnapshotNuvemRecebido = true;
+        const pendentes = lista.filter(e => e.status === "Aguardando Confirmação");
+        if (modoAdmin && pendentes.length > 0) {
+          exibirAlertaNovoPedido(pendentes[pendentes.length - 1], true);
+        }
+        return;
+      }
+
+      if (modoAdmin && novos.length > 0) {
+        const novosAguardando = novos.filter(e => e.status === "Aguardando Confirmação");
+        const alvo = novosAguardando.length ? novosAguardando[novosAguardando.length - 1] : novos[novos.length - 1];
+        exibirAlertaNovoPedido(alvo, true);
+      }
     }
 
     function imprimirReciboCliente() { window.print(); }
@@ -1819,7 +1800,7 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => { if (!refreshing) { refreshing = true; acionarRecargaAtualizacao(); } });
       navigator.serviceWorker.addEventListener("message", event => { if (event.data?.type === "APP_UPDATED") acionarRecargaAtualizacao(); });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=20261216_20").then(reg => {
+        navigator.serviceWorker.register("./sw.js?v=20261216_21").then(reg => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -1830,9 +1811,14 @@
         }).catch(() => {});
       });
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && swRegistrationRef) {
-          swRegistrationRef.update().catch(() => {});
-          swRegistrationRef.active?.postMessage({ type: "CHECK_FOR_UPDATE" });
+        if (document.visibilityState === "visible") {
+          if (swRegistrationRef) {
+            swRegistrationRef.update().catch(() => {});
+            swRegistrationRef.active?.postMessage({ type: "CHECK_FOR_UPDATE" });
+          }
+          if (modoAdmin && typeof window.reiniciarListenersNuvemSeNecessario === "function") {
+            window.reiniciarListenersNuvemSeNecessario();
+          }
         }
       });
       setInterval(() => swRegistrationRef?.update().catch(() => {}), 60000);
@@ -2218,6 +2204,14 @@
       }
     }
 
+    function atualizarStatusNuvemPill(online, textoCustom = "") {
+      const pillNuvem = document.getElementById("badgeNuvemSync");
+      if (!pillNuvem) return;
+      pillNuvem.style.display = "inline-flex";
+      pillNuvem.classList.toggle("offline", !online);
+      pillNuvem.innerHTML = textoCustom || (online ? "&#9729;&#65039; Nuvem Ativa" : "&#9888;&#65039; Reconectando...");
+    }
+
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
       sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
@@ -2225,12 +2219,20 @@
       document.getElementById("telaClienteWrapper").style.display = "none";
       document.getElementById("areaAdminWrapper").style.display = "block";
       document.getElementById("bottomScrollBar").classList.add("ativo");
-      document.getElementById("badgeModo").innerText = `Confeiteira (${emailLogado || "Ativa"})`;
-      const pillNuvem = document.getElementById("badgeNuvemSync");
-      if (pillNuvem) pillNuvem.style.display = "inline-flex";
-      document.getElementById("btnToggleAdmin").innerText = "Voltar p/ Tela do Cliente";
+      const nomeCurtoEmail = emailLogado && emailLogado.includes("@") ? emailLogado.split("@")[0] : (emailLogado || "Ativa");
+      document.getElementById("badgeModo").innerText = `Confeiteira (${nomeCurtoEmail})`;
+      atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
+      document.getElementById("btnToggleAdmin").innerText = "Tela Cliente";
       document.querySelectorAll(".admin-only").forEach(el => { el.style.display = "inline-flex"; });
-      solicitarPermissaoNotificacaoSistema();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        const btnNotif = document.getElementById("btnAtivarNotifCelular");
+        if (btnNotif) btnNotif.innerHTML = "&#128276; Alertas OK";
+      }
+
+      if (typeof window.reiniciarListenersNuvemSeNecessario === "function") {
+        window.reiniciarListenersNuvemSeNecessario();
+      }
       atualizarTudo();
     }
 
@@ -2312,7 +2314,7 @@
       atualizarParcelasAutomaticas();
     }
 
-    function enviarPedidoCliente(e) {
+    async function enviarPedidoCliente(e) {
       e.preventDefault();
       const chavePix = obterChavePixAtiva();
       const escolhidos = [];
@@ -2342,6 +2344,9 @@
         if (!enderecoRaw) return alert("Informe o endereço completo para entrega."), document.getElementById("cliEndereco").focus();
         if (!refRaw) return alert("Informe o ponto de referência ou quem recebe a entrega."), document.getElementById("cliReferencia").focus();
       }
+
+      const btnEnviar = document.getElementById("btnEnviarPedidoCliente");
+      if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerHTML = "&#9203; Enviando Pedido..."; }
 
       const id = Date.now();
       const cliente = document.getElementById("cliNome").value.trim();
@@ -2453,6 +2458,7 @@
       localStorage.removeItem(CHAVE_RASCUNHO_CLIENTE);
       alternarEnderecoUber();
       recalcularEscolhaCliente();
+      if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.innerHTML = "&#10003; Enviar Pedido"; }
       boxRecibo.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -2642,9 +2648,7 @@
       const linkNubank = document.getElementById("encLinkNubank").value.trim();
       const obsDigitada = document.getElementById("encObsInterna").value.trim();
       const ehExcecaoManual = !validacao.permitido;
-      const obsInterna = ehExcecaoManual
-        ? `[Horário especial manual] ${obsDigitada}`.trim()
-        : obsDigitada;
+      const obsInterna = ehExcecaoManual ? `[Horário especial manual] ${obsDigitada}`.trim() : obsDigitada;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao) : null;
 
       const novaEnc = {
@@ -3124,7 +3128,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD0k7l5tgVc-VvsNLWx7F4AvMmvB-lmLCM",
@@ -3149,14 +3153,21 @@
     let unsubscribeEncomendas = null, unsubscribeProducao = null, unsubscribeERP = null, unsubscribeUltimoPedidoCliente = null;
     let usuarioAutorizadoAtual = null, authStateInicialResolvido = false, aplicandoSnapshotNuvem = false;
 
-    function emailEhAutorizado(email) { return Boolean(email) && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(String(email).trim().toLowerCase()); }
+    function emailEhAutorizado(email) {
+      return Boolean(email) && EMAILS_CONFEITEIRA_AUTORIZADOS.includes(String(email).trim().toLowerCase());
+    }
+
     function escutarColecaoOrdenada(colRef, aplicarLista, labelLog) {
       return onSnapshot(colRef, snap => {
         const lista = [];
         snap.forEach(d => { const data = d.data(); if (data && data.id) lista.push(data); });
         lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
         aplicarLista(lista);
-      }, err => console.warn(`Firestore ${labelLog} onSnapshot bloqueado:`, err));
+      }, err => {
+        console.warn(`Firestore ${labelLog} onSnapshot erro:`, err);
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Sem Permissão/Rede");
+      });
     }
 
     window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
@@ -3185,7 +3196,7 @@
         unsubscribeEncomendas = escutarColecaoOrdenada(encomendasCol, lista => {
           db.encomendas = lista;
           localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
-          verificarNovosPedidosNoEstado();
+          processarSnapshotEncomendasNuvem(lista);
           if (typeof atualizarTudo === "function") atualizarTudo();
         }, "encomendas");
       }
@@ -3224,16 +3235,52 @@
       unsubscribeEncomendas = unsubscribeProducao = unsubscribeERP = null;
     }
 
+    window.reiniciarListenersNuvemSeNecessario = () => {
+      if (usuarioAutorizadoAtual && emailEhAutorizado(usuarioAutorizadoAtual.email)) {
+        iniciarListenersNuvemAutorizados();
+      } else if (modoAdmin) {
+        atualizarStatusNuvemPill(false, "&#128274; Faça login p/ Nuvem");
+      }
+    };
+
+    window.forcarSincronizacaoManualNuvem = async () => {
+      if (!usuarioAutorizadoAtual) {
+        alert("Sua sessão na nuvem expirou. Faça login novamente com seu e-mail autorizado.");
+        return abrirModalLoginConfeiteira();
+      }
+      atualizarStatusNuvemPill(true, "&#128260; Sincronizando...");
+      pararListenersNuvem();
+      iniciarListenersNuvemAutorizados();
+      try {
+        const snap = await getDocs(encomendasCol);
+        const lista = [];
+        snap.forEach(d => { const data = d.data(); if (data && data.id) lista.push(data); });
+        lista.sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        db.encomendas = lista;
+        localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
+        processarSnapshotEncomendasNuvem(lista);
+        atualizarTudo();
+        atualizarStatusNuvemPill(true, "&#9729;&#65039; Atualizado Agora");
+      } catch (err) {
+        atualizarStatusNuvemPill(false, "&#9888;&#65039; Erro ao Sincronizar");
+        alert("Não foi possível buscar dados na nuvem. Verifique sua internet ou faça login novamente.");
+      }
+    };
+
     onAuthStateChanged(auth, user => {
       if (user && emailEhAutorizado(user.email)) {
         usuarioAutorizadoAtual = user;
         iniciarListenersNuvemAutorizados();
         if (sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA) && !modoAdmin) ativarInterfaceAdmin(user.email);
+        else if (modoAdmin) atualizarStatusNuvemPill(true, "&#9729;&#65039; Nuvem Ativa");
       } else {
         usuarioAutorizadoAtual = null;
         pararListenersNuvem();
         if (user && !emailEhAutorizado(user.email)) signOut(auth).catch(() => {});
-        if (authStateInicialResolvido && modoAdmin && !sessionStorage.getItem(CHAVE_SESSAO_CONFEITEIRA)) desativarInterfaceAdmin();
+        if (modoAdmin) {
+          atualizarStatusNuvemPill(false, "&#128274; Login Necessário");
+          if (authStateInicialResolvido) desativarInterfaceAdmin();
+        }
       }
       authStateInicialResolvido = true;
     });
@@ -3286,7 +3333,7 @@
     window.sincronizarEncomendaFirestore = async encomenda => {
       if (!encomenda?.id) return;
       try { await setDoc(doc(firestoreDB, "encomendas", String(encomenda.id)), encomenda, { merge: true }); }
-      catch (err) { console.warn("Erro ao sincronizar encomenda no Firestore:", err); }
+      catch (err) { console.error("Erro ao gravar encomenda no Firestore (verifique regras de segurança):", err); }
     };
 
     window.sincronizarTarefasProducaoFirestore = async tarefas => {
