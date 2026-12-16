@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_14" />
+  <link rel="manifest" href="./manifest.json?v=20261216_15" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -36,8 +36,6 @@
       --sucesso: #2E7D32;
       --alerta: #EF6C00;
       --perigo: #C62828;
-      --nubank: #820AD1;
-      --nubank-claro: #F5E8FF;
     }
 
     * {
@@ -342,8 +340,8 @@
     .btn-marrom { background: var(--marrom); color: var(--branco); }
     .btn-marrom:hover { background: var(--marrom-claro); }
 
-    .btn-nubank { background: var(--nubank); color: var(--branco); }
-    .btn-nubank:hover { background: #6807A8; color: var(--branco); }
+    .btn-nubank { background: var(--rosa); color: var(--marrom); }
+    .btn-nubank:hover { background: var(--rosa-escuro); color: var(--branco); }
 
     .btn-uber { background: #111827; color: #FFFFFF; }
     .btn-uber:hover { background: #374151; }
@@ -488,8 +486,8 @@
 
     .nubank-cartao-box {
       display: none;
-      background: var(--nubank-claro);
-      border: 1.5px solid var(--nubank);
+      background: var(--rosa-claro);
+      border: 1.5px solid var(--rosa-escuro);
       border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
@@ -508,7 +506,7 @@
 
     .nubank-mini-card {
       background: var(--branco);
-      border: 1px solid #DFC4F7;
+      border: 1px solid var(--rosa);
       border-radius: 10px;
       padding: 8px 10px;
     }
@@ -567,9 +565,18 @@
 
     .acoes-form-cliente {
       display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+      align-items: stretch;
+    }
+
+    .acoes-form-cliente .btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 11px 12px;
+      font-size: 0.86rem;
+      white-space: nowrap;
     }
 
     .checklist-box {
@@ -636,7 +643,7 @@
     .badge-pronto { background: var(--menta-claro); color: var(--menta-escuro); }
     .badge-entregue { background: #E8F5E9; color: var(--sucesso); }
     .badge-baixo { background: #FFEBEE; color: var(--perigo); }
-    .badge-nubank { background: var(--nubank-claro); color: var(--nubank); }
+    .badge-nubank { background: var(--rosa-claro); color: var(--marrom); border: 1px solid var(--rosa); }
 
     .kanban-grid {
       display: grid;
@@ -845,6 +852,8 @@
     @media (max-width: 600px) {
       .brand h1 { font-size: 1.05rem; }
       .card-stat .valor { font-size: 1.3rem; }
+      .acoes-form-cliente { gap: 8px; }
+      .acoes-form-cliente .btn { padding: 10px 8px; font-size: 0.8rem; }
     }
 
     .vitrine-brand-hero {
@@ -1178,7 +1187,7 @@
             <label>Forma de Pagamento *</label>
             <select id="cliMeioPagamento" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();">
               <option value="pix" id="optClienteMeioPix">&#128178; Pix (Chave: 81997012935)</option>
-              <option value="cartao_nubank">&#128179; Cartão de Crédito (Link Nubank)</option>
+              <option value="cartao_nubank">&#128179; Cartão de Crédito (Link de Pagamento)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1215,26 +1224,26 @@
           <div id="boxCartaoNubankCliente" class="nubank-cartao-box">
             <div class="form-grid" style="margin-bottom:8px;">
               <div class="form-group">
-                <label style="color:var(--nubank);">Parcelas no Cartão (Link Nubank):</label>
+                <label style="color:var(--marrom);">Parcelas no Cartão (Link de Pagamento):</label>
                 <select id="cliParcelasCartao" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();"></select>
               </div>
               <div class="form-group">
-                <label style="color:var(--nubank);">Base cobrada no link agora:</label>
+                <label style="color:var(--marrom);">Base cobrada no link agora:</label>
                 <input type="text" id="cliBaseCartaoExibicao" readonly value="R$ 0,00" style="font-weight:700; background:#FFFFFF;" />
               </div>
             </div>
             <div class="nubank-resumo-grid">
               <div class="nubank-mini-card">
                 <small>Valor Estimado da Parcela:</small>
-                <div id="nubankValorParcela" style="font-weight:800; color:var(--nubank); font-size:1rem; margin-top:2px;">1x de R$ 0,00</div>
+                <div id="nubankValorParcela" style="font-weight:800; color:var(--rosa-escuro); font-size:1rem; margin-top:2px;">1x de R$ 0,00</div>
               </div>
               <div class="nubank-mini-card">
-                <small id="nubankLabelTotal">Total Estimado c/ Taxa Nubank:</small>
+                <small id="nubankLabelTotal">Total Estimado c/ Taxa:</small>
                 <div id="nubankTotalComJuros" style="font-weight:800; color:var(--marrom); font-size:1rem; margin-top:2px;">R$ 0,00</div>
               </div>
             </div>
-            <p style="font-size:0.78rem; color:#4A148C; margin-top:8px;">
-              &#128279; <strong>Como funciona:</strong> cada link de pagamento do Nubank é gerado individualmente para o valor do seu pedido. Após enviar o pedido, a confeiteira gera o seu link exclusivo do Nubank e manda no seu WhatsApp.
+            <p style="font-size:0.78rem; color:var(--marrom); margin-top:8px;">
+              &#128279; <strong>Como funciona:</strong> cada link de pagamento é gerado individualmente para o valor do seu pedido. Após enviar o pedido, a confeiteira gera o seu link exclusivo e manda no seu WhatsApp.
             </p>
           </div>
 
@@ -1425,7 +1434,7 @@
                 <label>Forma de Pagamento</label>
                 <select id="encMeioPagamento">
                   <option value="pix" id="optEncMeioPix">Pix (81997012935)</option>
-                  <option value="cartao_nubank">Cartão de Crédito (Link Nubank)</option>
+                  <option value="cartao_nubank">Cartão de Crédito (Link de Pagamento)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1454,8 +1463,8 @@
                 <input type="text" inputmode="numeric" id="encSinal" value="0,00" placeholder="0,00" />
               </div>
               <div class="form-group">
-                <label>Link Checkout Nubank (opcional)</label>
-                <input type="url" id="encLinkNubank" placeholder="https://checkout.nubank.com.br/..." />
+                <label>Link Checkout Cartão (opcional)</label>
+                <input type="url" id="encLinkNubank" placeholder="https://..." />
               </div>
               <div class="form-group">
                 <label>Observação Interna (Só Você Vê)</label>
@@ -1477,7 +1486,7 @@
                 <tr>
                   <th>Entrega / Uber</th>
                   <th>Pagamento &amp; Parcelas</th>
-                  <th>Cliente &amp; Link Nubank</th>
+                  <th>Cliente &amp; Link Cartão</th>
                   <th>Pedido</th>
                   <th>Status &amp; Despacho</th>
                   <th>Recibo &amp; Lembretes</th>
@@ -1768,11 +1777,11 @@
 
         <div id="cardConfigCartaoPixFinanceiro" class="card">
           <h2 class="section-title">
-            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão Nubank</span>
-            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Nubank</button>
+            <span>&#128179; Configuração Pix &amp; Taxas Estimadas Cartão</span>
+            <button type="button" class="btn btn-sm btn-rosa" onclick="restaurarTaxasPadraoNubank()">&#128260; Restaurar Tabela Padrão</button>
           </h2>
           <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
-            <strong>Chave Pix ativa:</strong> <code id="adminChavePixBadge">81997012935</code> • Altere sua chave Pix abaixo quando quiser e configure se repassa ou absorve as taxas estimadas no Link de Pagamento Nubank.
+            <strong>Chave Pix ativa:</strong> <code id="adminChavePixBadge">81997012935</code> • Altere sua chave Pix abaixo quando quiser e configure se repassa ou absorve as taxas estimadas no Link de Pagamento.
           </p>
           <div class="form-grid" style="align-items:end;">
             <div class="form-group">
@@ -1991,7 +2000,7 @@
       for (let i = 1; i <= 12; i++) {
         const taxa = obterTaxaNubankParcela(i);
         const sufixo = taxa > 0
-          ? ` (+${taxa.toFixed(2).replace('.', ',')}% est. Nubank)`
+          ? ` (+${taxa.toFixed(2).replace('.', ',')}% est.)`
           : ' (sem acréscimo)';
         html += `<option value="${i}">${i}x${i === 1 ? ' à vista' : ''}${sufixo}</option>`;
       }
@@ -2340,7 +2349,7 @@
         const detTaxa = sim.taxaPct > 0
           ? ` — est. ${parc}x de ${formatarMoeda(sim.valorParcela)} (taxa est. ${sim.taxaPct.toFixed(2).replace('.', ',')}%)`
           : ` — ${parc}x de ${formatarMoeda(sim.valorParcela)}`;
-        return `Cartão de Crédito (Link Nubank)${detTaxa}`;
+        return `Cartão de Crédito (Link)${detTaxa}`;
       }
       return `Pix (Chave: ${obterChavePixAtiva()})`;
     }
@@ -2521,7 +2530,7 @@
       <div class="recibo-linha"><span><strong>2ª Parcela (${dataPagStr}):</strong></span><span><strong>${tipoPag === 'combinado_confeiteira' ? 'Combinado direto' : formatarMoeda(falta)}</strong></span></div>
       <div class="recibo-linha"><span><strong>Valor Total Produtos:</strong></span><span><strong>${formatarMoeda(enc.total)}</strong></span></div>
       <div class="recibo-linha"><span><strong>Status:</strong></span><span>${enc.status}</span></div>
-      ${enc.linkNubank ? `<div class="recibo-linha"><span><strong>Link Nubank:</strong></span><span style="word-break:break-all;">${enc.linkNubank}</span></div>` : ''}
+      ${enc.linkNubank ? `<div class="recibo-linha"><span><strong>Link Pagamento:</strong></span><span style="word-break:break-all;">${enc.linkNubank}</span></div>` : ''}
       ${enc.obsInterna ? `<div class="recibo-linha"><span><strong>Observação Interna:</strong></span><span>${enc.obsInterna}</span></div>` : ''}
       <p class="aviso-rodape">
         &#9888; <strong>Conservação e Alergênicos:</strong> manter sob refrigeração até o consumo. Pode conter glúten, lactose, ovos e oleaginosas. Alterações até 72h antes da entrega.
@@ -2635,7 +2644,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_14').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_15').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2732,7 +2741,7 @@
       if (dados.meioPagamento === 'cartao_nubank') {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
         linhaPagamentoConf =
-          `• *Pagamento:* ${EMOJI_CARTAO} Cartão de Crédito (Gerar Link Nubank)\n` +
+          `• *Pagamento:* ${EMOJI_CARTAO} Cartão de Crédito (Gerar Link)\n` +
           `• *Parcelamento desejado:* ${sim.parcelas}x de ${formatarMoeda(sim.valorParcela)}` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace('.', ',')}%: ${formatarMoeda(sim.totalComTaxa)})` : '');
       }
@@ -2762,10 +2771,10 @@
       if (dados.meioPagamento === 'cartao_nubank') {
         const sim = calcularSimulacaoCartaoNubank(dados.baseCartao || dados.total, dados.parcelasCartao || 1);
         blocoMeio =
-          `• *Forma:* ${EMOJI_CARTAO} Cartão de Crédito (Link Nubank)\n` +
+          `• *Forma:* ${EMOJI_CARTAO} Cartão de Crédito (Link)\n` +
           `• *Simulação:* ${sim.parcelas}x de *${formatarMoeda(sim.valorParcela)}*` +
           (sim.taxaPct > 0 ? ` (Total est. c/ taxa ${sim.taxaPct.toFixed(2).replace('.', ',')}%: *${formatarMoeda(sim.totalComTaxa)}*)\n` : '\n') +
-          (dados.linkNubank ? `• *Link Nubank:* ${dados.linkNubank}\n` : `• _A confeiteira enviará seu link exclusivo do Nubank para pagamento._\n`);
+          (dados.linkNubank ? `• *Link Pagamento:* ${dados.linkNubank}\n` : `• _A confeiteira enviará seu link exclusivo para pagamento._\n`);
       }
 
       let linhaPagamento = '';
@@ -2812,7 +2821,7 @@
         : `• *${EMOJI_SACOLA} Retirada no Local*`;
 
       const blocoPagamentoLembrete = dados.linkNubank
-        ? `${EMOJI_CARTAO} *Link Nubank para Pagamento:* ${dados.linkNubank}\n${EMOJI_CHAVE} *Ou via Chave Pix:* ${chavePix}\n`
+        ? `${EMOJI_CARTAO} *Link para Pagamento:* ${dados.linkNubank}\n${EMOJI_CHAVE} *Ou via Chave Pix:* ${chavePix}\n`
         : `${EMOJI_CHAVE} *Chave Pix:* ${chavePix}\n`;
 
       return (
@@ -2922,7 +2931,7 @@
         }
         if (elLabelTot) {
           elLabelTot.innerText = sim.taxaPct > 0
-            ? `Total Estimado (+${sim.taxaPct.toFixed(2).replace('.', ',')}% Nubank):`
+            ? `Total Estimado (+${sim.taxaPct.toFixed(2).replace('.', ',')}%):`
             : 'Total Estimado no Cartão:';
         }
         if (elTot) {
@@ -3297,7 +3306,7 @@
           ? `${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)} (Total est. c/ taxa ${simCartao.taxaPct.toFixed(2).replace('.', ',')}%: ${formatarMoeda(simCartao.totalComTaxa)})`
           : `${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)}`;
         linhaMeioRecibo = `
-          <div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Cartão de Crédito (Link Nubank)</span></div>
+          <div class="recibo-linha"><span><strong>Meio de Pagamento:</strong></span><span>Cartão de Crédito (Link)</span></div>
           <div class="recibo-linha"><span><strong>Simulação Cartão:</strong></span><span>${textoParc}</span></div>
         `;
       }
@@ -3696,7 +3705,7 @@
         'Pedido',
         'Meio_Pagamento',
         'Parcelas_Cartao',
-        'Link_Nubank',
+        'Link_Pagamento',
         'Data_Hora_Entrega',
         'Data_2a_Parcela_Entrega',
         'Valor_Total',
@@ -3714,7 +3723,7 @@
           e.modalidade || 'Retirada no Local',
           e.endereco || '',
           e.produto,
-          e.meioPagamento === 'cartao_nubank' ? 'Cartão Nubank' : 'Pix',
+          e.meioPagamento === 'cartao_nubank' ? 'Cartão Link' : 'Pix',
           e.parcelasCartao || 1,
           e.linkNubank || '',
           new Date(e.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
@@ -4070,7 +4079,7 @@
 
           const msgEnvioLinkNubank = e.linkNubank
             ? encodeURIComponent(
-                `${EMOJI_CARTAO} *LINK DE PAGAMENTO NUBANK — DOCE GASTRONOMIA*\n` +
+                `${EMOJI_CARTAO} *LINK DE PAGAMENTO — DOCE GASTRONOMIA*\n` +
                 `Olá, *${e.cliente}*! Segue o link exclusivo gerado para o pagamento do seu pedido (*${e.produto}*):\n\n` +
                 `${e.linkNubank}\n\n` +
                 `Após concluir o pagamento, me envie o comprovante por aqui! ${EMOJI_CORACAO}`
@@ -4087,7 +4096,7 @@
               </td>
               <td>
                 ${ehCartao
-                  ? `<span class="badge badge-nubank">${EMOJI_CARTAO} Cartão Nubank (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>`
+                  ? `<span class="badge badge-nubank">${EMOJI_CARTAO} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>`
                   : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
                 Total: <strong>${formatarMoeda(e.total)}</strong><br>
                 1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI_CHECK : ''}<br>
@@ -4096,7 +4105,7 @@
               <td>
                 <strong>${e.cliente}</strong><br>
                 <small>${e.contato || ''}</small><br>
-                <input type="url" value="${e.linkNubank || ''}" placeholder="Colar link checkout Nubank..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem; border-color:#C084FC;" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" />
+                <input type="url" value="${e.linkNubank || ''}" placeholder="Colar link checkout..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem; border-color:var(--menta-escuro);" onchange="atualizarLinkNubankEncomenda(${e.id}, this.value)" />
                 <input type="text" value="${e.obsInterna || ''}" placeholder="Nota interna..." style="margin-top:4px; padding:5px 8px; font-size:0.78rem;" onchange="atualizarObsInterna(${e.id}, this.value)" />
               </td>
               <td>${e.produto}</td>
@@ -4113,7 +4122,7 @@
               <td style="display:flex; flex-direction:column; gap:5px;">
                 ${ehUber ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${enderecoBotaoUber}'))">&#128661; Abrir App Uber</button>` : ''}
                 <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
-                ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLinkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI_CARTAO} Enviar Link Nubank</a>` : ''}
+                ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLinkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI_CARTAO} Enviar Link</a>` : ''}
                 ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
                 ${foneCliente && falta > 0 ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgLembrete}" target="_blank" rel="noopener" class="btn btn-sm btn-rosa">${EMOJI_SINO} Lembrete</a>` : ''}
                 ${!e.sinalConfirmado && e.total > 0 ? `<button class="btn btn-sm btn-menta" onclick="confirmarSinal50(${e.id})">Confirmar Sinal</button>` : ''}
