@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Doce Gastronomia" />
-  <link rel="manifest" href="./manifest.json?v=20261216_12" />
+  <link rel="manifest" href="./manifest.json?v=20261216_14" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png" />
   <link rel="apple-touch-icon" href="./logo-doce-gastronomia.png" />
@@ -1156,7 +1156,7 @@
         <div id="boxEnderecoUber" class="uber-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <p id="textoGuiaEntrega" style="font-size:0.85rem;">
-              &#128663; <strong>Entrega:</strong> informe o endereço completo para agendamento da entrega.
+              &#128663; <strong>Entrega:</strong> informe o endereço completo e quem recebe para agendamento.
             </p>
             <button type="button" id="btnAbrirAppUberBox" class="btn btn-sm btn-uber" style="display:none;" onclick="abrirAplicativoUber()">&#128661; Abrir App Uber</button>
           </div>
@@ -1166,7 +1166,7 @@
               <input type="text" id="cliEndereco" placeholder="Ex: Av. Beira Mar, 1200, Janga - Paulista" />
             </div>
             <div class="form-group">
-              <label>Ponto de Referência / Quem Recebe</label>
+              <label>Ponto de Referência / Quem Recebe *</label>
               <input type="text" id="cliReferencia" placeholder="Ex: Portaria bloco B / Receber com Ana" />
             </div>
           </div>
@@ -1410,7 +1410,7 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>Endereço Uber (se aplicável)</label>
+                <label>Endereço Uber / Parceiro (se aplicável)</label>
                 <input type="text" id="encEndereco" placeholder="Rua, nº, bairro, ref." />
               </div>
               <div class="form-group">
@@ -2157,22 +2157,7 @@
         if (rascunho.nome !== undefined && document.getElementById('cliNome')) document.getElementById('cliNome').value = rascunho.nome;
         if (rascunho.modalidade && document.getElementById('cliModalidade')) {
           document.getElementById('cliModalidade').value = rascunho.modalidade;
-          const mod = rascunho.modalidade;
-          const box = document.getElementById('boxEnderecoUber');
-          const endInput = document.getElementById('cliEndereco');
-          const guia = document.getElementById('textoGuiaEntrega');
-          const btnUber = document.getElementById('btnAbrirAppUberBox');
-          if (precisaEnderecoEntrega(mod) && box && endInput) {
-            box.classList.add('ativo');
-            endInput.required = true;
-            if (mod === 'Entrega pelos Parceiros da Doce') {
-              if (guia) guia.innerHTML = `${EMOJI_PARCEIRO} <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.`;
-              if (btnUber) btnUber.style.display = 'none';
-            } else {
-              if (guia) guia.innerHTML = `${EMOJI_CARRO} <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.`;
-              if (btnUber) btnUber.style.display = 'inline-flex';
-            }
-          }
+          alternarEnderecoUber();
         }
         if (rascunho.dataEntrega !== undefined && document.getElementById('cliDataEntrega')) {
           document.getElementById('cliDataEntrega').value = rascunho.dataEntrega;
@@ -2650,7 +2635,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=20261216_12').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=20261216_14').then((reg) => {
           swRegistrationRef = reg;
           reg.update().catch(() => {});
 
@@ -2971,29 +2956,34 @@
       const mod = document.getElementById('cliModalidade').value;
       const box = document.getElementById('boxEnderecoUber');
       const endInput = document.getElementById('cliEndereco');
+      const refInput = document.getElementById('cliReferencia');
       const guia = document.getElementById('textoGuiaEntrega');
       const btnUber = document.getElementById('btnAbrirAppUberBox');
 
       if (precisaEnderecoEntrega(mod)) {
         box.classList.add('ativo');
         endInput.required = true;
+        if (refInput) refInput.required = true;
         if (mod === 'Entrega pelos Parceiros da Doce') {
-          if (guia) guia.innerHTML = `${EMOJI_PARCEIRO} <strong>Entrega pelos Parceiros da Doce:</strong> informe o endereço completo para envio com os parceiros da Doce Gastronomia.`;
+          if (guia) guia.innerHTML = `${EMOJI_PARCEIRO} <strong>Entrega pelos Parceiros da Doce:</strong> preencha o endereço completo e quem recebe.`;
           if (btnUber) btnUber.style.display = 'none';
         } else {
-          if (guia) guia.innerHTML = `${EMOJI_CARRO} <strong>Entrega via Uber:</strong> informe o endereço completo. Ao selecionar Uber, o aplicativo do Uber também pode ser aberto diretamente.`;
+          if (guia) guia.innerHTML = `${EMOJI_CARRO} <strong>Entrega via Uber:</strong> preencha o endereço completo e quem recebe. Botão Uber disponível abaixo.`;
           if (btnUber) btnUber.style.display = 'inline-flex';
-          abrirAplicativoUber();
         }
       } else {
         box.classList.remove('ativo');
         endInput.required = false;
+        if (refInput) refInput.required = false;
         if (btnUber) btnUber.style.display = 'none';
       }
     }
 
-    function abrirAplicativoUber() {
-      const endereco = encodeURIComponent(document.getElementById('cliEndereco').value.trim() || '');
+    function abrirAplicativoUber(enderecoInformado) {
+      const bruto = typeof enderecoInformado === 'string' && enderecoInformado.trim()
+        ? enderecoInformado.trim()
+        : (document.getElementById('cliEndereco')?.value.trim() || '');
+      const endereco = encodeURIComponent(bruto);
       const uberAppUrl = endereco
         ? `uber://?action=setPickup&dropoff[formatted_address]=${endereco}`
         : `uber://`;
@@ -3174,8 +3164,20 @@
       const modalidade = document.getElementById('cliModalidade').value;
       const enderecoRaw = document.getElementById('cliEndereco').value.trim();
       const refRaw = document.getElementById('cliReferencia').value.trim();
+      if (precisaEnderecoEntrega(modalidade)) {
+        if (!enderecoRaw) {
+          alert('Informe o endereço completo para entrega.');
+          document.getElementById('cliEndereco').focus();
+          return;
+        }
+        if (!refRaw) {
+          alert('Informe o ponto de referência ou quem recebe a entrega.');
+          document.getElementById('cliReferencia').focus();
+          return;
+        }
+      }
       const endereco = precisaEnderecoEntrega(modalidade)
-        ? `${enderecoRaw}${refRaw ? ' (' + refRaw + ')' : ''}`
+        ? `${enderecoRaw} (${refRaw})`
         : 'Retirada no Local';
 
       const meioPagamento = document.getElementById('cliMeioPagamento').value;
@@ -4030,6 +4032,7 @@
           const dataEntStr = new Date(e.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
           const dataPagStr = formatarDataSimples(e.dataPagamento || e.data);
           const mod = e.modalidade || 'Retirada no Local';
+          const ehUber = mod === 'Entrega via Uber';
           const chk = Array.isArray(e.checklist) ? e.checklist : [false, false, false, false];
           const feitos = chk.filter(Boolean).length;
           const ehCartao = e.meioPagamento === 'cartao_nubank';
@@ -4074,6 +4077,8 @@
               )
             : '';
 
+          const enderecoBotaoUber = encodeURIComponent(e.endereco || '');
+
           return `
             <tr>
               <td>
@@ -4106,6 +4111,7 @@
                 </div>
               </td>
               <td style="display:flex; flex-direction:column; gap:5px;">
+                ${ehUber ? `<button type="button" class="btn btn-sm btn-uber" onclick="abrirAplicativoUber(decodeURIComponent('${enderecoBotaoUber}'))">&#128661; Abrir App Uber</button>` : ''}
                 <button type="button" class="btn btn-sm btn-marrom" onclick="imprimirReciboEncomenda(${e.id})">&#128424; Imprimir</button>
                 ${foneCliente && e.linkNubank ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgEnvioLinkNubank}" target="_blank" rel="noopener" class="btn btn-sm btn-nubank">${EMOJI_CARTAO} Enviar Link Nubank</a>` : ''}
                 ${foneCliente ? `<a href="https://api.whatsapp.com/send?phone=${foneCliente}&text=${msgRecibo}" target="_blank" rel="noopener" class="btn btn-sm btn-wpp">${EMOJI_RECIBO} Recibo</a>` : ''}
