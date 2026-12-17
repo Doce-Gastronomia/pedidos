@@ -621,7 +621,7 @@
                 <select id="cliParcelasCartao" onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();"></select>
               </div>
               <div class="form-group">
-                <label style="color:var(--marrom);">Base cobrada no link agora:</label>
+                <label style="color:var(--marrom);">Valor do pedido (sem taxas):</label>
                 <input type="text" id="cliBaseCartaoExibicao" readonly value="R$ 0,00" style="font-weight:700; background:#FFFFFF;" />
               </div>
             </div>
@@ -2302,7 +2302,7 @@ function renderizarListaMeusPedidosCliente() {
       else if (dados.tipoPagamento === "total_agora") linhaPagamento = `• *Condição:* 100% no ato do pedido (${formatarMoeda(dados.total)})`;
 
       return [
-        `${EMOJI.recibo} *RECIBO FOFINHO • DOCE GASTRONOMIA* ${EMOJI.cupcake}`,
+        `${EMOJI.recibo} *RECIBO • DOCE GASTRONOMIA* ${EMOJI.cupcake}`,
         LINHA_TOPO,
         `${EMOJI.pessoa} *PEDIDO*`,
         LINHA_TITULO,
@@ -2339,7 +2339,7 @@ function renderizarListaMeusPedidosCliente() {
         : `${EMOJI.chave} *Chave Pix:* *${chavePix}*`;
 
       return [
-        `${EMOJI.sino} *LEMBRETE CARINHOSO • DOCE GASTRONOMIA* ${EMOJI.cupcake}`,
+        `${EMOJI.sino} *LEMBRETE • DOCE GASTRONOMIA* ${EMOJI.cupcake}`,
         LINHA_TOPO,
         `Olá, *${dados.cliente}*! Passando para lembrar da sua encomenda ${EMOJI.brilho}`,
         "",
@@ -2727,7 +2727,7 @@ function renderizarListaMeusPedidosCliente() {
 
       const sinal = tipoPagamento === "total_agora" ? Number(total.toFixed(2)) : (tipoPagamento === "50_50" ? Number((total / 2).toFixed(2)) : 0);
       const restante = Math.max(0, Number((total - sinal).toFixed(2)));
-      const baseCartao = sinal > 0 ? sinal : total;
+      const baseCartao = total > 0 ? total : sinal;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(baseCartao, parcelasCartao) : null;
 
       const massaSel = document.getElementById("cliMassa").value;
