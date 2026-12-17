@@ -431,7 +431,7 @@
 
     <div id="cardStatusPedidoCliente" class="status-cliente-card" role="status"></div>
 
-    <div id="cardMeusPedidosCliente" class="card" style="display:none;">
+<div id="cardMeusPedidosCliente" class="card" style="display:none !important;">
       <h2 class="section-title">
         <span>&#128203; Meus Pedidos Realizados</span>
         <small style="font-size:0.78rem; color:var(--marrom-claro);">Sincronizado em tempo real</small>
@@ -1644,19 +1644,12 @@ function obterChavePixAtiva() {
       }
     }
 
-    function renderizarListaMeusPedidosCliente() {
+  function renderizarListaMeusPedidosCliente() {
       const card = document.getElementById("cardMeusPedidosCliente");
       const listaEl = document.getElementById("listaMeusPedidosCliente");
-      if (!card || !listaEl) return;
-
-      const pedidos = Array.from(meusPedidosClienteMap.values())
-        .filter(p => p && p.id)
-        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-
-      if (!pedidos.length) {
-        card.style.display = "none";
-        return;
-      }
+      if (listaEl) listaEl.innerHTML = "";
+      if (card) card.style.setProperty("display", "none", "important");
+    }
 
       card.style.display = "block";
       renderizarListaHTML(listaEl, pedidos, p => {
