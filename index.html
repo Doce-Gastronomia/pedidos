@@ -2585,6 +2585,8 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
 
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
+document.body.classList.add("modo-confeiteira-ativo");
+
       primeiroSnapshotNuvemRecebido = false;
       idsEncomendasConhecidos.clear();
       localStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, emailLogado || "1");
@@ -2612,6 +2614,8 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
 
     function desativarInterfaceAdmin() {
       modoAdmin = false;
+document.body.classList.remove("modo-confeiteira-ativo");
+
       document.title = TITULO_PAGINA_PADRAO;
       localStorage.removeItem(CHAVE_SESSAO_CONFEITEIRA);
       document.documentElement.classList.remove("pre-admin");
