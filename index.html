@@ -1644,25 +1644,12 @@ function obterChavePixAtiva() {
       }
     }
 
-  function renderizarListaMeusPedidosCliente() {
-      const card = document.getElementById("cardMeusPedidosCliente");
-      const listaEl = document.getElementById("listaMeusPedidosCliente");
-      if (listaEl) listaEl.innerHTML = "";
-      if (card) card.style.setProperty("display", "none", "important");
-    }
-
-      card.style.display = "block";
-      renderizarListaHTML(listaEl, pedidos, p => {
-        const podeAlterar = pedidoPodeSerEditadoOuCanceladoPeloCliente(p);
-        const cancelado = p.status === "Cancelado pelo Cliente" || p.status === "Recusado";
-        const aceito = !podeAlterar && !cancelado;
-        const dataEntStr = p.data ? new Date(p.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "-";
-        const classeItem = podeAlterar ? "aguardando" : (aceito ? "confirmado" : "recusado");
-        const badgeClass = podeAlterar ? "badge-aguardando" : (aceito ? "badge-entregue" : "badge-baixo");
-
-        const zapTratarDireto = urlWhatsAppLoja(
-          `Olá! Gostaria de falar sobre o meu pedido já confirmado (${p.produto} — ${dataEntStr}).`
-        );
+function renderizarListaMeusPedidosCliente() {
+  const card = document.getElementById("cardMeusPedidosCliente");
+  const listaEl = document.getElementById("listaMeusPedidosCliente");
+  if (listaEl) listaEl.innerHTML = "";
+  if (card) card.style.setProperty("display", "none", "important");
+}
 
         let acoesHtml = "";
         if (podeAlterar) {
