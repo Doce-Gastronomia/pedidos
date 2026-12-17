@@ -461,7 +461,7 @@
     <div class="card">
       <h2 class="section-title" id="tituloFormEncomendaCliente">&#127874; Faça sua Encomenda — Escolha suas Opções</h2>
       <div class="aviso-privacidade">
-        &#128274; <strong>Privacidade garantida:</strong> você visualiza apenas o cardápio e os seus próprios pedidos. Enquanto a confeiteira ainda não aceitou sua encomenda, você pode alterá-la ou cancelá-la aqui mesmo; após o aceite, alterações ou cancelamentos são feitos diretamente com ela no WhatsApp.
+        &#128274; <strong>Privacidade garantida:</strong> seus dados ficam protegidos. Enquanto o pedido aguarda confirmação, você pode alterar ou cancelar por aqui; depois de confirmado, fale direto com a confeiteira no WhatsApp.
       </div>
 
       <div id="bannerEdicaoCliente" class="banner-edicao-cliente">
@@ -754,7 +754,7 @@
       <section id="abaProdutos" class="tab-section">
         <div class="card">
           <h2 class="section-title">
-            <span>&#129473; Cadastro &amp; Gestão de Produtos (Cardápio Sincronizado na Nuvem)</span>
+            <span>&#129473; Cadastro &amp; Gestão de Produtos </span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-menta btn-sm" onclick="baixarModeloPlanilhaProdutos()">&#11015; Baixar Planilha Modelo (.CSV)</button>
               <label class="btn btn-marrom btn-sm" style="cursor:pointer;">
@@ -788,7 +788,7 @@
         </div>
 
         <div class="card">
-          <h2 class="section-title">&#128203; Produtos Cadastrados (Edição em Tempo Real)</h2>
+          <h2 class="section-title">&#128203; Produtos Cadastrados </h2>
           <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
             Qualquer alteração feita aqui atualiza automaticamente na nuvem e aparece imediatamente na tela dos clientes.
           </p>
@@ -1150,6 +1150,7 @@
     const CHAVE_ULTIMO_PEDIDO_CLIENTE = "doceUltimoPedidoClienteId";
     const CHAVE_MEUS_PEDIDOS_IDS = "doceMeusPedidosClienteIds";
     const CHAVE_MEUS_PEDIDOS_CACHE = "doceMeusPedidosClienteCache";
+const CHAVE_STATUS_FECHADOS_CLIENTE = "doceStatusFechadosCliente";
     const CHAVE_SESSAO_CONFEITEIRA = "doceSessaoConfeiteiraAtiva";
     const TITULO_PAGINA_PADRAO = "Doce Gastronomia — Encomendas & ERP";
 
@@ -1661,6 +1662,11 @@ function renderizarListaMeusPedidosCliente() {
         card.innerHTML = "";
         return;
       }
+if (obterIdsStatusFechados().includes(String(pedido.id))) {
+        card.classList.remove("visivel", "confirmado", "recusado");
+        card.innerHTML = "";
+        return;
+      }
 
       const chavePix = obterChavePixAtiva();
       const dataEntStr = pedido.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
@@ -1777,8 +1783,30 @@ function renderizarListaMeusPedidosCliente() {
       }
     }
 
+  function obterIdsStatusFechados() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CHAVE_STATUS_FECHADOS_CLIENTE) || "[]");
+        return Array.isArray(arr) ? arr.map(String) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
     function ocultarCardStatusCliente() {
-      document.getElementById("cardStatusPedidoCliente")?.classList.remove("visivel", "confirmado", "recusado");
+      const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+      if (ultimoId) {
+        const fechados = obterIdsStatusFechados();
+        if (!fechados.includes(String(ultimoId))) {
+          fechados.push(String(ultimoId));
+          localStorage.setItem(CHAVE_STATUS_FECHADOS_CLIENTE, JSON.stringify(fechados));
+        }
+        localStorage.removeItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
+      }
+      const card = document.getElementById("cardStatusPedidoCliente");
+      if (card) {
+        card.classList.remove("visivel", "confirmado", "recusado");
+        card.innerHTML = "";
+      }
     }
 
     function salvarRascunhoCliente() {
