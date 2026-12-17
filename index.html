@@ -171,36 +171,84 @@
     .alerta-prazo { background: #FFEBEE; border: 1.5px solid #EF9A9A; border-left: 4px solid var(--perigo); color: #7F1D1D; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
     .alerta-prazo-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 
-.recibo-cliente { background: var(--menta-claro); border: 2px dashed var(--menta-escuro); border-radius: 16px; padding: 16px; margin-top: 16px; display: none; max-width: 100%; box-sizing: border-box; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.recibo-cliente {
+      background: var(--menta-claro);
+      border: 2px dashed var(--menta-escuro);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 16px;
+      display: none;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
     .recibo-cliente.ativo { display: block; }
-    .recibo-fofo-box { background: #FFFDFC; border: 1px solid #D6EBE3; border-radius: 12px; padding: 10px 12px; margin-top: 6px; max-width: 100%; box-sizing: border-box; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
-  .recibo-linha {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 8px 0;
-  border-bottom: 1px dashed rgba(78, 52, 46, 0.16);
-  font-size: 0.9rem;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-.recibo-linha:last-child { border-bottom: none; }
-.recibo-linha .recibo-rotulo {
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  color: var(--marrom-claro);
-}
-.recibo-linha .recibo-valor {
-  font-size: 0.93rem;
-  color: var(--texto);
-  max-width: 100%;
-  overflow-wrap: break-word;
-  word-break: normal;
-}
+
+    .recibo-fofo-box {
+      background: #FFFDFC;
+      border: 1px solid #D6EBE3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .recibo-linha {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(78, 52, 46, 0.16);
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .recibo-linha:last-child { border-bottom: none; }
+
+    .recibo-rotulo {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--marrom-claro);
+      max-width: 100%;
+    }
+
+    .recibo-valor {
+      font-size: 0.92rem;
+      line-height: 1.38;
+      color: var(--texto);
+      max-width: 100%;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .recibo-email-pix {
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    #boxReciboCliente > div:last-child {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    #boxReciboCliente > div:last-child .btn {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      white-space: normal;
+      line-height: 1.25;
+      text-align: center;
+    }
     
 .aviso-privacidade { background: var(--rosa-claro); border-left: 4px solid var(--rosa-escuro); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; }
 
@@ -2822,8 +2870,11 @@ function obterChavePixAtiva() {
 
 document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
   .map(([k, v]) => {
-    const titulo = k === "Pedido" ? "Pedido" : k.replace(/:$/, "");
-    return `<div class="recibo-linha"><span class="recibo-rotulo">${titulo}</span><span class="recibo-valor">${v}</span></div>`;
+    const titulo = String(k || "").replace(/:$/, "");
+    const valorLimpo = titulo.toLowerCase().includes("pagamento") || titulo.toLowerCase().includes("pix")
+      ? String(v || "").replace(chavePix, `<span class="recibo-email-pix">${chavePix}</span>`)
+      : v;
+    return `<div class="recibo-linha"><span class="recibo-rotulo">${titulo}</span><span class="recibo-valor">${valorLimpo}</span></div>`;
   }).join("");
 
       ultimoReciboTexto = montarMensagemReciboVisualLaw({
