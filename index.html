@@ -1895,7 +1895,7 @@ function renderizarListaMeusPedidosCliente() {
       const opcoes = {
         body: `${pedido?.cliente || "Cliente"} • ${pedido?.produto || "Encomenda"}${dataStr ? " • Entrega: " + dataStr : ""}`,
         icon: "./icon-192x192.png",
-        badge: "./icon-192x192.png",
+        badge: "./badge-monocromatico.png",
         tag: `novo-pedido-${pedido?.id || Date.now()}`,
         renotify: true,
         vibrate: [250, 100, 250]
