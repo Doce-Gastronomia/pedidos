@@ -8,7 +8,8 @@ const CORE_ASSETS = [
   './icon-512x512.png',
   './favicon.png',
   './wordmark-doce-gastronomia.png',
-  './og-doce-gastronomia.png'
+  './og-doce-gastronomia.png',
+  './badge-monocromatico.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -66,5 +67,41 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let title = 'Doce Gastronomia';
+  let options = {
+    body: 'Nova encomenda recebida!',
+    icon: './icon-192x192.png',
+    badge: './badge-monocromatico.png',
+    vibrate: [200, 100, 200]
+  };
+
+  if (event.data) {
+    try {
+      const data = event.data.json();
+      title = data.title || title;
+      options = { ...options, ...data, badge: './badge-monocromatico.png' };
+    } catch (_) {
+      options.body = event.data.text() || options.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
   );
 });
