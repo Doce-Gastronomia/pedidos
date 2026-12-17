@@ -38,7 +38,7 @@
       --perigo: #C62828;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
     body { background-color: var(--fundo); color: var(--texto); padding-bottom: 95px; overflow-x: hidden; }
 
@@ -352,7 +352,7 @@
 }
 
     @media print {
-      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+- { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
       .update-banner, .login-modal-backdrop, header, nav, .vitrine-brand-hero, .banner-novidade-vitrine, .install-card-pwa, .status-cliente-card, #cardMeusPedidosCliente,
       #telaClienteWrapper > .card > form, #telaClienteWrapper > .card > h2, #telaClienteWrapper > .card > .aviso-privacidade, #bannerEdicaoCliente,
@@ -524,7 +524,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Seu WhatsApp (com DDD) *</label>
-            <input type="tel" id="cliContato" required placeholder="81999998888" oninput="buscarClienteCRM(); salvarRascunhoCliente();" />
+            <input type="tel" id="cliContato" required placeholder="81999998888" oninput="salvarRascunhoCliente()" />
           </div>
           <div class="form-group">
             <label>Seu Nome Completo *</label>
@@ -836,7 +836,7 @@
                 </select>
               </div>
               <div class="form-group"><label>Endereço Uber / Parceiro (se aplicável)</label><input type="text" id="encEndereco" placeholder="Rua, nº, bairro, ref." /></div>
-              <div class="form-group"><label>Data e Hora da Entrega / Retirada</label><input type="datetime-local" id="encData" required /></div>
+              <div class="form-group"><label>Data e Hora da Entrega / Retirada</label><input type="datetime-local" id="encData" required onchange="atualizarIndicadorHorarioForaPadrao()" /></div>
               <div class="form-group"><label>Produto / Descrição</label><input type="text" id="encProduto" required placeholder="Ex: Bolo + 50 docinhos" /></div>
               <div class="form-group">
                 <label>Forma de Pagamento</label>
@@ -852,22 +852,9 @@
               <div class="form-group"><label>Observação Interna (Só Você Vê)</label><input type="text" id="encObsInterna" placeholder="Ex: Combinou horário especial de retirada" /></div>
             </div>
 
-            <div class="caixa-manual-confeiteira">
-              <label class="check-manual-label" for="encModoManualHorario">
-                <div>
-                  <strong>&#128275; Modo manual da confeiteira (liberar outros horários de retirada/entrega)</strong>
-                  <small style="display:block; color:var(--marrom-claro); font-size:0.78rem;">Marque para agendar domingo, segunda ou horários fora de 9h às 17h combinados diretamente com o cliente.</small>
-                </div>
-                <input type="checkbox" id="encModoManualHorario" onchange="atualizarIndicadorModoManualConfeiteira()" />
-              </label>
-              <div id="badgeModoManualConfeiteira" class="badge-manual-ativo">
-                &#9989; Modo manual ativo: este pedido será registrado mesmo fora do horário padrão (terça a sábado, 9h às 17h).
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-menta">&#10133; Registrar Encomenda Confirmada</button>
-          </form>
-        </div>
+       <div id="badgeModoManualConfeiteira" class="badge-manual-ativo" style="margin-bottom:14px;">
+  &#9888;&#65039; Encomenda fora do horário padrão (terça a sábado, 9h às 17h).
+</div>
 
         <div class="card">
           <h2 class="section-title">
@@ -1312,12 +1299,13 @@ function obterChavePixAtiva() {
       compromissoEstadoERP();
     }
 
-    function atualizarIndicadorModoManualConfeiteira() {
-      const check = document.getElementById("encModoManualHorario");
-      const badge = document.getElementById("badgeModoManualConfeiteira");
-      if (badge) badge.classList.toggle("ativo", Boolean(check?.checked));
-    }
-
+function atualizarIndicadorHorarioForaPadrao() {
+  const data = document.getElementById("encData")?.value || "";
+  const badge = document.getElementById("badgeModoManualConfeiteira");
+  if (!badge) return;
+  const foraDoPadrao = Boolean(data) && !validarDisponibilidadeHorarioLoja(data).permitido;
+  badge.classList.toggle("ativo", foraDoPadrao);
+}
     function copiarEnderecoLoja() {
       navigator.clipboard?.writeText(ENDERECO_LOJA_RETIRADA)
         .then(() => alert(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`))
@@ -2060,7 +2048,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Recibo — ${enc.cliente}</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     html, body { background: #FAF7F5; color: #3E2723; }
     body { padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
     .recibo-popup-card { background: #E8F6F1; border: 2px dashed #459A81; border-radius: 12px; padding: 12px 14px; max-width: 420px; width: 100%; }
@@ -3048,11 +3036,11 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       if (foneCliente) window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${encodeURIComponent(montarMensagemRecusaParaCliente(enc))}`, "_blank", "noopener");
     }
 
-    function salvarEncomenda(e) {
+function salvarEncomenda(e) {
       e.preventDefault();
       const data = document.getElementById("encData").value;
-      const modoManualAtivo = Boolean(document.getElementById("encModoManualHorario")?.checked);
       const validacao = validarDisponibilidadeHorarioLoja(data);
+      const foraDoHorarioPadrao = !validacao.permitido;
 
       if (!validacao.permitido && !modoManualAtivo) {
         const confirmarExcecao = confirm(
@@ -3076,7 +3064,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       const linkNubank = document.getElementById("encLinkNubank").value.trim();
       const obsDigitada = document.getElementById("encObsInterna").value.trim();
       const ehExcecaoManual = !validacao.permitido;
-      const obsInterna = ehExcecaoManual ? `[Horário especial manual] ${obsDigitada}`.trim() : obsDigitada;
+      const obsInterna = ehExcecaoManual ? `[Encomenda fora do horário] ${obsDigitada}`.trim() : obsDigitada;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao) : null;
 
       const novaEnc = {
@@ -3104,7 +3092,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       if (sinal > 0) db.financeiro.push({ id: id + 2, tipo: "entrada", desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO() });
 
       e.target.reset();
-      atualizarIndicadorModoManualConfeiteira();
+      atualizarIndicadorHorarioForaPadrao();
       definirMoedaInput("encTotal", 0);
       definirMoedaInput("encSinal", 0);
       compromissoEstadoERP({ syncEncomenda: novaEnc, syncTarefasProd: [novaTarefa] });
@@ -3437,8 +3425,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
 
         return `
           <tr class="${aguardandoConf ? "linha-aguardando-confirmacao" : ""}">
-            <td><strong>${dataEntStr}</strong>${e.lancamentoManualExcecao ? '<br><span class="badge badge-nubank">Horário Manual</span>' : ""}<br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
-            <td>
+           <td><strong>${(e.lancamentoManualExcecao || !validarDisponibilidadeHorarioLoja(e.data).permitido) ? '&#9888;&#65039; ' : ''}${dataEntStr}</strong>${(e.lancamentoManualExcecao || !validarDisponibilidadeHorarioLoja(e.data).permitido) ? '<br><span class="badge badge-nubank">&#9888;&#65039; Encomenda fora do horário</span>' : ""}<br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
               ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
               1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI.check : ""}<br>
