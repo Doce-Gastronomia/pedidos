@@ -928,16 +928,6 @@
               <div class="form-group"><label>Nome do Produto / Opção *</label><input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" /></div>
               <div class="form-group"><label>Rendimento / Descrição Curta</label><input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" /></div>
               <div class="form-group"><label>Preço Unitário (R$) *</label><input type="text" inputmode="numeric" id="optPreco" required placeholder="0,00" /></div>
-              <div class="form-group">
-                <label>Ícone</label>
-                <select id="optIcone">
-                  <option value="🎂">&#127874; Bolo</option>
-                  <option value="🎄">&#127876; Ceia</option>
-                  <option value="🍮">&#127854; Sobremesa</option>
-                  <option value="🍬">&#127852; Doces</option>
-                  <option value="🥟">&#129375; Salgados</option>
-                </select>
-              </div>
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label>Etapas de Produção Automáticas (separe por vírgula ou |)</label>
                 <input type="text" id="optProcessos" placeholder="Ex: Assar massa, Preparar recheio, Decorar, Embalar" />
@@ -974,7 +964,7 @@
                   <th style="width:40px; text-align:center;">
                     <input type="checkbox" id="chkTodosProdutos" title="Selecionar todos" onchange="toggleSelecionarTodosProdutos(this.checked)" style="width:18px; height:18px; accent-color:var(--menta-escuro); cursor:pointer;" />
                   </th>
-                  <th>Ícone &amp; Produto</th>
+                  <th>Produto</th>
                   <th>Descrição / Rendimento</th>
 <th>Coleção</th>
                   <th>Preço (R$)</th>
@@ -1417,7 +1407,7 @@ const COLECOES_PADRAO = [
   "Páscoa",
   "São João"
 ];
-let colecaoAtivaCliente = "Todas";
+let colecaoAtivaCliente = "Mais Pedidos";
 
     var db = JSON.parse(localStorage.getItem("doceGastronomiaDB")) || {
       opcoesCardapio: CATALOGO_PADRAO_INDEX.slice(),
@@ -3104,7 +3094,7 @@ function renderizarCatalogoCliente() {
       <div class="opcao-item" id="cardOp_${op.id}">
         <div class="opcao-topo">
           <div style="display:flex; gap:8px; align-items:flex-start;">
-            <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
+            
             <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
           </div>
           <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
@@ -3536,7 +3526,7 @@ function adicionarOpcaoCardapio(e) {
   const dadosProduto = {
     colecao: document.getElementById("optColecao")?.value || db.colecoes[0],
     maisPedida: Boolean(document.getElementById("optMaisPedidas")?.checked),
-    icone: document.getElementById("optIcone").value,
+ icone: "",
     nome: document.getElementById("optNome").value.trim(),
     desc: document.getElementById("optDesc").value.trim(),
     preco: lerMoedaInput("optPreco"),
@@ -3569,7 +3559,6 @@ function iniciarEdicaoProdutoCardapio(id) {
   document.getElementById("optNome").value = prod.nome || "";
   document.getElementById("optDesc").value = prod.desc || "";
   definirMoedaInput("optPreco", prod.preco || 0);
-  document.getElementById("optIcone").value = prod.icone || "🎂";
   document.getElementById("optProcessos").value = Array.isArray(prod.processos) ? prod.processos.join(" | ") : "";
 
   const selCol = document.getElementById("optColecao");
@@ -3736,7 +3725,7 @@ let encomendaAdminEmEdicaoId = null;
           <div class="opcao-item" id="cardOpAdmin_${op.id}">
             <div class="opcao-topo">
               <div style="display:flex; gap:8px; align-items:flex-start;">
-                <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
+            
                 <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
               </div>
               <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
@@ -4344,18 +4333,9 @@ renderizarGerenciadorColecoesAdmin();
             <td style="text-align:center; vertical-align:middle;">
               <input type="checkbox" class="chk-prod-item" ${selecionado ? "checked" : ""} onchange="toggleSelecionarProduto(${op.id}, this.checked)" style="width:18px; height:18px; accent-color:var(--menta-escuro); cursor:pointer;" />
             </td>
-            <td>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <select style="width:72px; min-width:72px; padding:6px 4px; font-size:1.1rem; text-align:center; flex-shrink:0;" onchange="editarProdutoCardapio(${op.id}, 'icone', this.value)">
-                  <option value="🎂" ${op.icone === "🎂" ? "selected" : ""}>🎂</option>
-                  <option value="🎄" ${op.icone === "🎄" ? "selected" : ""}>🎄</option>
-                  <option value="🍮" ${op.icone === "🍮" ? "selected" : ""}>🍮</option>
-                  <option value="🍬" ${op.icone === "🍬" ? "selected" : ""}>🍬</option>
-                  <option value="🥟" ${op.icone === "🥟" ? "selected" : ""}>🥟</option>
-                </select>
-                <input type="text" value="${String(op.nome || "").replace(/"/g, "&quot;")}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" />
-              </div>
-            </td>
+           <td>
+  <textarea rows="2" style="font-weight:700; min-width:165px; resize:vertical; line-height:1.25; padding:6px 8px;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)">${String(op.nome || "").replace(/</g, "&lt;")}</textarea>
+</td>
             <td><input type="text" value="${String(op.desc || "").replace(/"/g, "&quot;")}" placeholder="Rendimento / detalhes" onchange="editarProdutoCardapio(${op.id}, 'desc', this.value)" /></td>
             <td style="min-width:155px;">
               <select onchange="editarProdutoCardapio(${op.id}, 'colecao', this.value)">
