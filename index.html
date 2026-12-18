@@ -3897,17 +3897,21 @@ measurementId: "G-E24Q73C2LW"
       setPersistence(auth, browserLocalPersistence).catch(() => {});
 
       const refErpPrincipal = doc(firestore, "doce_gastronomia", "erp_principal");
-      const refCatalogoPublico = doc(firestore, "doce_gastronomia", "catalogo_publico");
+      const refCatalogoPublico = doc(firestore, "catalogo", "cardapio_atual");
       const colEncomendas = collection(firestore, "doce_encomendas");
       const colProducao = collection(firestore, "doce_producao");
 
       window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
 
-      window.sincronizarCatalogoFirestore = async (listaOpcoes) => {
-        if (!usuarioAutorizadoAtual) return;
+     window.sincronizarCatalogoFirestore = async (listaOpcoes) => {
+        const user = usuarioAutorizadoAtual || auth?.currentUser;
+        if (!user) return;
+        const opcoesFinais = Array.isArray(listaOpcoes)
+          ? listaOpcoes
+          : (Array.isArray(db?.opcoesCardapio) ? db.opcoesCardapio : []);
         try {
           await setDoc(refCatalogoPublico, {
-            opcoesCardapio: Array.isArray(listaOpcoes) ? listaOpcoes : [],
+            opcoesCardapio: opcoesFinais,
             datasBloqueadas: Array.isArray(db.datasBloqueadas) ? db.datasBloqueadas : [],
             exibirBannerNovidade: db.exibirBannerNovidade !== false,
             configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
