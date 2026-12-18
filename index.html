@@ -832,10 +832,7 @@
           </h2>
           <form id="formProdutoCardapio" onsubmit="adicionarOpcaoCardapio(event)">
             <div class="form-grid">
-<div class="form-group">
-  <label>Coleção</label>
-  <select id="optColecao"></select>
-</div>
+
 <div class="form-group">
   <label>Coleção</label>
   <select id="optColecao"></select>
@@ -2861,45 +2858,7 @@ function renderizarCatalogoCliente() {
   grid.innerHTML = html || `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto nesta coleção.</div>`;
 }
 
-  const grid = document.getElementById("catalogoClienteGrid");
-  if (!grid) return;
-
-  if (!ativos.length) {
-    grid.innerHTML = `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto disponível no cardápio no momento.</div>`;
-    return;
-  }
-
-  const colecoesParaMostrar = colecaoAtivaCliente === "Todas"
-    ? db.colecoes
-    : [colecaoAtivaCliente];
-
-  let html = "";
-  colecoesParaMostrar.forEach(nomeCol => {
-    const itensCol = ativos.filter(op => (op.colecao || db.colecoes[0]) === nomeCol);
-    if (!itensCol.length) return;
-    html += `<div class="colecao-titulo-secao">${nomeCol}</div>`;
-    html += itensCol.map(op => `
-      <div class="opcao-item" id="cardOp_${op.id}">
-        <div class="opcao-topo">
-          <div style="display:flex; gap:8px; align-items:flex-start;">
-            <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
-            <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
-          </div>
-          <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
-        </div>
-        <div class="qtd-control">
-          <label style="font-size:0.78rem;">Qtd:</label>
-          <div class="qtd-btns">
-            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
-            <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente(); salvarRascunhoCliente();" />
-            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
-          </div>
-        </div>
-      </div>`).join("");
-  });
-
-  grid.innerHTML = html || `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto nesta coleção.</div>`;
-}
+  
 
     function recalcularEscolhaCliente() {
       const { total, qtdTotal } = obterTotalSelecionadoCliente();
