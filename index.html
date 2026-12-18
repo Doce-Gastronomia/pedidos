@@ -409,6 +409,53 @@
   gap: 6px;
   margin-top: 8px;
 }
+
+#catalogoAdminGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+#catalogoAdminGrid .opcao-item {
+  padding: 8px 10px;
+  gap: 6px;
+  border-radius: 10px;
+}
+
+#catalogoAdminGrid .opcao-icone {
+  font-size: 1.15rem;
+}
+
+#catalogoAdminGrid .opcao-topo strong {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+#catalogoAdminGrid .opcao-topo p {
+  display: none; /* oculta descrição longa para ficar bem compacto */
+}
+
+#catalogoAdminGrid .opcao-preco {
+  font-size: 0.82rem;
+}
+
+#catalogoAdminGrid .btn-qtd {
+  width: 24px;
+  height: 24px;
+  font-size: 0.88rem;
+}
+
+#catalogoAdminGrid .qtd-control input {
+  width: 42px;
+  padding: 3px 4px;
+  font-size: 0.8rem;
+}
 .tag-colecao-chip {
   display: inline-flex;
   align-items: center;
@@ -945,7 +992,18 @@
               </div>
               <div class="form-group"><label>Endereço Uber / Parceiro</label><input type="text" id="encEndereco" placeholder="Rua, nº, bairro, ref." /></div>
               <div class="form-group"><label>Data e Hora da Entrega </label><input type="datetime-local" id="encData" required onchange="atualizarIndicadorHorarioForaPadrao()" /></div>
-                            <div class="form-group">
+                           
+<div class="form-group">
+  <label>Data e Hora da Entrega </label>
+  <input type="datetime-local" id="encData" required onchange="atualizarIndicadorHorarioForaPadrao()" />
+</div>
+
+<!-- Adicione este bloco logo abaixo: -->
+<div class="form-group">
+  <label>Itens / Pedido *</label>
+  <input type="text" id="encProduto" required placeholder="Preenchido pelo catálogo ou digite manualmente" />
+</div>
+ <div class="form-group">
                 <label>Forma de Pagamento</label>
                 <select id="encMeioPagamento" onchange="alternarParcelasAdmin()">
                   <option value="pix" id="optEncMeioPix">Pix (81997012935)</option>
@@ -976,6 +1034,15 @@
             <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
             <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">&#128202; Exportar Planilha Pedidos (.CSV)</button>
           </h2>
+<!-- Troque isto: -->
+<div class="card">
+  <h2 class="section-title">
+    <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
+
+<!-- Por isto: -->
+<div id="cardPedidosEfetuadosAdmin" class="card">
+  <h2 class="section-title">
+    <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1243,7 +1310,8 @@
     <button type="button" onclick="rolarPagina(360)">↓ Rolar</button>
     <button type="button" onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">⤓ Fim</button>
     <button type="button" onclick="irParaAbaAdmin('abaResumo')">Resumo</button>
-    <button type="button" onclick="irParaAbaAdmin('abaEncomendas')">Encomendas</button>
+    <button type="button" onclick="irParaAbaAdmin('abaEncomendas'); setTimeout(() => document.getElementById('formEncomendaAdmin')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)">Encomendas</button>
+<button type="button" onclick="irParaAbaAdmin('abaEncomendas'); setTimeout(() => document.getElementById('cardPedidosEfetuadosAdmin')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)">Pedidos</button>
     <button type="button" onclick="irParaAbaAdmin('abaProdutos')">Produtos</button>
     <button type="button" onclick="irParaAbaAdmin('abaProducao')">Produção</button>
     <button type="button" onclick="irParaAbaAdmin('abaCompras')">Compras</button>
