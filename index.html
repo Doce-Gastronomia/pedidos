@@ -945,8 +945,7 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="submit" id="btnSubmitProdutoCardapio" class="btn btn-menta">&#10133; Cadastrar Produto no Cardápio</button>
-              <button type="button" id="btnCancelarEdicaoProduto" class="btn btn-danger" style="display:none;" onclick="cancelarEdicaoProdutoCardapio()">&#10005; Cancelar Edição</button>
-            </div>
+                         </div>
           </form>
         </div>
 <div class="card">
@@ -4347,7 +4346,7 @@ renderizarGerenciadorColecoesAdmin();
             </td>
             <td>
               <div style="display:flex; align-items:center; gap:6px;">
-                <select style="width:62px; padding:6px;" onchange="editarProdutoCardapio(${op.id}, 'icone', this.value)">
+                <select style="width:72px; min-width:72px; padding:6px 4px; font-size:1.1rem; text-align:center; flex-shrink:0;" onchange="editarProdutoCardapio(${op.id}, 'icone', this.value)">
                   <option value="🎂" ${op.icone === "🎂" ? "selected" : ""}>🎂</option>
                   <option value="🎄" ${op.icone === "🎄" ? "selected" : ""}>🎄</option>
                   <option value="🍮" ${op.icone === "🍮" ? "selected" : ""}>🍮</option>
@@ -4371,8 +4370,7 @@ renderizarGerenciadorColecoesAdmin();
             <td style="min-width:200px;"><input type="text" value="${procsStr.replace(/"/g, "&quot;")}" placeholder="Etapa 1 | Etapa 2" onchange="editarProdutoCardapio(${op.id}, 'processos', this.value)" /></td>
             <td style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
               <span class="badge ${ativo ? "badge-pronto" : "badge-baixo"}">${ativo ? "Ativo no Cardápio" : "Pausado / Esgotado"}</span>
-              <button type="button" class="btn btn-sm btn-menta" onclick="iniciarEdicaoProdutoCardapio(${op.id})">&#9998;&#65039; Editar</button>
-              <button type="button" class="btn btn-sm ${ativo ? "btn-rosa" : "btn-menta"}" onclick="alternarAtivoProdutoCardapio(${op.id})">${ativo ? "Pausar Item" : "Ativar Item"}</button>
+                            <button type="button" class="btn btn-sm ${ativo ? "btn-rosa" : "btn-menta"}" onclick="alternarAtivoProdutoCardapio(${op.id})">${ativo ? "Pausar Item" : "Ativar Item"}</button>
               <button type="button" class="btn btn-sm btn-danger" onclick="removerOpcaoCardapio(${op.id})">Excluir</button>
             </td>
           </tr>`;
