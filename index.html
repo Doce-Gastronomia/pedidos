@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- GUIA DE NAVEGAÇÃO: HTML/CSS da interface; JavaScript principal; integração Firebase/Firestore. -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -19,6 +20,9 @@
   <meta name="twitter:image" content="./og-doce-gastronomia.png" />
   <title>Doce Gastronomia — Encomendas & ERP</title>
   <style>
+    /* ============================================================
+       01 — CSS PRINCIPAL: identidade visual, componentes e layout
+       ============================================================ */
     :root {
       --menta-claro: #E8F6F1;
       --menta: #76C7AE;
@@ -478,6 +482,9 @@
 
   </style>
 </head>
+<!-- ============================================================
+     02 — HTML: estrutura da aplicação e telas do sistema
+     ============================================================ -->
 <body>
   <div id="autoUpdateBanner" class="update-banner">Nova versão detectada — atualizando automaticamente...</div>
 
@@ -505,6 +512,7 @@
     </div>
   </div>
 
+  <!-- CABEÇALHO: marca, indicador de conexão, acesso administrativo e backup -->
   <header>
     <div class="brand">
       <div class="logo-circle">
@@ -531,6 +539,7 @@
     </div>
   </header>
 
+  <!-- ÁREA DO CLIENTE: vitrine, instalação do app, formulário e envio de encomendas -->
   <main id="telaClienteWrapper">
     <div class="vitrine-brand-hero">
       <img src="./wordmark-doce-gastronomia.png" alt="Doce Gastronomia" />
@@ -666,6 +675,7 @@
          <div class="form-group campo-obs-largo">
   <label>Sabores e Observações Extras</label>
   <textarea id="cliObs" rows="3" style="resize:vertical; min-height:72px;" placeholder="Ex: 50 brigadeiros tradicionais + 50 beijinhos / Sem confeitos / Frase na placa do bolo"></textarea>
+</div>
 </div>
 
         <div id="boxRetiradaLocal" class="retirada-local-box">
@@ -1312,6 +1322,7 @@
     </div>
   </footer>
 
+  <!-- NAVEGAÇÃO RÁPIDA INFERIOR: atalhos para as áreas administrativas -->
   <div id="bottomScrollBar" class="bottom-scroll-bar">
     <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Topo</button>
     <button type="button" onclick="rolarPagina(360)">↓ Rolar</button>
@@ -1328,6 +1339,9 @@
     <button type="button" onclick="irParaAbaAdmin('abaFinanceiro'); setTimeout(() => document.getElementById('cardConfigCartaoPixFinanceiro')?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 120)">Cartão / Pix</button>
   </div>
 
+  <!-- ============================================================
+       03 — JAVASCRIPT PRINCIPAL: configurações, regras e funcionalidades
+       ============================================================ -->
   <script>
     const EMAILS_CONFEITEIRA_AUTORIZADOS = ["belgleiner@gmail.com", "docegastronomia3@gmail.com"];
     const CHAVE_PIX_DOCE_PADRAO = "81997012935";
@@ -1444,6 +1458,11 @@ if (typeof db.exibirPersonalizacaoGuiada !== "boolean") db.exibirPersonalizacaoG
     let ingredientesTemp = [];
     let timerBuscaFoneNuvem = null;
 
+
+    // 03.1 — CACHE, DADOS BÁSICOS E CONFIGURAÇÕES
+    // Funções desta seção: carregarCacheMeusPedidosCliente • obterIdsMeusPedidosCliente • registrarPedidoDoClienteLocal • formatarMoeda • hojeISO • formatarDataSimples • normalizarFoneBR • obterFoneConfeiteira • obterChavePixAtiva • urlWhatsAppLoja • configurarLinksRodapeLoja
+
+    // FUNÇÃO carregarCacheMeusPedidosCliente: carrega pedidos previamente guardados no armazenamento local.
     function carregarCacheMeusPedidosCliente() {
       try {
         const arr = JSON.parse(localStorage.getItem(CHAVE_MEUS_PEDIDOS_CACHE) || "[]");
@@ -1452,6 +1471,7 @@ if (typeof db.exibirPersonalizacaoGuiada !== "boolean") db.exibirPersonalizacaoG
     }
     carregarCacheMeusPedidosCliente();
 
+    // FUNÇÃO obterIdsMeusPedidosCliente: recupera os IDs dos pedidos associados ao cliente.
     function obterIdsMeusPedidosCliente() {
       let ids = [];
       try {
@@ -1463,6 +1483,7 @@ if (typeof db.exibirPersonalizacaoGuiada !== "boolean") db.exibirPersonalizacaoG
       return ids;
     }
 
+    // FUNÇÃO registrarPedidoDoClienteLocal: registra localmente um pedido do cliente.
     function registrarPedidoDoClienteLocal(pedido) {
       if (!pedido || !pedido.id) return;
       const idStr = String(pedido.id);
@@ -1474,24 +1495,31 @@ if (typeof db.exibirPersonalizacaoGuiada !== "boolean") db.exibirPersonalizacaoG
       localStorage.setItem(CHAVE_MEUS_PEDIDOS_CACHE, JSON.stringify(Array.from(meusPedidosClienteMap.values())));
     }
 
+    // FUNÇÃO formatarMoeda: formata números como moeda brasileira (R$).
     function formatarMoeda(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    // FUNÇÃO hojeISO: obtém a data atual em formato ISO.
     function hojeISO() { return new Date().toISOString().split("T")[0]; }
+    // FUNÇÃO formatarDataSimples: formata uma data para exibição.
     function formatarDataSimples(isoDate) {
       if (!isoDate) return "-";
       const p = isoDate.split("T")[0].split("-");
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
     }
+    // FUNÇÃO normalizarFoneBR: padroniza números de telefone brasileiros.
     function normalizarFoneBR(f) {
       let d = (f || "").replace(/\D/g, "");
       if (!d) return "";
       if (!d.startsWith("55") && (d.length === 10 || d.length === 11)) d = "55" + d;
       return d;
     }
+    // FUNÇÃO obterFoneConfeiteira: obtém o WhatsApp configurado da confeiteira.
     function obterFoneConfeiteira() { return normalizarFoneBR(WHATSAPP_CONFEITEIRA_PADRAO); }
+// FUNÇÃO obterChavePixAtiva: obtém a chave Pix ativa.
 function obterChavePixAtiva() {
   const c = db?.configNubank?.chavePix || localStorage.getItem("doceChavePixSalva");
   return c && String(c).trim() ? String(c).trim() : CHAVE_PIX_DOCE_PADRAO;
     }
+    // FUNÇÃO urlWhatsAppLoja: monta o endereço/link de conversa do WhatsApp da loja.
     function urlWhatsAppLoja(texto = "") {
       const fone = obterFoneConfeiteira();
       return texto
@@ -1499,6 +1527,7 @@ function obterChavePixAtiva() {
         : `https://api.whatsapp.com/send?phone=${fone}`;
     }
 
+    // FUNÇÃO configurarLinksRodapeLoja: configura os links de contato do rodapé.
     function configurarLinksRodapeLoja() {
       const zap = document.getElementById("linkRodapeZap");
       const insta = document.getElementById("linkRodapeInsta");
@@ -1506,6 +1535,11 @@ function obterChavePixAtiva() {
       if (insta) insta.href = INSTAGRAM_LOJA_URL;
     }
 
+
+    // 03.2 — VITRINE, PERSONALIZAÇÃO E HORÁRIOS
+    // Funções desta seção: atualizarExibicaoBannerNovidade • alternarBannerNovidadeAdmin • alternarPersonalizacaoCliente • atualizarExibicaoPersonalizacao • alternarPersonalizacaoAdmin • atualizarIndicadorHorarioForaPadrao • copiarEnderecoLoja • validarDisponibilidadeHorarioLoja
+
+    // FUNÇÃO atualizarExibicaoBannerNovidade: atualiza a exibição do banner de novidades.
     function atualizarExibicaoBannerNovidade() {
       const ativo = db.exibirBannerNovidade !== false;
       const bannerEl = document.getElementById("bannerNovidadeCliente");
@@ -1514,17 +1548,20 @@ function obterChavePixAtiva() {
       if (toggleAdmin) toggleAdmin.checked = ativo;
     }
 
+    // FUNÇÃO alternarBannerNovidadeAdmin: liga/desliga o banner de novidades pela administração.
     function alternarBannerNovidadeAdmin(ativo) {
       db.exibirBannerNovidade = Boolean(ativo);
       atualizarExibicaoBannerNovidade();
       compromissoEstadoERP();
     }
+// FUNÇÃO alternarPersonalizacaoCliente: mostra ou oculta a personalização no formulário do cliente.
 function alternarPersonalizacaoCliente() {
   const chk = document.getElementById("chkPersonalizarBolo");
   const box = document.getElementById("boxPersonalizacaoGuiada");
   if (box) box.style.display = chk?.checked ? "block" : "none";
 }
 
+// FUNÇÃO atualizarExibicaoPersonalizacao: sincroniza a exibição da personalização com a configuração salva.
 function atualizarExibicaoPersonalizacao() {
   const ativo = db.exibirPersonalizacaoGuiada !== false;
   const wrapper = document.getElementById("wrapperPersonalizacaoCliente");
@@ -1538,12 +1575,14 @@ function atualizarExibicaoPersonalizacao() {
   }
 }
 
+// FUNÇÃO alternarPersonalizacaoAdmin: liga/desliga a personalização guiada na administração.
 function alternarPersonalizacaoAdmin(ativo) {
   db.exibirPersonalizacaoGuiada = Boolean(ativo);
   atualizarExibicaoPersonalizacao();
   compromissoEstadoERP();
 }
 
+// FUNÇÃO atualizarIndicadorHorarioForaPadrao: atualiza o aviso relativo ao horário selecionado.
 function atualizarIndicadorHorarioForaPadrao() {
   const data = document.getElementById("encData")?.value || "";
   const badge = document.getElementById("badgeModoManualConfeiteira");
@@ -1551,12 +1590,14 @@ function atualizarIndicadorHorarioForaPadrao() {
   const foraDoPadrao = Boolean(data) && !validarDisponibilidadeHorarioLoja(data).permitido;
   badge.classList.toggle("ativo", foraDoPadrao);
 }
+    // FUNÇÃO copiarEnderecoLoja: copia o endereço de retirada.
     function copiarEnderecoLoja() {
       navigator.clipboard?.writeText(ENDERECO_LOJA_RETIRADA)
         .then(() => alert(`Endereço copiado: ${ENDERECO_LOJA_RETIRADA}`))
         .catch(() => alert(`Endereço para retirada: ${ENDERECO_LOJA_RETIRADA}`));
     }
 
+    // FUNÇÃO validarDisponibilidadeHorarioLoja: verifica se a data/horário solicitados são permitidos.
     function validarDisponibilidadeHorarioLoja(dataLocalStr) {
       if (!dataLocalStr) return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
       const dataApenas = dataLocalStr.split("T")[0];
@@ -1594,6 +1635,11 @@ function atualizarIndicadorHorarioForaPadrao() {
       return { permitido: true, motivoCurto: "", motivoDetalhado: "" };
     }
 
+
+    // 03.3 — PERSISTÊNCIA, UTILITÁRIOS E PAGAMENTOS
+    // Funções desta seção: compromissoEstadoERP • renderizarListaHTML • gerarOpcoesSelectParcelas • atualizarElementosChavePix • salvarChavePixAdmin • obterTaxaNubankParcela • calcularSimulacaoCartaoNubank • popularOpcoesParcelasCliente • renderizarConfigTaxasNubankAdmin • salvarConfigTaxasNubank • atualizarTaxaIndividualNubank • restaurarTaxasPadraoNubank • copiarChavePix • formatarValorEntradaMoeda • lerMoedaInput • definirMoedaInput • inicializarFormatacaoMoedaCampos
+
+    // FUNÇÃO compromissoEstadoERP: salva alterações do sistema e coordena a sincronização dos dados.
     async function compromissoEstadoERP({ pularSyncNuvem = false, syncEncomenda = null, syncTarefasProd = null, removerEncomendaId = null, removerProdIds = null } = {}) {
       if (modoAdmin) {
         localStorage.setItem("doceGastronomiaDB", JSON.stringify(db));
@@ -1628,12 +1674,14 @@ function atualizarIndicadorHorarioForaPadrao() {
       if (promessas.length) await Promise.all(promessas);
     }
 
+    // FUNÇÃO renderizarListaHTML: transforma uma lista de dados em conteúdo HTML.
     function renderizarListaHTML(elOrId, lista, templateFn, vazioHtml = "") {
       const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
       if (!el) return;
       el.innerHTML = Array.isArray(lista) && lista.length ? lista.map(templateFn).join("") : vazioHtml;
     }
 
+    // FUNÇÃO gerarOpcoesSelectParcelas: preenche a seleção de quantidade de parcelas.
     function gerarOpcoesSelectParcelas(selectEl, valorAtual = "1") {
       if (!selectEl) return;
       let html = "";
@@ -1646,6 +1694,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       selectEl.value = String(valorAtual || "1");
     }
 
+    // FUNÇÃO atualizarElementosChavePix: atualiza os locais da tela que mostram a chave Pix.
     function atualizarElementosChavePix() {
       const chave = obterChavePixAtiva();
       const elCliExib = document.getElementById("cliChavePixExibicao");
@@ -1660,6 +1709,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       if (elAdminInp && document.activeElement !== elAdminInp) elAdminInp.value = chave;
     }
 
+  // FUNÇÃO salvarChavePixAdmin: salva a chave Pix configurada pela administração.
   async function salvarChavePixAdmin() {
   const elInp = document.getElementById("adminChavePixInput");
   if (!elInp) return;
@@ -1675,6 +1725,7 @@ function atualizarIndicadorHorarioForaPadrao() {
   alert(`Chave Pix atualizada e salva na nuvem: ${novaChave}`);
 }
 
+    // FUNÇÃO obterTaxaNubankParcela: consulta a taxa da quantidade de parcelas escolhida.
     function obterTaxaNubankParcela(numParcelas) {
       const n = Math.min(12, Math.max(1, parseInt(numParcelas, 10) || 1));
       if (!db.configNubank || db.configNubank.repassarTaxa === false) return 0;
@@ -1682,6 +1733,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       return typeof val === "number" && !Number.isNaN(val) ? val : (TAXAS_NUBANK_LINK_PADRAO[n] || 0);
     }
 
+    // FUNÇÃO calcularSimulacaoCartaoNubank: calcula valores de pagamento no cartão com taxas e parcelas.
     function calcularSimulacaoCartaoNubank(valorBase, numParcelas) {
       const n = Math.min(12, Math.max(1, parseInt(numParcelas, 10) || 1));
       const base = Math.max(0, Number(valorBase) || 0);
@@ -1691,6 +1743,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       return { parcelas: n, taxaPct, base, totalComTaxa, valorParcela };
     }
 
+    // FUNÇÃO popularOpcoesParcelasCliente: preenche as opções de parcelamento para o cliente.
     function popularOpcoesParcelasCliente() {
       const selCli = document.getElementById("cliParcelasCartao");
       const selEnc = document.getElementById("encParcelasCartao");
@@ -1698,6 +1751,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       gerarOpcoesSelectParcelas(selEnc, selEnc?.value || "1");
     }
 
+    // FUNÇÃO renderizarConfigTaxasNubankAdmin: exibe a configuração das taxas de cartão na administração.
     function renderizarConfigTaxasNubankAdmin() {
       atualizarElementosChavePix();
       const selRepassar = document.getElementById("adminRepassarTaxaNubank");
@@ -1715,6 +1769,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       });
     }
 
+    // FUNÇÃO salvarConfigTaxasNubank: salva as configurações de taxas do cartão.
     function salvarConfigTaxasNubank() {
       const sel = document.getElementById("adminRepassarTaxaNubank");
       if (!sel) return;
@@ -1723,23 +1778,27 @@ function atualizarIndicadorHorarioForaPadrao() {
       compromissoEstadoERP();
     }
 
+    // FUNÇÃO atualizarTaxaIndividualNubank: altera a taxa de uma quantidade específica de parcelas.
     function atualizarTaxaIndividualNubank(parcela, valorStr) {
       db.configNubank.taxas[parcela] = Math.max(0, parseFloat(valorStr) || 0);
       popularOpcoesParcelasCliente();
       compromissoEstadoERP();
     }
 
+    // FUNÇÃO restaurarTaxasPadraoNubank: restaura os percentuais de taxas padrão.
     function restaurarTaxasPadraoNubank() {
       db.configNubank = { chavePix: obterChavePixAtiva(), repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
       popularOpcoesParcelasCliente();
       compromissoEstadoERP();
     }
 
+    // FUNÇÃO copiarChavePix: copia a chave Pix.
     function copiarChavePix() {
       const chave = obterChavePixAtiva();
       navigator.clipboard?.writeText(chave).then(() => alert(`Chave Pix ${chave} copiada!`)).catch(() => alert(`Chave Pix: ${chave}`));
     }
 
+    // FUNÇÃO formatarValorEntradaMoeda: formata o valor digitado em campo monetário.
     function formatarValorEntradaMoeda(valorBruto) {
       if (typeof valorBruto === "number" && !Number.isNaN(valorBruto)) {
         return Number(valorBruto).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1749,16 +1808,19 @@ function atualizarIndicadorHorarioForaPadrao() {
       return (parseInt(digitos, 10) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    // FUNÇÃO lerMoedaInput: converte o conteúdo de um campo monetário em número.
     function lerMoedaInput(id) {
       const digitos = String(document.getElementById(id)?.value || "").replace(/\D/g, "");
       return digitos ? parseInt(digitos, 10) / 100 : 0;
     }
 
+    // FUNÇÃO definirMoedaInput: preenche um campo com valor monetário formatado.
     function definirMoedaInput(id, valorNumero) {
       const el = document.getElementById(id);
       if (el) el.value = formatarValorEntradaMoeda(Number(valorNumero || 0));
     }
 
+    // FUNÇÃO inicializarFormatacaoMoedaCampos: ativa a formatação monetária nos campos correspondentes.
     function inicializarFormatacaoMoedaCampos() {
       ["optPreco", "encTotal", "encSinal", "compValor", "insPreco", "finValor"].forEach(id => {
         const el = document.getElementById(id);
@@ -1769,10 +1831,16 @@ function atualizarIndicadorHorarioForaPadrao() {
       });
     }
 
+
+    // 03.4 — EDIÇÃO, CANCELAMENTO E ACOMPANHAMENTO DO CLIENTE
+    // Funções desta seção: pedidoPodeSerEditadoOuCanceladoPeloCliente • iniciarEdicaoPedidoCliente • cancelarModoEdicaoCliente • cancelarPedidoPeloCliente • renderizarListaMeusPedidosCliente • renderizarStatusPedidoCliente • obterIdsStatusFechados • ocultarCardStatusCliente
+
+    // FUNÇÃO pedidoPodeSerEditadoOuCanceladoPeloCliente: verifica se o cliente ainda pode editar ou cancelar o pedido.
     function pedidoPodeSerEditadoOuCanceladoPeloCliente(pedido) {
       return Boolean(pedido) && pedido.status === "Aguardando Confirmação";
     }
 
+    // FUNÇÃO iniciarEdicaoPedidoCliente: carrega um pedido para edição pelo cliente.
     function iniciarEdicaoPedidoCliente(id) {
       const pedido = meusPedidosClienteMap.get(String(id));
       if (!pedido) return;
@@ -1823,6 +1891,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       document.getElementById("formPedidoCliente")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // FUNÇÃO cancelarModoEdicaoCliente: encerra o modo de edição do pedido do cliente.
     function cancelarModoEdicaoCliente() {
       pedidoClienteEmEdicaoId = null;
       document.getElementById("bannerEdicaoCliente")?.classList.remove("ativo");
@@ -1832,6 +1901,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       if (btnEnviar) btnEnviar.innerHTML = "&#10003; Enviar Pedido";
     }
 
+    // FUNÇÃO cancelarPedidoPeloCliente: processa o cancelamento solicitado pelo cliente.
     async function cancelarPedidoPeloCliente(id) {
       const pedido = meusPedidosClienteMap.get(String(id));
       if (!pedido) return;
@@ -1879,6 +1949,7 @@ function atualizarIndicadorHorarioForaPadrao() {
       }
     }
 
+// FUNÇÃO renderizarListaMeusPedidosCliente: exibe os pedidos vinculados ao cliente.
 function renderizarListaMeusPedidosCliente() {
   const card = document.getElementById("cardMeusPedidosCliente");
   const listaEl = document.getElementById("listaMeusPedidosCliente");
@@ -1888,6 +1959,7 @@ function renderizarListaMeusPedidosCliente() {
 
 
 
+    // FUNÇÃO renderizarStatusPedidoCliente: exibe a situação atual do pedido para o cliente.
     function renderizarStatusPedidoCliente(pedido) {
       const card = document.getElementById("cardStatusPedidoCliente");
       if (!card) return;
@@ -2017,6 +2089,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+  // FUNÇÃO obterIdsStatusFechados: recupera os IDs de status já encerrados/dispensados.
   function obterIdsStatusFechados() {
       try {
         const arr = JSON.parse(localStorage.getItem(CHAVE_STATUS_FECHADOS_CLIENTE) || "[]");
@@ -2026,6 +2099,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+    // FUNÇÃO ocultarCardStatusCliente: oculta o cartão de status do pedido.
     function ocultarCardStatusCliente() {
       const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
       if (ultimoId) {
@@ -2043,6 +2117,11 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+
+    // 03.5 — RASCUNHOS, ALERTAS E NOTIFICAÇÕES
+    // Funções desta seção: salvarRascunhoCliente • restaurarRascunhoCliente • apagarCamposCliente • dispararSomAlertaNovoPedido • ativarNotificacoesCelularUsuario • dispararNotificacaoNovoPedidoSistema • exibirAlertaNovoPedido • verNovoPedidoRecebido • dispensarAlertaNovoPedido • processarSnapshotEncomendasNuvem
+
+    // FUNÇÃO salvarRascunhoCliente: salva automaticamente o formulário ainda não enviado.
     function salvarRascunhoCliente() {
       const quantidades = {};
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
@@ -2067,6 +2146,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }));
     }
 
+    // FUNÇÃO restaurarRascunhoCliente: recupera os dados do rascunho do cliente.
     function restaurarRascunhoCliente() {
       const bruto = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
       if (!bruto) return;
@@ -2095,6 +2175,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       } catch (_) {}
     }
 
+    // FUNÇÃO apagarCamposCliente: limpa os campos do formulário do cliente.
     function apagarCamposCliente() {
       if (pedidoClienteEmEdicaoId) cancelarModoEdicaoCliente();
       document.getElementById("formPedidoCliente")?.reset();
@@ -2105,6 +2186,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       localStorage.removeItem(CHAVE_RASCUNHO_CLIENTE);
     }
 
+    // FUNÇÃO dispararSomAlertaNovoPedido: emite o som de alerta de novo pedido.
     function dispararSomAlertaNovoPedido() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2129,6 +2211,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       } catch (_) {}
     }
 
+    // FUNÇÃO ativarNotificacoesCelularUsuario: ativa/solicita notificações no dispositivo.
     async function ativarNotificacoesCelularUsuario() {
       dispararSomAlertaNovoPedido();
       if (!("Notification" in window)) {
@@ -2150,6 +2233,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+    // FUNÇÃO dispararNotificacaoNovoPedidoSistema: dispara uma notificação do sistema sobre novo pedido.
     function dispararNotificacaoNovoPedidoSistema(pedido, prefixoTitulo = "Novo pedido") {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const dataStr = pedido?.data ? new Date(pedido.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
@@ -2173,6 +2257,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       } catch (_) {}
     }
 
+    // FUNÇÃO exibirAlertaNovoPedido: exibe o alerta visual de novo pedido.
     function exibirAlertaNovoPedido(pedido, tocarSom = true, textoCabecalho = "Novo pedido aguardando sua confirmação!") {
       if (!pedido) return;
       ultimoPedidoAlerta = pedido;
@@ -2198,11 +2283,13 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+    // FUNÇÃO verNovoPedidoRecebido: leva o usuário à visualização do novo pedido.
     function verNovoPedidoRecebido() {
       abrirAba("abaEncomendas", document.getElementById("btnNavEncomendas"));
       dispensarAlertaNovoPedido();
     }
 
+    // FUNÇÃO dispensarAlertaNovoPedido: fecha/dispensa o alerta de novo pedido.
     function dispensarAlertaNovoPedido() {
       contadorNovosPedidosNaoLidos = 0;
       document.title = TITULO_PAGINA_PADRAO;
@@ -2211,6 +2298,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       if (pill) { pill.textContent = "0"; pill.classList.remove("ativo"); }
     }
 
+    // FUNÇÃO processarSnapshotEncomendasNuvem: processa atualizações de encomendas recebidas em tempo real.
     function processarSnapshotEncomendasNuvem(lista, mudancas = []) {
       const novos = [];
       const alteradosPendentes = [];
@@ -2251,9 +2339,16 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+
+    // 03.6 — RECIBOS E IMPRESSÃO
+    // Funções desta seção: imprimirReciboCliente • ehTelaCelular • formatarDescricaoMeioPagamento • imprimirReciboEncomenda
+
+    // FUNÇÃO imprimirReciboCliente: prepara a impressão do recibo do cliente.
     function imprimirReciboCliente() { window.print(); }
+    // FUNÇÃO ehTelaCelular: verifica se a tela está em formato de celular.
     function ehTelaCelular() { return window.innerWidth <= 600 || /android|iphone|ipad|ipod|mobile/i.test(window.navigator.userAgent || ""); }
 
+    // FUNÇÃO formatarDescricaoMeioPagamento: converte o tipo de pagamento em descrição legível.
     function formatarDescricaoMeioPagamento(enc) {
       if (enc.meioPagamento === "cartao_nubank") {
         const parc = enc.parcelasCartao || 1;
@@ -2266,6 +2361,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       return `Pix (Chave: ${obterChavePixAtiva()})`;
     }
 
+    // FUNÇÃO imprimirReciboEncomenda: monta e imprime o recibo de uma encomenda.
     function imprimirReciboEncomenda(id) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -2317,6 +2413,9 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
     grid-column: span 2;
   }
 }
+.campo-obs-largo {
+  grid-column: 1 / -1;
+}
   </style>
 </head>
 <body>
@@ -2352,11 +2451,18 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       popup.focus();
     }
 
+
+    // 03.7 — INSTALAÇÃO PWA E NAVEGAÇÃO
+    // Funções desta seção: appJaEstaInstalado • isIOSDevice • inicializarCardInstalacao • instalarPWA • acionarRecargaAtualizacao • rolarPagina • irParaAbaAdmin • montarMensagemConfeiteira
+
+    // FUNÇÃO appJaEstaInstalado: verifica se o PWA já está instalado.
     function appJaEstaInstalado() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || localStorage.getItem("doceAppInstalado") === "1";
     }
+    // FUNÇÃO isIOSDevice: identifica dispositivos iOS.
     function isIOSDevice() { return /iphone|ipad|ipod/i.test(window.navigator.userAgent || ""); }
 
+    // FUNÇÃO inicializarCardInstalacao: prepara o aviso/cartão de instalação do aplicativo.
     function inicializarCardInstalacao() {
       const cardInst = document.getElementById("cardInstalarApp");
       if (!cardInst) return;
@@ -2380,6 +2486,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       document.getElementById("cardInstalarApp")?.classList.remove("visivel", "modo-ios");
     });
 
+    // FUNÇÃO instalarPWA: inicia a instalação do aplicativo.
     function instalarPWA() {
       if (deferredPromptPWA) {
         deferredPromptPWA.prompt();
@@ -2397,6 +2504,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
         : 'Para instalar no celular: toque no menu (⋮) do navegador no canto superior direito e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".');
     }
 
+    // FUNÇÃO acionarRecargaAtualizacao: aciona a atualização/recarregamento da aplicação.
     async function acionarRecargaAtualizacao() {
       if (typeof salvarRascunhoCliente === "function" && !modoAdmin) salvarRascunhoCliente();
       if (modoAdmin) sessionStorage.setItem(CHAVE_SESSAO_CONFEITEIRA, "1");
@@ -2443,13 +2551,16 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       setInterval(() => swRegistrationRef?.update().catch(() => {}), 60000);
     }
 
+    // FUNÇÃO rolarPagina: desloca a página para outra posição.
     function rolarPagina(delta) { window.scrollBy({ top: delta, behavior: "smooth" }); }
+    // FUNÇÃO irParaAbaAdmin: abre uma seção específica da área administrativa.
     function irParaAbaAdmin(abaId) {
       const btn = Array.from(document.querySelectorAll("#menuNav button")).find(b => b.getAttribute("onclick")?.includes(`'${abaId}'`));
       abrirAba(abaId, btn);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // FUNÇÃO montarMensagemConfeiteira: monta a mensagem do pedido destinada à confeiteira.
     function montarMensagemConfeiteira(dados) {
       const chavePix = obterChavePixAtiva();
       const destino = precisaEnderecoEntrega(dados.modalidade)
@@ -2496,6 +2607,11 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       ].join("\n");
     }
 
+
+    // 03.8 — MENSAGENS, CÁLCULOS E FORMULÁRIO DO CLIENTE
+    // Funções desta seção: montarMensagemConfirmacaoParaCliente • montarMensagemRecusaParaCliente • montarMensagemReciboVisualLaw • montarMensagemLembreteVisualLaw • obterTotalSelecionadoCliente • atualizarParcelasAutomaticas • alterarQtdCard • precisaEnderecoEntrega • formatarRotuloModalidade • alternarEnderecoUber • abrirAplicativoUber • atualizarStatusNuvemPill
+
+    // FUNÇÃO montarMensagemConfirmacaoParaCliente: monta a mensagem de confirmação para o cliente.
     function montarMensagemConfirmacaoParaCliente(enc) {
       const chavePix = obterChavePixAtiva();
       const falta = Math.max(0, enc.total - enc.sinal);
@@ -2538,6 +2654,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       ].join("\n");
     }
 
+    // FUNÇÃO montarMensagemRecusaParaCliente: monta a mensagem de recusa para o cliente.
     function montarMensagemRecusaParaCliente(enc) {
       const dataEntStr = enc.data ? new Date(enc.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "a data solicitada";
       return [
@@ -2553,6 +2670,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       ].join("\n");
     }
 
+    // FUNÇÃO montarMensagemReciboVisualLaw: monta o texto do recibo em formato visual organizado.
     function montarMensagemReciboVisualLaw(dados) {
       const chavePix = obterChavePixAtiva();
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
@@ -2599,6 +2717,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       ].join("\n");
     }
 
+    // FUNÇÃO montarMensagemLembreteVisualLaw: monta uma mensagem de lembrete em formato visual organizado.
     function montarMensagemLembreteVisualLaw(dados) {
       const chavePix = obterChavePixAtiva();
       const linhaEntrega = precisaEnderecoEntrega(dados.modalidade)
@@ -2630,6 +2749,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       ].join("\n");
     }
 
+    // FUNÇÃO obterTotalSelecionadoCliente: calcula o total dos produtos escolhidos pelo cliente.
     function obterTotalSelecionadoCliente() {
       let total = 0, qtdTotal = 0;
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
@@ -2640,6 +2760,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       return { total, qtdTotal };
     }
 
+    // FUNÇÃO atualizarParcelasAutomaticas: recalcula valores e datas das parcelas do pedido.
     function atualizarParcelasAutomaticas() {
       const { total } = obterTotalSelecionadoCliente();
       const tipoPag = document.getElementById("cliTipoPagamento").value;
@@ -2760,6 +2881,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+    // FUNÇÃO alterarQtdCard: altera a quantidade de um produto no catálogo do cliente.
     function alterarQtdCard(id, delta) {
       const inp = document.querySelector(`#catalogoClienteGrid input[type="number"][data-id="${id}"]`);
       if (!inp) return;
@@ -2768,13 +2890,16 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       salvarRascunhoCliente();
     }
 
+    // FUNÇÃO precisaEnderecoEntrega: verifica se a modalidade selecionada exige endereço.
     function precisaEnderecoEntrega(mod) { return mod === "Entrega via Uber" || mod === "Entrega pelos Parceiros da Doce"; }
+    // FUNÇÃO formatarRotuloModalidade: formata o nome da modalidade de recebimento.
     function formatarRotuloModalidade(mod) {
       if (mod === "Entrega pelos Parceiros da Doce") return `${EMOJI.parceiro} Entrega pelos Parceiros da Doce`;
       if (mod === "Entrega via Uber") return `${EMOJI.carro} Entrega via Uber`;
       return `${EMOJI.sacola} Retirada no Local`;
     }
 
+    // FUNÇÃO alternarEnderecoUber: mostra/oculta os campos de endereço conforme a entrega escolhida.
     function alternarEnderecoUber() {
       const mod = document.getElementById("cliModalidade").value;
       const box = document.getElementById("boxEnderecoUber");
@@ -2803,6 +2928,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       }
     }
 
+    // FUNÇÃO abrirAplicativoUber: abre o serviço/aplicativo Uber para a entrega.
     function abrirAplicativoUber(enderecoInformado) {
       const bruto = typeof enderecoInformado === "string" && enderecoInformado.trim()
         ? enderecoInformado.trim()
@@ -2816,6 +2942,7 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
 
       
 
+    // FUNÇÃO atualizarStatusNuvemPill: atualiza o indicador visual de conexão com a nuvem.
     function atualizarStatusNuvemPill(online, textoCustom = "") {
       const pillNuvem = document.getElementById("badgeNuvemSync");
       if (!pillNuvem) return;
@@ -2824,6 +2951,11 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
       pillNuvem.innerHTML = textoCustom || (online ? "&#9729;&#65039; Nuvem Ativa" : "&#9888;&#65039; Reconectando...");
     }
 
+
+    // 03.9 — ACESSO ADMINISTRATIVO E CATÁLOGO DO CLIENTE
+    // Funções desta seção: ativarInterfaceAdmin • desativarInterfaceAdmin • abrirModalLoginConfeiteira • fecharModalLoginConfeiteira • alternarModoAdmin • abrirAba • renderizarCatalogoCliente • recalcularEscolhaCliente • enviarPedidoCliente
+
+    // FUNÇÃO ativarInterfaceAdmin: libera a interface administrativa para a conta autorizada.
     function ativarInterfaceAdmin(emailLogado) {
       modoAdmin = true;
 document.body.classList.add("modo-confeiteira-ativo");
@@ -2853,6 +2985,7 @@ document.body.classList.add("modo-confeiteira-ativo");
       atualizarTudo();
     }
 
+    // FUNÇÃO desativarInterfaceAdmin: encerra o modo administrativo.
     function desativarInterfaceAdmin() {
       modoAdmin = false;
 document.body.classList.remove("modo-confeiteira-ativo");
@@ -2880,6 +3013,7 @@ document.body.classList.remove("modo-confeiteira-ativo");
       if (typeof window.observarMeusPedidosClienteFirestore === "function") window.observarMeusPedidosClienteFirestore();
     }
 
+    // FUNÇÃO abrirModalLoginConfeiteira: abre a janela de login da confeiteira.
     function abrirModalLoginConfeiteira() {
       const erroEl = document.getElementById("loginErroMsg");
       if (erroEl) { erroEl.style.display = "none"; erroEl.textContent = ""; }
@@ -2887,8 +3021,10 @@ document.body.classList.remove("modo-confeiteira-ativo");
       setTimeout(() => document.getElementById("loginEmailConfeiteira")?.focus(), 60);
     }
 
+    // FUNÇÃO fecharModalLoginConfeiteira: fecha a janela de login.
     function fecharModalLoginConfeiteira() { document.getElementById("loginConfeiteiraModal").classList.remove("ativo"); }
 
+    // FUNÇÃO alternarModoAdmin: alterna entre a tela do cliente e a área administrativa.
     function alternarModoAdmin() {
       if (modoAdmin) return desativarInterfaceAdmin();
       const userAtual = typeof window.obterUsuarioAutorizadoAtual === "function" ? window.obterUsuarioAutorizadoAtual() : null;
@@ -2896,6 +3032,7 @@ document.body.classList.remove("modo-confeiteira-ativo");
       abrirModalLoginConfeiteira();
     }
 
+    // FUNÇÃO abrirAba: altera a aba atualmente exibida.
     function abrirAba(id, btn) {
       document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll("#menuNav button").forEach(b => b.classList.remove("active"));
@@ -2904,6 +3041,7 @@ document.body.classList.remove("modo-confeiteira-ativo");
       btn?.classList.add("active");
     }
 
+// FUNÇÃO renderizarCatalogoCliente: monta a vitrine de produtos disponível ao cliente.
 function renderizarCatalogoCliente() {
   const baseLista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
     ? db.opcoesCardapio
@@ -2968,6 +3106,7 @@ function renderizarCatalogoCliente() {
 
   
 
+    // FUNÇÃO recalcularEscolhaCliente: recalcula itens, quantidades e total escolhidos pelo cliente.
     function recalcularEscolhaCliente() {
       const { total, qtdTotal } = obterTotalSelecionadoCliente();
       document.querySelectorAll('#catalogoClienteGrid input[type="number"]').forEach(inp => {
@@ -2979,6 +3118,7 @@ function renderizarCatalogoCliente() {
       atualizarParcelasAutomaticas();
     }
 
+    // FUNÇÃO enviarPedidoCliente: valida e envia uma encomenda feita pelo cliente.
     async function enviarPedidoCliente(e) {
       e.preventDefault();
       const chavePix = obterChavePixAtiva();
@@ -3165,11 +3305,17 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       boxRecibo.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
+
+    // 03.10 — RECIBOS, AGENDA E IMPORTAÇÃO DE PRODUTOS
+    // Funções desta seção: copiarTextoRecibo • baixarEventoCalendarioICS • bloquearDataAgenda • desbloquearDataAgenda • parsearListaProcessos • baixarCSV • baixarModeloPlanilhaProdutos • importarPlanilhaProdutosCSV
+
+    // FUNÇÃO copiarTextoRecibo: copia o texto do recibo.
     function copiarTextoRecibo() {
       if (!ultimoReciboTexto) return;
       navigator.clipboard?.writeText(ultimoReciboTexto).then(() => alert("Recibo copiado! Agora é só colar no WhatsApp."));
     }
 
+    // FUNÇÃO baixarEventoCalendarioICS: gera e baixa um evento de calendário no formato ICS.
     function baixarEventoCalendarioICS() {
       if (!ultimoDadosEvento?.data) return;
       const dt = new Date(ultimoDadosEvento.data);
@@ -3193,6 +3339,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
 
+    // FUNÇÃO bloquearDataAgenda: bloqueia uma data para novos agendamentos.
     function bloquearDataAgenda(e) {
       e.preventDefault();
       const d = document.getElementById("dataBloqueadaInput").value;
@@ -3200,17 +3347,20 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       document.getElementById("dataBloqueadaInput").value = "";
     }
 
+    // FUNÇÃO desbloquearDataAgenda: remove o bloqueio de uma data.
     function desbloquearDataAgenda(d) {
       db.datasBloqueadas = db.datasBloqueadas.filter(x => x !== d);
       compromissoEstadoERP();
     }
 
+    // FUNÇÃO parsearListaProcessos: interpreta as etapas/processos associados a um produto.
     function parsearListaProcessos(raw) {
       if (!raw) return ["Preparar pedido", "Embalar e conferir"];
       const partes = String(raw).split(/[|,;]/).map(p => p.trim()).filter(Boolean);
       return partes.length ? partes : ["Preparar pedido", "Embalar e conferir"];
     }
 
+    // FUNÇÃO baixarCSV: gera e baixa um arquivo CSV.
     function baixarCSV(nomeArquivo, linhas) {
       const csv = "\uFEFF" + linhas.join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -3220,6 +3370,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
 
+    // FUNÇÃO baixarModeloPlanilhaProdutos: gera um modelo de planilha para produtos.
     function baixarModeloPlanilhaProdutos() {
       baixarCSV("modelo-produtos-doce-gastronomia.csv", [
         "nome;desc;preco;processos",
@@ -3230,6 +3381,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
     let produtoEmEdicaoId = null;
     let produtosSelecionadosIds = new Set();
 
+    // FUNÇÃO importarPlanilhaProdutosCSV: importa produtos de um arquivo CSV.
     function importarPlanilhaProdutosCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3277,6 +3429,11 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       reader.readAsText(file, "UTF-8");
     }
 
+
+    // 03.11 — COLEÇÕES E GERENCIAMENTO DO CARDÁPIO
+    // Funções desta seção: adicionarColecaoAdmin • removerColecaoAdmin • selecionarColecaoCliente • alternarVisibilidadeColecao • renderizarGerenciadorColecoesAdmin • salvarCatalogoEAtualizar • adicionarOpcaoCardapio • iniciarEdicaoProdutoCardapio • cancelarEdicaoProdutoCardapio • editarProdutoCardapio • alternarAtivoProdutoCardapio • toggleSelecionarProduto • toggleSelecionarTodosProdutos • atualizarBarraSelecaoProdutos • excluirProdutosSelecionados • removerOpcaoCardapio
+
+// FUNÇÃO adicionarColecaoAdmin: cria uma coleção/categoria de produtos.
 function adicionarColecaoAdmin(e) {
   e.preventDefault();
   const inp = document.getElementById("novaColecaoInput");
@@ -3290,6 +3447,7 @@ function adicionarColecaoAdmin(e) {
   salvarCatalogoEAtualizar();
 }
 
+// FUNÇÃO removerColecaoAdmin: remove uma coleção/categoria.
 function removerColecaoAdmin(nome) {
   if (db.colecoes.length <= 1) return alert("Mantenha pelo menos 1 coleção cadastrada.");
   if (!confirm(`Remover a coleção "${nome}"? Os produtos dela irão para "${db.colecoes.find(c => c !== nome)}".`)) return;
@@ -3302,12 +3460,14 @@ function removerColecaoAdmin(nome) {
   salvarCatalogoEAtualizar();
 }
 
+// FUNÇÃO selecionarColecaoCliente: seleciona um filtro de coleção na vitrine.
 function selecionarColecaoCliente(nome) {
   colecaoAtivaCliente = nome;
   renderizarCatalogoCliente();
   recalcularEscolhaCliente();
 }
 
+// FUNÇÃO alternarVisibilidadeColecao: altera a visibilidade de uma coleção.
 function alternarVisibilidadeColecao(nome) {
   if (!Array.isArray(db.colecoesOcultas)) db.colecoesOcultas = [];
   if (db.colecoesOcultas.includes(nome)) {
@@ -3319,6 +3479,7 @@ function alternarVisibilidadeColecao(nome) {
   salvarCatalogoEAtualizar();
 }
 
+// FUNÇÃO renderizarGerenciadorColecoesAdmin: exibe o gerenciamento de coleções na administração.
 function renderizarGerenciadorColecoesAdmin() {
   const selectForm = document.getElementById("optColecao");
   if (selectForm) {
@@ -3344,11 +3505,13 @@ function renderizarGerenciadorColecoesAdmin() {
   });
 }
 
+// FUNÇÃO salvarCatalogoEAtualizar: salva o catálogo e atualiza as telas.
 function salvarCatalogoEAtualizar() {
   compromissoEstadoERP();
   if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
 }
 
+// FUNÇÃO adicionarOpcaoCardapio: cadastra um produto no cardápio.
 function adicionarOpcaoCardapio(e) {
   e.preventDefault();
   const dadosProduto = {
@@ -3379,6 +3542,7 @@ function adicionarOpcaoCardapio(e) {
   salvarCatalogoEAtualizar();
 }
 
+// FUNÇÃO iniciarEdicaoProdutoCardapio: carrega um produto para edição.
 function iniciarEdicaoProdutoCardapio(id) {
   const prod = db.opcoesCardapio.find(x => String(x.id) === String(id));
   if (!prod) return;
@@ -3402,6 +3566,7 @@ function iniciarEdicaoProdutoCardapio(id) {
 
   document.getElementById("formProdutoCardapio")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+    // FUNÇÃO cancelarEdicaoProdutoCardapio: cancela a edição de um produto.
     function cancelarEdicaoProdutoCardapio() {
       produtoEmEdicaoId = null;
       document.getElementById("formProdutoCardapio")?.reset();
@@ -3412,6 +3577,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       if (btnCancel) btnCancel.style.display = "none";
     }
 
+    // FUNÇÃO editarProdutoCardapio: salva alterações de um produto.
     function editarProdutoCardapio(id, campo, valor) {
       const prod = db.opcoesCardapio.find(x => x.id === id);
       if (!prod) return;
@@ -3423,6 +3589,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       salvarCatalogoEAtualizar();
     }
 
+    // FUNÇÃO alternarAtivoProdutoCardapio: ativa ou pausa um produto no cardápio.
     function alternarAtivoProdutoCardapio(id) {
       const prod = db.opcoesCardapio.find(x => x.id === id);
       if (!prod) return;
@@ -3430,6 +3597,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       salvarCatalogoEAtualizar();
     }
 
+    // FUNÇÃO toggleSelecionarProduto: marca/desmarca um produto na lista administrativa.
     function toggleSelecionarProduto(id, checked) {
       const key = String(id);
       if (checked) produtosSelecionadosIds.add(key);
@@ -3437,6 +3605,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       atualizarBarraSelecaoProdutos();
     }
 
+    // FUNÇÃO toggleSelecionarTodosProdutos: marca/desmarca todos os produtos.
     function toggleSelecionarTodosProdutos(checked) {
       produtosSelecionadosIds.clear();
       if (checked) {
@@ -3448,6 +3617,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       atualizarBarraSelecaoProdutos();
     }
 
+    // FUNÇÃO atualizarBarraSelecaoProdutos: atualiza a barra de ações dos produtos selecionados.
     function atualizarBarraSelecaoProdutos() {
       const idsValidos = new Set(db.opcoesCardapio.map(op => String(op.id)));
       Array.from(produtosSelecionadosIds).forEach(k => {
@@ -3466,6 +3636,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       }
     }
 
+    // FUNÇÃO excluirProdutosSelecionados: exclui os produtos selecionados.
     function excluirProdutosSelecionados() {
       const qtd = produtosSelecionadosIds.size;
       if (qtd === 0) return;
@@ -3479,6 +3650,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       salvarCatalogoEAtualizar();
     }
 
+    // FUNÇÃO removerOpcaoCardapio: remove um produto/opção do cardápio.
     function removerOpcaoCardapio(id) {
       if (!confirm("Remover este produto definitivamente do cardápio?")) return;
       if (produtoEmEdicaoId !== null && String(produtoEmEdicaoId) === String(id)) {
@@ -3488,6 +3660,11 @@ function iniciarEdicaoProdutoCardapio(id) {
       db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
       salvarCatalogoEAtualizar();
     }
+
+    // 03.12 — GESTÃO DE PEDIDOS E ENCOMENDAS
+    // Funções desta seção: confirmarPedidoPelaConfeiteira • recusarPedidoPelaConfeiteira • alternarParcelasAdmin • renderizarCatalogoAdmin • alterarQtdCardAdmin • recalcularEscolhaAdmin • editarEncomendaAdmin • cancelarEdicaoEncomendaAdmin • limparFormularioEncomendaAdmin • salvarEncomenda
+
+    // FUNÇÃO confirmarPedidoPelaConfeiteira: confirma uma encomenda pela administração.
     function confirmarPedidoPelaConfeiteira(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc) return;
@@ -3504,6 +3681,7 @@ function iniciarEdicaoProdutoCardapio(id) {
       if (foneCliente) window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${encodeURIComponent(montarMensagemConfirmacaoParaCliente(enc))}`, "_blank", "noopener");
     }
 
+    // FUNÇÃO recusarPedidoPelaConfeiteira: registra a recusa de uma encomenda.
     function recusarPedidoPelaConfeiteira(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc || !confirm(`Deseja recusar a encomenda de "${enc.cliente}" e abrir o WhatsApp para avisar?`)) return;
@@ -3519,12 +3697,14 @@ function iniciarEdicaoProdutoCardapio(id) {
 
 let encomendaAdminEmEdicaoId = null;
 
+    // FUNÇÃO alternarParcelasAdmin: alterna a configuração/exibição de parcelas na administração.
     function alternarParcelasAdmin() {
       const meio = document.getElementById("encMeioPagamento")?.value || "pix";
       const grupo = document.getElementById("grupoEncParcelasCartao");
       if (grupo) grupo.style.display = meio === "cartao_nubank" ? "flex" : "none";
     }
 
+    // FUNÇÃO renderizarCatalogoAdmin: exibe o catálogo para seleção administrativa.
     function renderizarCatalogoAdmin() {
       const lista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
         ? db.opcoesCardapio.filter(op => op.ativo !== false)
@@ -3555,12 +3735,14 @@ let encomendaAdminEmEdicaoId = null;
       );
     }
 
+    // FUNÇÃO alterarQtdCardAdmin: altera a quantidade de um produto no formulário administrativo.
     function alterarQtdCardAdmin(id, delta) {
       const inp = document.querySelector(`#catalogoAdminGrid input[type="number"][data-id="${id}"]`);
       if (!inp) return;
       inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + delta);
       recalcularEscolhaAdmin();
     }
+// FUNÇÃO recalcularEscolhaAdmin: recalcula os itens e o total escolhidos na administração.
 function recalcularEscolhaAdmin() {
       let totalCatalogo = 0;
       const itens = [];
@@ -3598,6 +3780,7 @@ function recalcularEscolhaAdmin() {
       }
     }
 
+    // FUNÇÃO editarEncomendaAdmin: carrega uma encomenda para edição administrativa.
     function editarEncomendaAdmin(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc) return;
@@ -3630,6 +3813,7 @@ function recalcularEscolhaAdmin() {
       document.getElementById("formEncomendaAdmin")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // FUNÇÃO cancelarEdicaoEncomendaAdmin: cancela a edição de uma encomenda.
     function cancelarEdicaoEncomendaAdmin() {
       encomendaAdminEmEdicaoId = null;
       document.getElementById("bannerEdicaoAdmin")?.classList.remove("ativo");
@@ -3638,6 +3822,7 @@ function recalcularEscolhaAdmin() {
       limparFormularioEncomendaAdmin();
     }
 
+    // FUNÇÃO limparFormularioEncomendaAdmin: limpa o formulário administrativo de encomenda.
     function limparFormularioEncomendaAdmin() {
       document.getElementById("formEncomendaAdmin")?.reset();
       document.querySelectorAll('#catalogoAdminGrid input[type="number"]').forEach(inp => {
@@ -3650,6 +3835,7 @@ function recalcularEscolhaAdmin() {
       atualizarIndicadorHorarioForaPadrao();
     }
 
+// FUNÇÃO salvarEncomenda: salva uma encomenda cadastrada pela confeiteira.
 function salvarEncomenda(e) {
       e.preventDefault();
       const data = document.getElementById("encData").value;
@@ -3758,6 +3944,11 @@ if (encomendaAdminEmEdicaoId) {
       alert("Encomenda confirmada, salva na nuvem e enviada para produção!");
     }
 
+
+    // 03.13 — PAGAMENTOS, ENTREGA E EXPORTAÇÃO DE PEDIDOS
+    // Funções desta seção: atualizarLinkNubankEncomenda • confirmarSinal50 • atualizarObsInterna • alternarChecklist • concluirEntrega • excluirEncomenda • exportarPlanilhaPedidosCSV
+
+    // FUNÇÃO atualizarLinkNubankEncomenda: atualiza o link de pagamento por cartão da encomenda.
     function atualizarLinkNubankEncomenda(id, valor) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -3765,6 +3956,7 @@ if (encomendaAdminEmEdicaoId) {
       compromissoEstadoERP({ syncEncomenda: enc });
     }
 
+    // FUNÇÃO confirmarSinal50: registra a confirmação do sinal de 50%.
     function confirmarSinal50(id) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -3781,11 +3973,13 @@ if (encomendaAdminEmEdicaoId) {
       compromissoEstadoERP({ syncEncomenda: enc, syncTarefasProd: tarefasLiberadas });
     }
 
+    // FUNÇÃO atualizarObsInterna: atualiza a observação interna da encomenda.
     function atualizarObsInterna(id, valor) {
       const enc = db.encomendas.find(x => x.id === id);
       if (enc) { enc.obsInterna = valor; compromissoEstadoERP({ syncEncomenda: enc }); }
     }
 
+    // FUNÇÃO alternarChecklist: marca/desmarca uma etapa de checklist.
     function alternarChecklist(id, idx) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -3794,6 +3988,7 @@ if (encomendaAdminEmEdicaoId) {
       compromissoEstadoERP({ syncEncomenda: enc });
     }
 
+    // FUNÇÃO concluirEntrega: registra a conclusão da entrega.
     function concluirEntrega(id) {
       const enc = db.encomendas.find(x => x.id === id);
       if (!enc) return;
@@ -3803,6 +3998,7 @@ if (encomendaAdminEmEdicaoId) {
       compromissoEstadoERP({ syncEncomenda: enc });
     }
 
+    // FUNÇÃO excluirEncomenda: remove uma encomenda da base.
     function excluirEncomenda(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       const tarefasVinculadas = db.producao.filter(p => String(p.encomendaId) === String(id));
@@ -3816,6 +4012,7 @@ if (encomendaAdminEmEdicaoId) {
       compromissoEstadoERP({ removerEncomendaId: id, removerProdIds: tarefasVinculadas.map(t => t.id) });
     }
 
+    // FUNÇÃO exportarPlanilhaPedidosCSV: exporta os pedidos para CSV.
     function exportarPlanilhaPedidosCSV() {
       const cabecalho = ["Cliente", "WhatsApp", "Modalidade", "Endereco_Uber", "Pedido", "Meio_Pagamento", "Parcelas_Cartao", "Link_Pagamento", "Data_Hora_Entrega", "Data_2a_Parcela_Entrega", "Valor_Total", "1a_Parcela_Pago", "2a_Parcela_Restante", "Observacao_Interna", "Status_Pedido"];
       const linhas = db.encomendas.map(e => {
@@ -3832,6 +4029,11 @@ if (encomendaAdminEmEdicaoId) {
       baixarCSV(`planilha-pedidos-doce-gastronomia-${hojeISO()}.csv`, [cabecalho.join(";"), ...linhas]);
     }
 
+
+    // 03.14 — PRODUÇÃO, ESTOQUE E COMPRAS
+    // Funções desta seção: avaliarImpactoEstoqueReceita • atualizarPreviaEstoqueProducao • adicionarTarefaProducao • aplicarBaixaEstoqueReceita • moverProducao • excluirProducao • gerarComprasDoEstoque • adicionarItemCompra • toggleCompra • limparComprados • salvarInsumo • alterarEstoque • excluirInsumo
+
+// FUNÇÃO avaliarImpactoEstoqueReceita: calcula o consumo previsto de insumos de uma receita no estoque.
 function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
       const rec = db.receitas.find(r => r.id === Number(receitaId));
       const mult = Math.max(0.1, Number(multiplicador) || 1);
@@ -3853,6 +4055,7 @@ function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
       return { receita: rec, itens };
     }
 
+    // FUNÇÃO atualizarPreviaEstoqueProducao: exibe a previsão de impacto da produção sobre o estoque.
     function atualizarPreviaEstoqueProducao() {
       const box = document.getElementById("previaEstoqueProducao");
       const recId = document.getElementById("prodReceitaId")?.value || "";
@@ -3894,6 +4097,7 @@ function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
       `;
     }
 
+    // FUNÇÃO adicionarTarefaProducao: cadastra uma tarefa/lote na fila de produção.
     function adicionarTarefaProducao(e) {
       e.preventDefault();
       const recIdRaw = document.getElementById("prodReceitaId").value;
@@ -3927,6 +4131,7 @@ function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
       compromissoEstadoERP({ syncTarefasProd: [novaTarefa] });
     }
 
+    // FUNÇÃO aplicarBaixaEstoqueReceita: desconta do estoque os insumos consumidos por uma receita.
     function aplicarBaixaEstoqueReceita(receitaId, multiplicador = 1) {
       const { itens } = avaliarImpactoEstoqueReceita(receitaId, multiplicador);
       itens.forEach(it => {
@@ -3936,6 +4141,7 @@ function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
       });
     }
 
+    // FUNÇÃO moverProducao: move uma tarefa entre etapas da produção e atualiza o pedido relacionado.
     function moverProducao(id, novaEtapa) {
       const item = db.producao.find(x => x.id === id);
       if (!item) return;
@@ -3964,6 +4170,7 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       compromissoEstadoERP({ syncEncomenda: encAtualizado, syncTarefasProd: tarefasAtualizadas });
     }
 
+    // FUNÇÃO excluirProducao: remove uma tarefa da fila de produção.
     function excluirProducao(id) {
       if (!confirm("Remover esta tarefa da fila de produção?")) return;
       db.producao = db.producao.filter(x => x.id !== id);
@@ -3971,6 +4178,7 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       if (typeof window.removerTarefaProducaoFirestore === "function") window.removerTarefaProducaoFirestore(id);
     }
 
+    // FUNÇÃO gerarComprasDoEstoque: gera itens de compra a partir de insumos abaixo do mínimo.
     function gerarComprasDoEstoque() {
       let adicionados = 0;
       db.insumos.forEach(ins => {
@@ -3984,15 +4192,19 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       alert(adicionados > 0 ? `${adicionados} item(ns) em falta adicionados à lista!` : "Nenhum item novo abaixo do estoque mínimo.");
     }
 
+    // FUNÇÃO adicionarItemCompra: adiciona manualmente um item à lista de compras.
     function adicionarItemCompra(e) {
       e.preventDefault();
       db.compras.push({ id: Date.now(), nome: document.getElementById("compNome").value, qtd: document.getElementById("compQtd").value, valor: lerMoedaInput("compValor"), comprado: false });
       e.target.reset(); definirMoedaInput("compValor", 0); compromissoEstadoERP();
     }
 
+    // FUNÇÃO toggleCompra: marca/desmarca um item como comprado.
     function toggleCompra(id) { const item = db.compras.find(x => x.id === id); if (item) { item.comprado = !item.comprado; compromissoEstadoERP(); } }
+    // FUNÇÃO limparComprados: remove da lista os itens já comprados.
     function limparComprados() { db.compras = db.compras.filter(x => !x.comprado); compromissoEstadoERP(); }
 
+    // FUNÇÃO salvarInsumo: cadastra um insumo com dados de custo e estoque.
     function salvarInsumo(e) {
       e.preventDefault();
       db.insumos.push({
@@ -4003,15 +4215,22 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       e.target.reset(); definirMoedaInput("insPreco", 0); compromissoEstadoERP();
     }
 
+    // FUNÇÃO alterarEstoque: ajusta a quantidade de um insumo no estoque.
     function alterarEstoque(id, delta) {
       const ins = db.insumos.find(x => x.id === id);
       if (ins) { ins.atual = Math.max(0, Number((ins.atual + delta).toFixed(2))); compromissoEstadoERP(); }
     }
 
+    // FUNÇÃO excluirInsumo: remove um insumo cadastrado.
     function excluirInsumo(id) {
       if (confirm("Remover este insumo?")) { db.insumos = db.insumos.filter(x => x.id !== id); compromissoEstadoERP(); }
     }
 
+
+    // 03.15 — FICHAS TÉCNICAS, CUSTOS E FINANCEIRO
+    // Funções desta seção: adicionarIngredienteReceita • removerIngTemp • renderizarIngredientesTemp • calcularReceita • salvarFichaTecnica • excluirReceita • salvarLancamento • excluirLancamento
+
+    // FUNÇÃO adicionarIngredienteReceita: adiciona um insumo à receita em edição.
     function adicionarIngredienteReceita() {
       const ins = db.insumos.find(x => x.id === Number(document.getElementById("recSelectInsumo").value));
       const qtd = parseFloat(document.getElementById("recQtdUsada").value);
@@ -4021,13 +4240,16 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       renderizarIngredientesTemp(); calcularReceita();
     }
 
+    // FUNÇÃO removerIngTemp: remove um ingrediente da receita em edição.
     function removerIngTemp(idx) { ingredientesTemp.splice(idx, 1); renderizarIngredientesTemp(); calcularReceita(); }
 
+    // FUNÇÃO renderizarIngredientesTemp: exibe os ingredientes da receita em edição.
     function renderizarIngredientesTemp() {
       renderizarListaHTML("tabelaIngReceita", ingredientesTemp, (item, i) => `
         <tr><td>${item.nome}</td><td>${item.qtd}${item.unidade}</td><td>${formatarMoeda(item.custo)}</td><td><button type="button" class="btn btn-sm btn-danger" onclick="removerIngTemp(${i})">✕</button></td></tr>`);
     }
 
+    // FUNÇÃO calcularReceita: calcula custos e preço sugerido da receita.
     function calcularReceita() {
       const custoIng = ingredientesTemp.reduce((acc, item) => acc + item.custo, 0);
       const fixosPct = parseFloat(document.getElementById("recCustosFixos").value) || 0;
@@ -4042,6 +4264,7 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       return { custoTotal, precoSugerido, rendimento };
     }
 
+    // FUNÇÃO salvarFichaTecnica: salva a ficha técnica da receita.
     function salvarFichaTecnica() {
       const nome = document.getElementById("recNome").value.trim();
       if (!nome || !ingredientesTemp.length) return alert("Informe o nome da receita e adicione ingredientes.");
@@ -4053,22 +4276,30 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       alert("Receita salva e sincronizada na nuvem!");
     }
 
+    // FUNÇÃO excluirReceita: remove uma ficha técnica.
     function excluirReceita(id) {
       if (!confirm("Remover esta receita salva?")) return;
       db.receitas = db.receitas.filter(x => x.id !== id); compromissoEstadoERP();
     }
 
+    // FUNÇÃO salvarLancamento: registra uma movimentação financeira.
     function salvarLancamento(e) {
       e.preventDefault();
       db.financeiro.push({ id: Date.now(), tipo: document.getElementById("finTipo").value, desc: document.getElementById("finDesc").value, valor: lerMoedaInput("finValor"), data: document.getElementById("finData").value });
       e.target.reset(); definirMoedaInput("finValor", 0); document.getElementById("finData").value = hojeISO(); compromissoEstadoERP();
     }
 
+    // FUNÇÃO excluirLancamento: remove uma movimentação financeira.
     function excluirLancamento(id) {
       if (!confirm("Remover este lançamento financeiro?")) return;
       db.financeiro = db.financeiro.filter(x => x.id !== id); compromissoEstadoERP();
     }
 
+
+    // 03.16 — ATUALIZAÇÃO GERAL DA INTERFACE
+    // Funções desta seção: atualizarTudo • renderCardProd
+
+    // FUNÇÃO atualizarTudo: atualiza os painéis, listas, indicadores e informações da aplicação.
     function atualizarTudo() {
       const rascunhoAtual = localStorage.getItem(CHAVE_RASCUNHO_CLIENTE);
       const chavePix = obterChavePixAtiva();
@@ -4250,6 +4481,7 @@ renderizarGerenciadorColecoesAdmin();
       document.getElementById("countFazendo").innerText = colunas.fazendo.length;
       document.getElementById("countPronto").innerText = colunas.pronto.length;
 
+     // FUNÇÃO renderCardProd: gera o cartão visual de uma tarefa de produção.
      const renderCardProd = (p, cls, botoes) => `
         <div class="prod-item ${cls}">
           ${p.aguardandoConfirmacao ? `<span class="badge badge-aguardando" style="margin-bottom:6px;">${EMOJI.ampulheta} Aguardando Confirmação</span>` : ""}
@@ -4304,12 +4536,18 @@ renderizarGerenciadorColecoesAdmin();
         </tr>`);
     }
 
+
+    // 03.17 — BACKUP E RESTAURAÇÃO
+    // Funções desta seção: exportarDados • importarDados
+
+    // FUNÇÃO exportarDados: exporta os dados para backup.
     function exportarDados() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
       a.download = `backup-doce-gastronomia-${hojeISO()}.json`; a.click();
     }
 
+    // FUNÇÃO importarDados: restaura dados a partir de um arquivo de backup.
     function importarDados(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -4337,6 +4575,9 @@ renderizarGerenciadorColecoesAdmin();
     atualizarTudo();
   </script>
 
+  <!-- ============================================================
+       04 — FIREBASE: autenticação, Firestore e sincronização em tempo real
+       ============================================================ -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -4379,8 +4620,14 @@ measurementId: "G-E24Q73C2LW"
       const colEncomendas = collection(firestore, "doce_encomendas");
       const colProducao = collection(firestore, "doce_producao");
 
+
+    // 04.1 — FUNÇÕES DE INTEGRAÇÃO COM FIRESTORE
+    // Funções desta seção: obterUsuarioAutorizadoAtual • sincronizarCatalogoFirestore • sincronizarTudoERPFirestore • sincronizarEncomendaFirestore • removerEncomendaFirestore • sincronizarTarefasProducaoFirestore • removerTarefaProducaoFirestore • removerTarefasProducaoPorEncomendaFirestore
+
+      // FUNÇÃO obterUsuarioAutorizadoAtual: retorna a conta administrativa autenticada.
       window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
 
+    // FUNÇÃO sincronizarCatalogoFirestore: sincroniza o catálogo com o Firestore.
     window.sincronizarCatalogoFirestore = async (listaOpcoes) => {
         const user = usuarioAutorizadoAtual || auth?.currentUser;
         if (!user) return;
@@ -4405,6 +4652,7 @@ exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
         }
       };
 
+ // FUNÇÃO sincronizarTudoERPFirestore: sincroniza os dados gerais do ERP com o Firestore.
  window.sincronizarTudoERPFirestore = async () => {
         if (!usuarioAutorizadoAtual) return;
         try {
@@ -4432,6 +4680,7 @@ exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
         }
       };
 
+      // FUNÇÃO sincronizarEncomendaFirestore: envia/atualiza uma encomenda no Firestore.
       window.sincronizarEncomendaFirestore = async (enc) => {
         if (!enc || !enc.id) return;
         try {
@@ -4443,11 +4692,13 @@ exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
         }
       };
 
+      // FUNÇÃO removerEncomendaFirestore: remove uma encomenda do Firestore.
       window.removerEncomendaFirestore = async (id) => {
         if (!usuarioAutorizadoAtual || id === null || id === undefined) return;
         try { await deleteDoc(doc(colEncomendas, String(id))); } catch (err) { console.error("Erro ao excluir encomenda:", err); }
       };
 
+      // FUNÇÃO sincronizarTarefasProducaoFirestore: sincroniza tarefas de produção com o Firestore.
       window.sincronizarTarefasProducaoFirestore = async (listaTarefas) => {
         if (!Array.isArray(listaTarefas) || !listaTarefas.length) return;
         try {
@@ -4457,11 +4708,13 @@ exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
         }
       };
 
+      // FUNÇÃO removerTarefaProducaoFirestore: remove uma tarefa de produção do Firestore.
       window.removerTarefaProducaoFirestore = async (id) => {
         if (!usuarioAutorizadoAtual) return;
         try { await deleteDoc(doc(colProducao, String(id))); } catch (err) { console.error("Erro ao excluir tarefa:", err); }
       };
 
+      // FUNÇÃO removerTarefasProducaoPorEncomendaFirestore: remove tarefas vinculadas a uma encomenda no Firestore.
       window.removerTarefasProducaoPorEncomendaFirestore = async (encomendaId, idsConhecidos = []) => {
         try {
           const idsParaExcluir = new Set((idsConhecidos || []).map(String));
@@ -4477,13 +4730,20 @@ exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
         }
       };
 
+
+    // 04.2 — LISTENERS, CONSULTAS E SINCRONIZAÇÃO EM TEMPO REAL
+    // Funções desta seção: limparListenersCliente • buscarPedidosPorTelefoneFirestore • observarMeusPedidosClienteFirestore • iniciarListenersAdminNuvem • reiniciarListenersNuvemSeNecessario • forcarSincronizacaoManualNuvem
+
+      // FUNÇÃO limparListenersCliente: encerra os observadores em tempo real da tela do cliente.
       function limparListenersCliente() {
         unsubsMeusPedidosCliente.forEach(fn => { try { fn(); } catch (_) {} });
         unsubsMeusPedidosCliente = [];
       }
 
+    // FUNÇÃO buscarPedidosPorTelefoneFirestore: busca pedidos no Firestore pelo telefone do cliente.
     window.buscarPedidosPorTelefoneFirestore = async () => {};
 
+   // FUNÇÃO observarMeusPedidosClienteFirestore: observa/atualiza os pedidos do cliente em tempo real.
    window.observarMeusPedidosClienteFirestore = () => {
   limparListenersCliente();
   if (modoAdmin) return;
@@ -4541,6 +4801,7 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         if (mudou) compromissoEstadoERP({ pularSyncNuvem: true });
       }, (err) => console.error("Erro snapshot catálogo:", err));
 
+      // FUNÇÃO iniciarListenersAdminNuvem: inicia os observadores em tempo real da área administrativa.
       function iniciarListenersAdminNuvem() {
         if (!usuarioAutorizadoAtual) return;
         limparListenersCliente();
@@ -4602,11 +4863,13 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         }, (err) => console.error("Erro snapshot produção:", err));
       }
 
+      // FUNÇÃO reiniciarListenersNuvemSeNecessario: reinicia a observação/sincronização com a nuvem quando necessário.
       window.reiniciarListenersNuvemSeNecessario = () => {
         if (usuarioAutorizadoAtual && modoAdmin) iniciarListenersAdminNuvem();
       };
 
 
+// FUNÇÃO forcarSincronizacaoManualNuvem: força a sincronização manual com a nuvem.
 window.forcarSincronizacaoManualNuvem = async () => {
         if (!usuarioAutorizadoAtual) return;
         atualizarStatusNuvemPill(true, "&#128260; Atualizando...");
@@ -4647,6 +4910,11 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         }
       };
 
+
+    // 04.3 — LOGIN, LOGOUT E CONTROLE DE SESSÃO
+    // Funções desta seção: autenticarConfeiteiraFirebase • sairContaConfeiteira • obterUsuarioAutorizadoAtual • autenticarConfeiteiraFirebase • sairContaConfeiteira • forcarSincronizacaoManualNuvem • observarMeusPedidosClienteFirestore
+
+      // FUNÇÃO autenticarConfeiteiraFirebase: autentica a confeiteira no Firebase.
       window.autenticarConfeiteiraFirebase = async (e) => {
         e.preventDefault();
         const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
@@ -4672,6 +4940,7 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         }
       };
 
+      // FUNÇÃO sairContaConfeiteira: encerra a sessão da confeiteira.
       window.sairContaConfeiteira = async () => {
         try { await signOut(auth); } catch (_) {}
         desativarInterfaceAdmin();
@@ -4689,7 +4958,9 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         }
       });
     } else {
+      // FUNÇÃO obterUsuarioAutorizadoAtual: retorna a conta administrativa autenticada.
       window.obterUsuarioAutorizadoAtual = () => (modoAdmin ? { email: EMAILS_CONFEITEIRA_AUTORIZADOS[0] } : null);
+      // FUNÇÃO autenticarConfeiteiraFirebase: autentica a confeiteira no Firebase.
       window.autenticarConfeiteiraFirebase = (e) => {
         e.preventDefault();
         const email = document.getElementById("loginEmailConfeiteira").value.trim().toLowerCase();
@@ -4701,8 +4972,11 @@ if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGu
         }
         ativarInterfaceAdmin(email);
       };
+      // FUNÇÃO sairContaConfeiteira: encerra a sessão da confeiteira.
       window.sairContaConfeiteira = () => desativarInterfaceAdmin();
+      // FUNÇÃO forcarSincronizacaoManualNuvem: força a sincronização manual com a nuvem.
       window.forcarSincronizacaoManualNuvem = () => atualizarTudo();
+      // FUNÇÃO observarMeusPedidosClienteFirestore: observa/atualiza os pedidos do cliente em tempo real.
       window.observarMeusPedidosClienteFirestore = () => {
         const ultimoId = localStorage.getItem(CHAVE_ULTIMO_PEDIDO_CLIENTE);
         if (ultimoId && meusPedidosClienteMap.has(String(ultimoId))) {
