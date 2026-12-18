@@ -601,37 +601,45 @@
           </div>
         </div>
 
-        <label style="display:block; margin-bottom:8px;">2. Personalização guiada (Massa, Recheio e Cobertura):</label>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Massa</label>
-            <select id="cliMassa" onchange="salvarRascunhoCliente()">
-              <option value="Baunilha / Branca">Baunilha / Branca</option>
-              <option value="Chocolate 50%">Chocolate 50%</option>
-              <option value="Red Velvet">Red Velvet</option>
-              <option value="Não se aplica">Não se aplica</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Recheio</label>
-            <select id="cliRecheio" onchange="salvarRascunhoCliente()">
-              <option value="Leite Ninho">Leite Ninho</option>
-              <option value="Brigadeiro Gourmet">Brigadeiro Gourmet</option>
-              <option value="Ninho com Morango">Ninho com Morango</option>
-              <option value="Doce de Leite / Ameixa">Doce de Leite / Ameixa</option>
-              <option value="Não se aplica">Não se aplica</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Cobertura / Finalização</label>
-            <select id="cliCobertura" onchange="salvarRascunhoCliente()">
-              <option value="Chantininho Estabilizado">Chantininho Estabilizado</option>
-              <option value="Ganache de Chocolate">Ganache de Chocolate</option>
-              <option value="Calda / Confeitos">Calda / Confeitos</option>
-              <option value="Padrão da Receita">Padrão da Receita</option>
-            </select>
-          </div>
-        </div>
+       <div id="wrapperPersonalizacaoCliente" style="margin-bottom:14px;">
+  <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer;">
+    <input type="checkbox" id="chkPersonalizarBolo" onchange="alternarPersonalizacaoCliente()" style="width:18px; height:18px; accent-color:var(--rosa-escuro);" />
+    <strong>2. Personalizar massa, recheio e cobertura (opcional — ideal para bolos)</strong>
+  </label>
+
+  <div id="boxPersonalizacaoGuiada" style="display:none;">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Massa</label>
+        <select id="cliMassa" onchange="salvarRascunhoCliente()">
+          <option value="Baunilha / Branca">Baunilha / Branca</option>
+          <option value="Chocolate 50%">Chocolate 50%</option>
+          <option value="Red Velvet">Red Velvet</option>
+          <option value="Não se aplica">Não se aplica</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Recheio</label>
+        <select id="cliRecheio" onchange="salvarRascunhoCliente()">
+          <option value="Leite Ninho">Leite Ninho</option>
+          <option value="Brigadeiro Gourmet">Brigadeiro Gourmet</option>
+          <option value="Ninho com Morango">Ninho com Morango</option>
+          <option value="Doce de Leite / Ameixa">Doce de Leite / Ameixa</option>
+          <option value="Não se aplica">Não se aplica</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cobertura / Finalização</label>
+        <select id="cliCobertura" onchange="salvarRascunhoCliente()">
+          <option value="Chantininho Estabilizado">Chantininho Estabilizado</option>
+          <option value="Ganache de Chocolate">Ganache de Chocolate</option>
+          <option value="Calda / Confeitos">Calda / Confeitos</option>
+          <option value="Padrão da Receita">Padrão da Receita</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
 
         <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
         <div class="form-grid">
@@ -655,11 +663,10 @@
             <label for="cliDataEntrega">Data e Hora Desejada *</label>
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
-          <div class="form-group">
-            <label>Observações Extras</label>
-            <input type="text" id="cliObs" placeholder="Ex: Sem confeitos / Mensagem na placa" />
-          </div>
-        </div>
+         <div class="form-group campo-obs-largo">
+  <label>Sabores e Observações Extras</label>
+  <textarea id="cliObs" rows="3" style="resize:vertical; min-height:72px;" placeholder="Ex: 50 brigadeiros tradicionais + 50 beijinhos / Sem confeitos / Frase na placa do bolo"></textarea>
+</div>
 
         <div id="boxRetiradaLocal" class="retirada-local-box">
           <div>
@@ -950,13 +957,22 @@
             </table>
           </div>
 
-          <div class="controle-banner-produtos">
+        <div class="controle-banner-produtos">
             <label class="switch-linha-admin" for="adminToggleBannerNovidade">
               <div>
                 <strong style="display:block; color:var(--marrom); font-size:0.9rem;">&#10024; Exibir banner de novidades no topo do cardápio</strong>
                 <small style="color:var(--marrom-claro); font-size:0.78rem;">Ativa ou oculta o aviso de lançamento no topo do cardápio para todos os clientes.</small>
               </div>
               <input type="checkbox" id="adminToggleBannerNovidade" checked onchange="alternarBannerNovidadeAdmin(this.checked)" />
+            </label>
+          </div>
+          <div class="controle-banner-produtos" style="margin-top:10px; padding-top:10px;">
+            <label class="switch-linha-admin" for="adminTogglePersonalizacao">
+              <div>
+                <strong style="display:block; color:var(--marrom); font-size:0.9rem;">&#127874; Exibir opção de personalização (massa, recheio e cobertura)</strong>
+                <small style="color:var(--marrom-claro); font-size:0.78rem;">Quando ativado, a cliente vê a caixinha opcional para personalizar bolos. Desligado, ela fica oculta no cardápio.</small>
+              </div>
+              <input type="checkbox" id="adminTogglePersonalizacao" checked onchange="alternarPersonalizacaoAdmin(this.checked)" />
             </label>
           </div>
         </div>
@@ -975,12 +991,12 @@
           </div>
 
           <form id="formEncomendaAdmin" onsubmit="salvarEncomenda(event)">
-            <label style="display:block; margin-bottom:8px;">1. Selecionar do Catálogo (opcional — preenche descrição e total):</label>
+            <label style="display:block; margin-bottom:8px;">1. Selecionar do Catálogo:</label>
             <div class="catalogo-grid" id="catalogoAdminGrid"></div>
 
             <label style="display:block; margin-bottom:8px;">2. Dados do Cliente, Entrega e Pagamento:</label>
             <div class="form-grid">
-              <div class="form-group"><label>Cliente</label><input type="text" id="encCliente" required placeholder="Nome do cliente" /></div>
+              <div class="form-group"><label>Nome</label><input type="text" id="encCliente" required placeholder="Nome do cliente" /></div>
               <div class="form-group"><label>WhatsApp / Contato</label><input type="text" id="encContato" placeholder="81999998888" /></div>
               <div class="form-group">
                 <label>Modalidade</label>
@@ -1029,15 +1045,11 @@
             </div>
           </form>
         </div>
-        <div class="card">
+       <div id="cardPedidosEfetuadosAdmin" class="card">
           <h2 class="section-title">
             <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
             <button class="btn btn-marrom btn-sm" onclick="exportarPlanilhaPedidosCSV()">&#128202; Exportar Planilha Pedidos (.CSV)</button>
           </h2>
-
-<div id="cardPedidosEfetuadosAdmin" class="card">
-  <h2 class="section-title">
-    <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1410,6 +1422,7 @@ db.opcoesCardapio = db.opcoesCardapio.map(op => ({
   maisPedida: Boolean(op.maisPedida)
 }));
     if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
+if (typeof db.exibirPersonalizacaoGuiada !== "boolean") db.exibirPersonalizacaoGuiada = true;
     if (!db.configNubank || typeof db.configNubank !== "object") {
       db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
     }
@@ -1506,6 +1519,30 @@ function obterChavePixAtiva() {
       atualizarExibicaoBannerNovidade();
       compromissoEstadoERP();
     }
+function alternarPersonalizacaoCliente() {
+  const chk = document.getElementById("chkPersonalizarBolo");
+  const box = document.getElementById("boxPersonalizacaoGuiada");
+  if (box) box.style.display = chk?.checked ? "block" : "none";
+}
+
+function atualizarExibicaoPersonalizacao() {
+  const ativo = db.exibirPersonalizacaoGuiada !== false;
+  const wrapper = document.getElementById("wrapperPersonalizacaoCliente");
+  if (wrapper) wrapper.style.display = ativo ? "block" : "none";
+  const toggleAdmin = document.getElementById("adminTogglePersonalizacao");
+  if (toggleAdmin) toggleAdmin.checked = ativo;
+  if (!ativo) {
+    const chk = document.getElementById("chkPersonalizacaoBolo");
+    if (chk) chk.checked = false;
+    alternarPersonalizacaoCliente();
+  }
+}
+
+function alternarPersonalizacaoAdmin(ativo) {
+  db.exibirPersonalizacaoGuiada = Boolean(ativo);
+  atualizarExibicaoPersonalizacao();
+  compromissoEstadoERP();
+}
 
 function atualizarIndicadorHorarioForaPadrao() {
   const data = document.getElementById("encData")?.value || "";
@@ -2271,7 +2308,15 @@ if (obterIdsStatusFechados().includes(String(pedido.id))) {
     .btn-imprimir-pop { background: #4E342E; color: #FFFFFF; }
     .btn-fechar-pop { background: #FFEBEE; color: #C62828; }
     @media (max-width: 600px) { body { padding: 8px; } .recibo-popup-card { max-width: 94vw; padding: 10px 12px; } .recibo-linha { font-size: 0.79rem; padding: 4px 0; } }
-    @media print { html, body { background: #FFFFFF !important; padding: 0 !important; display: block !important; } .recibo-popup-card { background: #FFFFFF !important; border: 2px dashed #459A81 !important; border-radius: 12px !important; max-width: 460px !important; width: 100% !important; margin: 0 auto !important; padding: 14px !important; } .acoes-popup { display: none !important; } }
+    @media print { html, body { background: #FFFFFF !important; padding: 0 !important; display: block !important; } .recibo-popup-card { background: #FFFFFF !important; border: 2px dashed #459A81 !important; border-radius: 12px !important; max-width: 460px !important; width: 100% !important; margin: 0 auto !important; padding: 14px !important; } .acoes-popup { display: none !important; } /* Campo de sabores/observações: 1 coluna no celular, 2 colunas no computador */
+.campo-obs-largo {
+  grid-column: span 1;
+}
+@media (min-width: 601px) {
+  .campo-obs-largo {
+    grid-column: span 2;
+  }
+}
   </style>
 </head>
 <body>
@@ -2995,9 +3040,10 @@ function renderizarCatalogoCliente() {
       const baseCartao = total > 0 ? total : sinal;
       const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(baseCartao, parcelasCartao) : null;
 
-      const massaSel = document.getElementById("cliMassa").value;
-      const recheioSel = document.getElementById("cliRecheio").value;
-      const coberturaSel = document.getElementById("cliCobertura").value;
+      const personalizarAtivo = db.exibirPersonalizacaoGuiada !== false && Boolean(document.getElementById("chkPersonalizacaoBolo")?.checked);
+const massaSel = personalizarAtivo ? document.getElementById("cliMassa").value : "Não se aplica";
+const recheioSel = personalizarAtivo ? document.getElementById("cliRecheio").value : "Não se aplica";
+const coberturaSel = personalizarAtivo ? document.getElementById("cliCobertura").value : "Padrão da Receita";
       const obsDigitada = document.getElementById("cliObs").value.trim();
 
       const detalhesPers = [
@@ -4028,6 +4074,7 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
       const chavePix = obterChavePixAtiva();
       configurarLinksRodapeLoja();
       atualizarExibicaoBannerNovidade();
+atualizarExibicaoPersonalizacao();
       renderizarCatalogoCliente();
       renderizarListaMeusPedidosCliente();
       renderizarConfigTaxasNubankAdmin();
@@ -4347,6 +4394,7 @@ measurementId: "G-E24Q73C2LW"
 colecoesOcultas: Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [],
             datasBloqueadas: Array.isArray(db.datasBloqueadas) ? db.datasBloqueadas : [],
             exibirBannerNovidade: db.exibirBannerNovidade !== false,
+exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
             configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
             atualizadoEm: new Date().toISOString()
           }, { merge: true });
@@ -4371,6 +4419,7 @@ colecoesOcultas: Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [],
               financeiro: db.financeiro,
               datasBloqueadas: db.datasBloqueadas,
               exibirBannerNovidade: db.exibirBannerNovidade !== false,
+exibirPersonalizacaoGuiada: db.exibirPersonalizacaoGuiada !== false,
               configNubank: db.configNubank,
               atualizadoEm: new Date().toISOString()
             }, { merge: true }),
@@ -4479,6 +4528,7 @@ colecoesOcultas: Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [],
           mudou = true;
         }      if (Array.isArray(d.datasBloqueadas)) { db.datasBloqueadas = d.datasBloqueadas; mudou = true; }
         if (typeof d.exibirBannerNovidade === "boolean") { db.exibirBannerNovidade = d.exibirBannerNovidade; mudou = true; }
+if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGuiada = d.exibirPersonalizacaoGuiada;
         if (d.configNubank && typeof d.configNubank === "object") {
           db.configNubank = {
             chavePix: (d.configNubank.chavePix && String(d.configNubank.chavePix).trim()) ? String(d.configNubank.chavePix).trim() : CHAVE_PIX_DOCE_PADRAO,
@@ -4510,6 +4560,7 @@ if (Array.isArray(d.colecoesOcultas)) db.colecoesOcultas = d.colecoesOcultas;
           if (Array.isArray(d.financeiro)) db.financeiro = d.financeiro;
           if (Array.isArray(d.datasBloqueadas)) db.datasBloqueadas = d.datasBloqueadas;
           if (typeof d.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = d.exibirBannerNovidade;
+if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGuiada = d.exibirPersonalizacaoGuiada;
           if (d.configNubank && typeof d.configNubank === "object") {
             db.configNubank = {
               chavePix: (d.configNubank.chavePix && String(d.configNubank.chavePix).trim()) ? String(d.configNubank.chavePix).trim() : CHAVE_PIX_DOCE_PADRAO,
@@ -4582,6 +4633,7 @@ if (Array.isArray(d.colecoesOcultas)) db.colecoesOcultas = d.colecoesOcultas;
             if (Array.isArray(d.financeiro)) db.financeiro = d.financeiro;
             if (Array.isArray(d.datasBloqueadas)) db.datasBloqueadas = d.datasBloqueadas;
             if (typeof d.exibirBannerNovidade === "boolean") db.exibirBannerNovidade = d.exibirBannerNovidade;
+if (typeof d.exibirPersonalizacaoGuiada === "boolean") db.exibirPersonalizacaoGuiada = d.exibirPersonalizacaoGuiada;
             if (d.configNubank?.chavePix) {
               db.configNubank.chavePix = d.configNubank.chavePix;
               localStorage.setItem("doceChavePixSalva", d.configNubank.chavePix);
