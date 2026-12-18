@@ -836,6 +836,14 @@
   <label>Coleção</label>
   <select id="optColecao"></select>
 </div>
+<div class="form-group">
+  <label>Coleção</label>
+  <select id="optColecao"></select>
+  <label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-weight:600; cursor:pointer;">
+    <input type="checkbox" id="optMaisPedidas" style="width:16px; height:16px; accent-color:var(--rosa-escuro);" />
+    Também exibir em "Mais Pedidos"
+  </label>
+</div>
               <div class="form-group"><label>Nome do Produto / Opção *</label><input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" /></div>
               <div class="form-group"><label>Rendimento / Descrição Curta</label><input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" /></div>
               <div class="form-group"><label>Preço Unitário (R$) *</label><input type="text" inputmode="numeric" id="optPreco" required placeholder="0,00" /></div>
@@ -1335,9 +1343,11 @@ let colecaoAtivaCliente = "Todas";
 if (!Array.isArray(db.colecoes) || db.colecoes.length === 0) {
   db.colecoes = COLECOES_PADRAO.slice();
 }
+if (!Array.isArray(db.colecoesOcultas)) db.colecoesOcultas = [];
 db.opcoesCardapio = db.opcoesCardapio.map(op => ({
   ...op,
-  colecao: op.colecao && db.colecoes.includes(op.colecao) ? op.colecao : db.colecoes[0]
+  colecao: op.colecao && db.colecoes.includes(op.colecao) ? op.colecao : db.colecoes[0],
+  maisPedida: Boolean(op.maisPedida)
 }));
     if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
     if (!db.configNubank || typeof db.configNubank !== "object") {
@@ -2794,17 +2804,62 @@ function renderizarCatalogoCliente() {
     ? db.opcoesCardapio
     : CATALOGO_PADRAO_INDEX;
   const ativos = baseLista.filter(op => op.ativo !== false);
+  const ocultas = Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [];
+  const colecoesVisiveis = db.colecoes.filter(c => !ocultas.includes(c));
 
-  // Botões de filtro no topo
   const filtrosEl = document.getElementById("filtrosColecoesCliente");
   if (filtrosEl) {
-    const opcoesFiltro = ["Todas", ...db.colecoes];
+    const opcoesFiltro = ["Todas", ...colecoesVisiveis];
     filtrosEl.innerHTML = opcoesFiltro.map(c => `
       <button type="button" class="btn-colecao-pill ${colecaoAtivaCliente === c ? "active" : ""}" onclick="selecionarColecaoCliente('${c.replace(/'/g, "\\'")}')">
         ${c}
       </button>
     `).join("");
   }
+
+  const grid = document.getElementById("catalogoClienteGrid");
+  if (!grid) return;
+
+  if (!ativos.length) {
+    grid.innerHTML = `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto disponível no cardápio no momento.</div>`;
+    return;
+  }
+
+  const colecoesParaMostrar = colecaoAtivaCliente === "Todas"
+    ? colecoesVisiveis
+    : (colecoesVisiveis.includes(colecaoAtivaCliente) ? [colecaoAtivaCliente] : []);
+
+  let html = "";
+  colecoesParaMostrar.forEach(nomeCol => {
+    const itensCol = ativos.filter(op => {
+      const colProd = op.colecao || db.colecoes[0];
+      if (nomeCol === "Mais Pedidos") return colProd === "Mais Pedidos" || Boolean(op.maisPedida);
+      return colProd === nomeCol;
+    });
+    if (!itensCol.length) return;
+    html += `<div class="colecao-titulo-secao">${nomeCol}</div>`;
+    html += itensCol.map(op => `
+      <div class="opcao-item" id="cardOp_${op.id}">
+        <div class="opcao-topo">
+          <div style="display:flex; gap:8px; align-items:flex-start;">
+            <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
+            <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
+          </div>
+          <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
+        </div>
+        <div class="qtd-control">
+          <label style="font-size:0.78rem;">Qtd:</label>
+          <div class="qtd-btns">
+            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
+            <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente(); salvarRascunhoCliente();" />
+            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
+          </div>
+        </div>
+      </div>`).join("");
+  });
+
+  grid.innerHTML = html || `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto nesta coleção.</div>`;
+}
 
   const grid = document.getElementById("catalogoClienteGrid");
   if (!grid) return;
@@ -3185,76 +3240,100 @@ function selecionarColecaoCliente(nome) {
   recalcularEscolhaCliente();
 }
 
+function alternarVisibilidadeColecao(nome) {
+  if (!Array.isArray(db.colecoesOcultas)) db.colecoesOcultas = [];
+  if (db.colecoesOcultas.includes(nome)) {
+    db.colecoesOcultas = db.colecoesOcultas.filter(c => c !== nome);
+  } else {
+    db.colecoesOcultas.push(nome);
+    if (colecaoAtivaCliente === nome) colecaoAtivaCliente = "Todas";
+  }
+  salvarCatalogoEAtualizar();
+}
+
 function renderizarGerenciadorColecoesAdmin() {
   const selectForm = document.getElementById("optColecao");
   if (selectForm) {
     const atual = selectForm.value;
-    selectForm.innerHTML = db.colecoes.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+    selectForm.innerHTML = db.colecoes
+      .map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`)
+      .join("");
     if (db.colecoes.includes(atual)) selectForm.value = atual;
   }
 
-  renderizarListaHTML("listaColecoesAdmin", db.colecoes, c => `
-    <span class="tag-colecao-chip">
-      ${c}
-      <button type="button" title="Remover coleção" onclick="removerColecaoAdmin('${c.replace(/'/g, "\\'")}')">✕</button>
-    </span>
-  `);
+  renderizarListaHTML("listaColecoesAdmin", db.colecoes, c => {
+    const oculta = Array.isArray(db.colecoesOcultas) && db.colecoesOcultas.includes(c);
+    const nomeEsc = c.replace(/'/g, "\\'");
+    return `
+      <span class="tag-colecao-chip" style="${oculta ? "opacity:0.55; background:#EEEEEE; border-color:#BDBDBD;" : ""}">
+        ${c} ${oculta ? "(Oculta)" : ""}
+        <button type="button" title="${oculta ? "Mostrar coleção" : "Ocultar coleção"}" onclick="alternarVisibilidadeColecao('${nomeEsc}')" style="color:var(--marrom);">
+          ${oculta ? "👁️" : "🙈"}
+        </button>
+        <button type="button" title="Remover coleção" onclick="removerColecaoAdmin('${nomeEsc}')">✕</button>
+      </span>
+    `;
+  });
 }
 
-    function salvarCatalogoEAtualizar() {
-      compromissoEstadoERP();
-      if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+function salvarCatalogoEAtualizar() {
+  compromissoEstadoERP();
+  if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
+}
+
+function adicionarOpcaoCardapio(e) {
+  e.preventDefault();
+  const dadosProduto = {
+    colecao: document.getElementById("optColecao")?.value || db.colecoes[0],
+    maisPedida: Boolean(document.getElementById("optMaisPedidas")?.checked),
+    icone: document.getElementById("optIcone").value,
+    nome: document.getElementById("optNome").value.trim(),
+    desc: document.getElementById("optDesc").value.trim(),
+    preco: lerMoedaInput("optPreco"),
+    processos: parsearListaProcessos(document.getElementById("optProcessos").value.trim())
+  };
+
+  if (produtoEmEdicaoId !== null) {
+    const prod = db.opcoesCardapio.find(x => String(x.id) === String(produtoEmEdicaoId));
+    if (prod) {
+      Object.assign(prod, dadosProduto);
     }
+    cancelarEdicaoProdutoCardapio();
+  } else {
+    db.opcoesCardapio.push({
+      id: Date.now(),
+      ativo: true,
+      ...dadosProduto
+    });
+    e.target.reset();
+    definirMoedaInput("optPreco", 0);
+  }
+  salvarCatalogoEAtualizar();
+}
 
-    function adicionarOpcaoCardapio(e) {
-      e.preventDefault();
-      const dadosProduto = {
-colecao: document.getElementById("optColecao")?.value || db.colecoes[0],
-        icone: document.getElementById("optIcone").value,
-        nome: document.getElementById("optNome").value.trim(),
-        desc: document.getElementById("optDesc").value.trim(),
-        preco: lerMoedaInput("optPreco"),
-        processos: parsearListaProcessos(document.getElementById("optProcessos").value.trim())
-      };
+function iniciarEdicaoProdutoCardapio(id) {
+  const prod = db.opcoesCardapio.find(x => String(x.id) === String(id));
+  if (!prod) return;
+  produtoEmEdicaoId = prod.id;
+  document.getElementById("optNome").value = prod.nome || "";
+  document.getElementById("optDesc").value = prod.desc || "";
+  definirMoedaInput("optPreco", prod.preco || 0);
+  document.getElementById("optIcone").value = prod.icone || "🎂";
+  document.getElementById("optProcessos").value = Array.isArray(prod.processos) ? prod.processos.join(" | ") : "";
 
-      if (produtoEmEdicaoId !== null) {
-        const prod = db.opcoesCardapio.find(x => String(x.id) === String(produtoEmEdicaoId));
-        if (prod) {
-          Object.assign(prod, dadosProduto);
-        }
-        cancelarEdicaoProdutoCardapio();
-      } else {
-        db.opcoesCardapio.push({
-          id: Date.now(),
-          ativo: true,
-          ...dadosProduto
-        });
-        e.target.reset();
-        definirMoedaInput("optPreco", 0);
-      }
-      salvarCatalogoEAtualizar();
-    }
+  const selCol = document.getElementById("optColecao");
+  if (selCol) selCol.value = prod.colecao || db.colecoes[0];
 
-    function iniciarEdicaoProdutoCardapio(id) {
-const selCol = document.getElementById("optColecao");
-if (selCol) selCol.value = prod.colecao || db.colecoes[0];
-      const prod = db.opcoesCardapio.find(x => String(x.id) === String(id));
-      if (!prod) return;
-      produtoEmEdicaoId = prod.id;
-      document.getElementById("optNome").value = prod.nome || "";
-      document.getElementById("optDesc").value = prod.desc || "";
-      definirMoedaInput("optPreco", prod.preco || 0);
-      document.getElementById("optIcone").value = prod.icone || "🎂";
-      document.getElementById("optProcessos").value = Array.isArray(prod.processos) ? prod.processos.join(" | ") : "";
+  const chkMais = document.getElementById("optMaisPedidas");
+  if (chkMais) chkMais.checked = Boolean(prod.maisPedida);
 
-      const btnSubmit = document.getElementById("btnSubmitProdutoCardapio");
-      const btnCancel = document.getElementById("btnCancelarEdicaoProduto");
-      if (btnSubmit) btnSubmit.innerHTML = "&#128190; Salvar Alterações do Produto";
-      if (btnCancel) btnCancel.style.display = "inline-flex";
+  const btnSubmit = document.getElementById("btnSubmitProdutoCardapio");
+  const btnCancel = document.getElementById("btnCancelarEdicaoProduto");
+  if (btnSubmit) btnSubmit.innerHTML = "&#128190; Salvar Alterações do Produto";
+  if (btnCancel) btnCancel.style.display = "inline-flex";
 
-      document.getElementById("formProdutoCardapio")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
+  document.getElementById("formProdutoCardapio")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
     function cancelarEdicaoProdutoCardapio() {
       produtoEmEdicaoId = null;
       document.getElementById("formProdutoCardapio")?.reset();
@@ -3936,7 +4015,8 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
 renderizarCatalogoAdmin();
       alternarParcelasAdmin();
 
-  renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
+renderizarGerenciadorColecoesAdmin();
+      renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
         const ativo = op.ativo !== false;
         const procsStr = Array.isArray(op.processos) ? op.processos.join(" | ") : "";
         const selecionado = produtosSelecionadosIds.has(String(op.id));
@@ -3945,12 +4025,27 @@ renderizarCatalogoAdmin();
             <td style="text-align:center; vertical-align:middle;">
               <input type="checkbox" class="chk-prod-item" ${selecionado ? "checked" : ""} onchange="toggleSelecionarProduto(${op.id}, this.checked)" style="width:18px; height:18px; accent-color:var(--menta-escuro); cursor:pointer;" />
             </td>
-            <td><div style="display:flex; align-items:center; gap:6px;"><span style="font-size:1.25rem;">${op.icone || EMOJI.cupcake}</span><input type="text" value="${String(op.nome || "").replace(/"/g, "&quot;")}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" /></div></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <select style="width:62px; padding:6px;" onchange="editarProdutoCardapio(${op.id}, 'icone', this.value)">
+                  <option value="🎂" ${op.icone === "🎂" ? "selected" : ""}>🎂</option>
+                  <option value="🎄" ${op.icone === "🎄" ? "selected" : ""}>🎄</option>
+                  <option value="🍮" ${op.icone === "🍮" ? "selected" : ""}>🍮</option>
+                  <option value="🍬" ${op.icone === "🍬" ? "selected" : ""}>🍬</option>
+                  <option value="🥟" ${op.icone === "🥟" ? "selected" : ""}>🥟</option>
+                </select>
+                <input type="text" value="${String(op.nome || "").replace(/"/g, "&quot;")}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" />
+              </div>
+            </td>
             <td><input type="text" value="${String(op.desc || "").replace(/"/g, "&quot;")}" placeholder="Rendimento / detalhes" onchange="editarProdutoCardapio(${op.id}, 'desc', this.value)" /></td>
-            <td style="min-width:140px;">
+            <td style="min-width:155px;">
               <select onchange="editarProdutoCardapio(${op.id}, 'colecao', this.value)">
                 ${db.colecoes.map(c => `<option value="${c.replace(/"/g, "&quot;")}" ${(op.colecao || db.colecoes[0]) === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
+              <label style="display:flex; align-items:center; gap:5px; margin-top:6px; font-size:0.75rem; cursor:pointer;">
+                <input type="checkbox" ${op.maisPedida ? "checked" : ""} onchange="editarProdutoCardapio(${op.id}, 'maisPedida', this.checked)" style="width:15px; height:15px; accent-color:var(--rosa-escuro);" />
+                + Mais Pedidos
+              </label>
             </td>
             <td style="min-width:115px;"><input type="text" inputmode="numeric" value="${Number(op.preco || 0).toFixed(2).replace(".", ",")}" onchange="editarProdutoCardapio(${op.id}, 'preco', this.value)" /></td>
             <td style="min-width:200px;"><input type="text" value="${procsStr.replace(/"/g, "&quot;")}" placeholder="Etapa 1 | Etapa 2" onchange="editarProdutoCardapio(${op.id}, 'processos', this.value)" /></td>
@@ -4227,6 +4322,7 @@ measurementId: "G-E24Q73C2LW"
           await setDoc(refCatalogoPublico, {
             opcoesCardapio: opcoesFinais,
             colecoes: Array.isArray(db.colecoes) ? db.colecoes : COLECOES_PADRAO,
+colecoesOcultas: Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [],
             datasBloqueadas: Array.isArray(db.datasBloqueadas) ? db.datasBloqueadas : [],
             exibirBannerNovidade: db.exibirBannerNovidade !== false,
             configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
@@ -4246,6 +4342,7 @@ measurementId: "G-E24Q73C2LW"
             setDoc(refErpPrincipal, {
               opcoesCardapio: db.opcoesCardapio,
               colecoes: Array.isArray(db.colecoes) ? db.colecoes : COLECOES_PADRAO,
+colecoesOcultas: Array.isArray(db.colecoesOcultas) ? db.colecoesOcultas : [],
               insumos: db.insumos,
               compras: db.compras,
               receitas: db.receitas,
@@ -4337,23 +4434,28 @@ measurementId: "G-E24Q73C2LW"
   });
 };
 
-      unsubCatalogo = onSnapshot(refCatalogoPublico, (snap) => {
+     unsubCatalogo = onSnapshot(refCatalogoPublico, (snap) => {
 
         if (!snap.exists()) return;
         const d = snap.data() || {};
         let mudou = false;
-if (Array.isArray(d.colecoes) && d.colecoes.length > 0) {
-  db.colecoes = d.colecoes;
-  mudou = true;
-}
+        if (Array.isArray(d.colecoes) && d.colecoes.length > 0) {
+          db.colecoes = d.colecoes;
+          mudou = true;
+        }
+        if (Array.isArray(d.colecoesOcultas)) {
+          db.colecoesOcultas = d.colecoesOcultas;
+          mudou = true;
+        }
         if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) {
           db.opcoesCardapio = d.opcoesCardapio.map(op => ({
-            ...op, ativo: op.ativo !== false,
+            ...op,
+            ativo: op.ativo !== false,
+            maisPedida: Boolean(op.maisPedida),
             processos: Array.isArray(op.processos) && op.processos.length ? op.processos : ["Preparar item", "Embalar e conferir"]
           }));
           mudou = true;
-        }
-        if (Array.isArray(d.datasBloqueadas)) { db.datasBloqueadas = d.datasBloqueadas; mudou = true; }
+        }      if (Array.isArray(d.datasBloqueadas)) { db.datasBloqueadas = d.datasBloqueadas; mudou = true; }
         if (typeof d.exibirBannerNovidade === "boolean") { db.exibirBannerNovidade = d.exibirBannerNovidade; mudou = true; }
         if (d.configNubank && typeof d.configNubank === "object") {
           db.configNubank = {
@@ -4379,6 +4481,7 @@ if (Array.isArray(d.colecoes) && d.colecoes.length > 0) {
           const d = snap.data() || {};
           if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) db.opcoesCardapio = d.opcoesCardapio;
 if (Array.isArray(d.colecoes) && d.colecoes.length > 0) db.colecoes = d.colecoes;
+if (Array.isArray(d.colecoesOcultas)) db.colecoesOcultas = d.colecoesOcultas;
           if (Array.isArray(d.insumos)) db.insumos = d.insumos;
           if (Array.isArray(d.compras)) db.compras = d.compras;
           if (Array.isArray(d.receitas)) db.receitas = d.receitas;
@@ -4450,6 +4553,7 @@ window.forcarSincronizacaoManualNuvem = async () => {
             const d = snapErp.data() || {};
             if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) db.opcoesCardapio = d.opcoesCardapio;
 if (Array.isArray(d.colecoes) && d.colecoes.length > 0) db.colecoes = d.colecoes;
+if (Array.isArray(d.colecoesOcultas)) db.colecoesOcultas = d.colecoesOcultas;
             if (Array.isArray(d.insumos)) db.insumos = d.insumos;
             if (Array.isArray(d.compras)) db.compras = d.compras;
             if (Array.isArray(d.receitas)) db.receitas = d.receitas;
