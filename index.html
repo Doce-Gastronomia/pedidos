@@ -94,6 +94,26 @@
     input, select, textarea { padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; font-size: 0.94rem; background: var(--fundo); color: var(--texto); width: 100%; max-width: 100%; min-width: 0; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--menta-escuro); background: var(--branco); }
     input.campo-invalido { border-color: var(--perigo) !important; background: #FFEBEE !important; }
+/* Seção 3: 1 coluna no celular, 3 colunas em telas grandes */
+.form-grid-dados {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.campo-obs-largo {
+  grid-column: span 1;
+}
+
+@media (min-width: 768px) {
+  .form-grid-dados {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .campo-obs-largo {
+    grid-column: span 2;
+  }
+}
 
     .banner-novidade-vitrine { display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, var(--rosa-claro) 0%, #FFF3E0 100%); border: 1.5px dashed var(--rosa-escuro); color: var(--marrom); padding: 11px 14px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; text-align: center; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(216, 108, 145, 0.14); }
     .banner-novidade-vitrine.oculto { display: none; }
@@ -613,7 +633,7 @@
        <div id="wrapperPersonalizacaoCliente" style="margin-bottom:14px;">
   <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer;">
     <input type="checkbox" id="chkPersonalizarBolo" onchange="alternarPersonalizacaoCliente()" style="width:18px; height:18px; accent-color:var(--rosa-escuro);" />
-    <strong>2. Personalizar massa, recheio e cobertura (opcional — ideal para bolos)</strong>
+    2. Personalizar massa, recheio e cobertura (opcional — ideal para bolos)
   </label>
 
   <div id="boxPersonalizacaoGuiada" style="display:none;">
@@ -650,8 +670,8 @@
   </div>
 </div>
 
-        <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
-        <div class="form-grid">
+       <label style="display:block; margin-bottom:8px;">3. Seus dados, modalidade de entrega e datas:</label>
+        <div class="form-grid-dados">
           <div class="form-group">
             <label>Seu WhatsApp (com DDD) *</label>
             <input type="tel" id="cliContato" required placeholder="81999998888" oninput="salvarRascunhoCliente()" />
@@ -672,11 +692,11 @@
             <label for="cliDataEntrega">Data e Hora Desejada *</label>
             <input type="datetime-local" id="cliDataEntrega" required onchange="atualizarParcelasAutomaticas(); salvarRascunhoCliente();" />
           </div>
-         <div class="form-group campo-obs-largo">
-  <label>Sabores e Observações Extras</label>
-  <textarea id="cliObs" rows="3" style="resize:vertical; min-height:72px;" placeholder="Ex: 50 brigadeiros tradicionais + 50 beijinhos / Sem confeitos / Frase na placa do bolo"></textarea>
-</div>
-</div>
+          <div class="form-group campo-obs-largo">
+            <label>Sabores e Observações Extras</label>
+            <textarea id="cliObs" rows="3" style="resize:vertical; min-height:72px;" placeholder="Ex: 50 brigadeiros tradicionais + 50 beijinhos / Sem confeitos / Frase na placa do bolo"></textarea>
+          </div>
+        </div>
 
         <div id="boxRetiradaLocal" class="retirada-local-box">
           <div>
