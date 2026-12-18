@@ -365,6 +365,70 @@
       #boxReciboCliente.ativo { display: block !important; position: relative !important; margin: 0 auto !important; max-width: 680px !important; background: #FFFFFF !important; border: 2px dashed #459A81 !important; border-radius: 14px !important; padding: 16px !important; page-break-before: avoid !important; break-before: avoid !important; page-break-inside: avoid !important; break-inside: avoid !important; }
       #boxReciboCliente > div:last-child { display: none !important; }
     }
+/* Estilos das Coleções */
+.colecao-filtros {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+.btn-colecao-pill {
+  background: var(--fundo);
+  border: 1.5px solid var(--borda);
+  color: var(--marrom);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: 0.2s;
+}
+.btn-colecao-pill.active {
+  background: var(--rosa);
+  border-color: var(--rosa-escuro);
+  color: var(--marrom);
+}
+.colecao-titulo-secao {
+  grid-column: 1 / -1;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--marrom);
+  background: var(--rosa-claro);
+  border-left: 4px solid var(--rosa-escuro);
+  padding: 7px 12px;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.tags-colecoes-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tag-colecao-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--menta-claro);
+  border: 1px solid var(--menta);
+  color: var(--marrom);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.tag-colecao-chip button {
+  background: none;
+  border: none;
+  color: var(--perigo);
+  font-weight: 800;
+  cursor: pointer;
+}
+
   </style>
 </head>
 <body>
@@ -476,6 +540,7 @@
 
       <form id="formPedidoCliente" onsubmit="enviarPedidoCliente(event)" oninput="salvarRascunhoCliente()">
         <label style="display:block; margin-bottom:8px;">1. Selecione os produtos e quantidades desejadas:</label>
+<div id="filtrosColecoesCliente" class="colecao-filtros"></div>
         <div class="catalogo-grid" id="catalogoClienteGrid"></div>
 
         <div class="calc-box" style="margin-bottom:14px;">
@@ -767,6 +832,10 @@
           </h2>
           <form id="formProdutoCardapio" onsubmit="adicionarOpcaoCardapio(event)">
             <div class="form-grid">
+<div class="form-group">
+  <label>Coleção</label>
+  <select id="optColecao"></select>
+</div>
               <div class="form-group"><label>Nome do Produto / Opção *</label><input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" /></div>
               <div class="form-group"><label>Rendimento / Descrição Curta</label><input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" /></div>
               <div class="form-group"><label>Preço Unitário (R$) *</label><input type="text" inputmode="numeric" id="optPreco" required placeholder="0,00" /></div>
@@ -791,6 +860,14 @@
             </div>
           </form>
         </div>
+<div class="card">
+  <h2 class="section-title">&#128193; Gerenciar Coleções</h2>
+  <form onsubmit="adicionarColecaoAdmin(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+    <input type="text" id="novaColecaoInput" required placeholder="Ex: Dia das Mães, Fitness, Salgados..." style="flex:1; min-width:200px;" />
+    <button type="submit" class="btn btn-menta btn-sm">&#10133; Criar Coleção</button>
+  </form>
+  <div id="listaColecoesAdmin" class="tags-colecoes-admin"></div>
+</div>
 
         <div class="card">
         <h2 class="section-title">
@@ -811,6 +888,7 @@
                   </th>
                   <th>Ícone &amp; Produto</th>
                   <th>Descrição / Rendimento</th>
+<th>Coleção</th>
                   <th>Preço (R$)</th>
                   <th>Etapas de Produção</th>
                   <th>Status &amp; Ações</th>
@@ -1216,6 +1294,17 @@ const CHAVE_STATUS_FECHADOS_CLIENTE = "doceStatusFechadosCliente";
       { id: 104, ativo: true, icone: EMOJI.doce, nome: "Cento de Doces Gourmet", desc: "100 unidades variadas", preco: 140.00, processos: PROCESSOS_PADRAO_CARDAPIO[104].slice() },
       { id: 105, ativo: true, icone: EMOJI.salgado, nome: "Cento de Salgados Finos", desc: "100 unidades assadas ou fritas", preco: 110.00, processos: PROCESSOS_PADRAO_CARDAPIO[105].slice() }
     ];
+const COLECOES_PADRAO = [
+  "Mais Pedidos",
+  "Bolos",
+  "Doces",
+  "Salgados",
+  "Sobremesas",
+  "Natal",
+  "Páscoa",
+  "São João"
+];
+let colecaoAtivaCliente = "Todas";
 
     var db = JSON.parse(localStorage.getItem("doceGastronomiaDB")) || {
       opcoesCardapio: CATALOGO_PADRAO_INDEX.slice(),
@@ -1243,6 +1332,13 @@ const CHAVE_STATUS_FECHADOS_CLIENTE = "doceStatusFechadosCliente";
         : (PROCESSOS_PADRAO_CARDAPIO[op.id] ? PROCESSOS_PADRAO_CARDAPIO[op.id].slice() : ["Preparar item", "Embalar e conferir"])
     }));
     if (!Array.isArray(db.datasBloqueadas)) db.datasBloqueadas = [];
+if (!Array.isArray(db.colecoes) || db.colecoes.length === 0) {
+  db.colecoes = COLECOES_PADRAO.slice();
+}
+db.opcoesCardapio = db.opcoesCardapio.map(op => ({
+  ...op,
+  colecao: op.colecao && db.colecoes.includes(op.colecao) ? op.colecao : db.colecoes[0]
+}));
     if (typeof db.exibirBannerNovidade !== "boolean") db.exibirBannerNovidade = true;
     if (!db.configNubank || typeof db.configNubank !== "object") {
       db.configNubank = { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } };
@@ -2693,33 +2789,62 @@ document.body.classList.remove("modo-confeiteira-ativo");
       btn?.classList.add("active");
     }
 
-    function renderizarCatalogoCliente() {
-      const baseLista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0) ? db.opcoesCardapio : CATALOGO_PADRAO_INDEX;
-      const listaProdutos = baseLista.filter(op => op.ativo !== false);
-      renderizarListaHTML(
-        "catalogoClienteGrid",
-        listaProdutos,
-        op => `
-          <div class="opcao-item" id="cardOp_${op.id}">
-            <div class="opcao-topo">
-              <div style="display:flex; gap:8px; align-items:flex-start;">
-                <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
-                <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
-              </div>
-              <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
-            </div>
-            <div class="qtd-control">
-              <label style="font-size:0.78rem;">Qtd:</label>
-              <div class="qtd-btns">
-                <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
-                <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente(); salvarRascunhoCliente();" />
-                <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
-              </div>
-            </div>
-          </div>`,
-        `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto disponível no cardápio no momento.</div>`
-      );
-    }
+function renderizarCatalogoCliente() {
+  const baseLista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+    ? db.opcoesCardapio
+    : CATALOGO_PADRAO_INDEX;
+  const ativos = baseLista.filter(op => op.ativo !== false);
+
+  // Botões de filtro no topo
+  const filtrosEl = document.getElementById("filtrosColecoesCliente");
+  if (filtrosEl) {
+    const opcoesFiltro = ["Todas", ...db.colecoes];
+    filtrosEl.innerHTML = opcoesFiltro.map(c => `
+      <button type="button" class="btn-colecao-pill ${colecaoAtivaCliente === c ? "active" : ""}" onclick="selecionarColecaoCliente('${c.replace(/'/g, "\\'")}')">
+        ${c}
+      </button>
+    `).join("");
+  }
+
+  const grid = document.getElementById("catalogoClienteGrid");
+  if (!grid) return;
+
+  if (!ativos.length) {
+    grid.innerHTML = `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto disponível no cardápio no momento.</div>`;
+    return;
+  }
+
+  const colecoesParaMostrar = colecaoAtivaCliente === "Todas"
+    ? db.colecoes
+    : [colecaoAtivaCliente];
+
+  let html = "";
+  colecoesParaMostrar.forEach(nomeCol => {
+    const itensCol = ativos.filter(op => (op.colecao || db.colecoes[0]) === nomeCol);
+    if (!itensCol.length) return;
+    html += `<div class="colecao-titulo-secao">${nomeCol}</div>`;
+    html += itensCol.map(op => `
+      <div class="opcao-item" id="cardOp_${op.id}">
+        <div class="opcao-topo">
+          <div style="display:flex; gap:8px; align-items:flex-start;">
+            <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
+            <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
+          </div>
+          <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
+        </div>
+        <div class="qtd-control">
+          <label style="font-size:0.78rem;">Qtd:</label>
+          <div class="qtd-btns">
+            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, -1)">−</button>
+            <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaCliente(); salvarRascunhoCliente();" />
+            <button type="button" class="btn-qtd" onclick="alterarQtdCard(${op.id}, 1)">+</button>
+          </div>
+        </div>
+      </div>`).join("");
+  });
+
+  grid.innerHTML = html || `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto nesta coleção.</div>`;
+}
 
     function recalcularEscolhaCliente() {
       const { total, qtdTotal } = obterTotalSelecionadoCliente();
@@ -3029,6 +3154,53 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       reader.readAsText(file, "UTF-8");
     }
 
+function adicionarColecaoAdmin(e) {
+  e.preventDefault();
+  const inp = document.getElementById("novaColecaoInput");
+  const nome = inp.value.trim();
+  if (!nome) return;
+  if (db.colecoes.some(c => c.toLowerCase() === nome.toLowerCase())) {
+    return alert("Essa coleção já existe.");
+  }
+  db.colecoes.push(nome);
+  inp.value = "";
+  salvarCatalogoEAtualizar();
+}
+
+function removerColecaoAdmin(nome) {
+  if (db.colecoes.length <= 1) return alert("Mantenha pelo menos 1 coleção cadastrada.");
+  if (!confirm(`Remover a coleção "${nome}"? Os produtos dela irão para "${db.colecoes.find(c => c !== nome)}".`)) return;
+  const destino = db.colecoes.find(c => c !== nome);
+  db.colecoes = db.colecoes.filter(c => c !== nome);
+  db.opcoesCardapio.forEach(op => {
+    if (op.colecao === nome) op.colecao = destino;
+  });
+  if (colecaoAtivaCliente === nome) colecaoAtivaCliente = "Todas";
+  salvarCatalogoEAtualizar();
+}
+
+function selecionarColecaoCliente(nome) {
+  colecaoAtivaCliente = nome;
+  renderizarCatalogoCliente();
+  recalcularEscolhaCliente();
+}
+
+function renderizarGerenciadorColecoesAdmin() {
+  const selectForm = document.getElementById("optColecao");
+  if (selectForm) {
+    const atual = selectForm.value;
+    selectForm.innerHTML = db.colecoes.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+    if (db.colecoes.includes(atual)) selectForm.value = atual;
+  }
+
+  renderizarListaHTML("listaColecoesAdmin", db.colecoes, c => `
+    <span class="tag-colecao-chip">
+      ${c}
+      <button type="button" title="Remover coleção" onclick="removerColecaoAdmin('${c.replace(/'/g, "\\'")}')">✕</button>
+    </span>
+  `);
+}
+
     function salvarCatalogoEAtualizar() {
       compromissoEstadoERP();
       if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
@@ -3037,6 +3209,7 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
     function adicionarOpcaoCardapio(e) {
       e.preventDefault();
       const dadosProduto = {
+colecao: document.getElementById("optColecao")?.value || db.colecoes[0],
         icone: document.getElementById("optIcone").value,
         nome: document.getElementById("optNome").value.trim(),
         desc: document.getElementById("optDesc").value.trim(),
@@ -3063,6 +3236,8 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
     }
 
     function iniciarEdicaoProdutoCardapio(id) {
+const selCol = document.getElementById("optColecao");
+if (selCol) selCol.value = prod.colecao || db.colecoes[0];
       const prod = db.opcoesCardapio.find(x => String(x.id) === String(id));
       if (!prod) return;
       produtoEmEdicaoId = prod.id;
@@ -3761,7 +3936,7 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
 renderizarCatalogoAdmin();
       alternarParcelasAdmin();
 
-    renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
+  renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
         const ativo = op.ativo !== false;
         const procsStr = Array.isArray(op.processos) ? op.processos.join(" | ") : "";
         const selecionado = produtosSelecionadosIds.has(String(op.id));
@@ -3772,6 +3947,11 @@ renderizarCatalogoAdmin();
             </td>
             <td><div style="display:flex; align-items:center; gap:6px;"><span style="font-size:1.25rem;">${op.icone || EMOJI.cupcake}</span><input type="text" value="${String(op.nome || "").replace(/"/g, "&quot;")}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" /></div></td>
             <td><input type="text" value="${String(op.desc || "").replace(/"/g, "&quot;")}" placeholder="Rendimento / detalhes" onchange="editarProdutoCardapio(${op.id}, 'desc', this.value)" /></td>
+            <td style="min-width:140px;">
+              <select onchange="editarProdutoCardapio(${op.id}, 'colecao', this.value)">
+                ${db.colecoes.map(c => `<option value="${c.replace(/"/g, "&quot;")}" ${(op.colecao || db.colecoes[0]) === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </td>
             <td style="min-width:115px;"><input type="text" inputmode="numeric" value="${Number(op.preco || 0).toFixed(2).replace(".", ",")}" onchange="editarProdutoCardapio(${op.id}, 'preco', this.value)" /></td>
             <td style="min-width:200px;"><input type="text" value="${procsStr.replace(/"/g, "&quot;")}" placeholder="Etapa 1 | Etapa 2" onchange="editarProdutoCardapio(${op.id}, 'processos', this.value)" /></td>
             <td style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
@@ -4037,7 +4217,7 @@ measurementId: "G-E24Q73C2LW"
 
       window.obterUsuarioAutorizadoAtual = () => usuarioAutorizadoAtual;
 
-     window.sincronizarCatalogoFirestore = async (listaOpcoes) => {
+    window.sincronizarCatalogoFirestore = async (listaOpcoes) => {
         const user = usuarioAutorizadoAtual || auth?.currentUser;
         if (!user) return;
         const opcoesFinais = Array.isArray(listaOpcoes)
@@ -4046,6 +4226,7 @@ measurementId: "G-E24Q73C2LW"
         try {
           await setDoc(refCatalogoPublico, {
             opcoesCardapio: opcoesFinais,
+            colecoes: Array.isArray(db.colecoes) ? db.colecoes : COLECOES_PADRAO,
             datasBloqueadas: Array.isArray(db.datasBloqueadas) ? db.datasBloqueadas : [],
             exibirBannerNovidade: db.exibirBannerNovidade !== false,
             configNubank: db.configNubank || { chavePix: CHAVE_PIX_DOCE_PADRAO, repassarTaxa: true, taxas: { ...TAXAS_NUBANK_LINK_PADRAO } },
@@ -4058,12 +4239,13 @@ measurementId: "G-E24Q73C2LW"
         }
       };
 
-      window.sincronizarTudoERPFirestore = async () => {
+ window.sincronizarTudoERPFirestore = async () => {
         if (!usuarioAutorizadoAtual) return;
         try {
           await Promise.all([
             setDoc(refErpPrincipal, {
               opcoesCardapio: db.opcoesCardapio,
+              colecoes: Array.isArray(db.colecoes) ? db.colecoes : COLECOES_PADRAO,
               insumos: db.insumos,
               compras: db.compras,
               receitas: db.receitas,
@@ -4156,9 +4338,14 @@ measurementId: "G-E24Q73C2LW"
 };
 
       unsubCatalogo = onSnapshot(refCatalogoPublico, (snap) => {
+
         if (!snap.exists()) return;
         const d = snap.data() || {};
         let mudou = false;
+if (Array.isArray(d.colecoes) && d.colecoes.length > 0) {
+  db.colecoes = d.colecoes;
+  mudou = true;
+}
         if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) {
           db.opcoesCardapio = d.opcoesCardapio.map(op => ({
             ...op, ativo: op.ativo !== false,
@@ -4191,6 +4378,7 @@ measurementId: "G-E24Q73C2LW"
           if (!snap.exists()) return;
           const d = snap.data() || {};
           if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) db.opcoesCardapio = d.opcoesCardapio;
+if (Array.isArray(d.colecoes) && d.colecoes.length > 0) db.colecoes = d.colecoes;
           if (Array.isArray(d.insumos)) db.insumos = d.insumos;
           if (Array.isArray(d.compras)) db.compras = d.compras;
           if (Array.isArray(d.receitas)) db.receitas = d.receitas;
@@ -4261,6 +4449,7 @@ window.forcarSincronizacaoManualNuvem = async () => {
           if (snapErp.exists()) {
             const d = snapErp.data() || {};
             if (Array.isArray(d.opcoesCardapio) && d.opcoesCardapio.length > 0) db.opcoesCardapio = d.opcoesCardapio;
+if (Array.isArray(d.colecoes) && d.colecoes.length > 0) db.colecoes = d.colecoes;
             if (Array.isArray(d.insumos)) db.insumos = d.insumos;
             if (Array.isArray(d.compras)) db.compras = d.compras;
             if (Array.isArray(d.receitas)) db.receitas = d.receitas;
