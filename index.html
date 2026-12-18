@@ -285,6 +285,7 @@
     .prod-item.concluido { border-left-color: var(--marrom); opacity: 0.85; }
     .prod-item h4 { font-size: 0.95rem; color: var(--marrom); margin-bottom: 4px; }
     .prod-item p { font-size: 0.83rem; color: var(--marrom-claro); margin-bottom: 8px; }
+.prod-lote-tag { display: inline-block; background: var(--menta-claro); color: var(--menta-escuro); border: 1px solid var(--menta); border-radius: 999px; padding: 2px 8px; font-size: 0.74rem; font-weight: 800; margin-left: 6px; }
 
     .shop-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--borda); gap: 10px; }
     .shop-item.checked span { text-decoration: line-through; opacity: 0.5; }
@@ -876,7 +877,6 @@
             </div>
           </form>
         </div>
->
         <div class="card">
           <h2 class="section-title">
             <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
@@ -908,16 +908,26 @@
 
         <div class="card">
           <h2 class="section-title">&#128105;&#8205;&#127859; Direcionar Tarefa / Produção Extra</h2>
-          <form onsubmit="adicionarTarefaProducao(event)">
+         <form onsubmit="adicionarTarefaProducao(event)">
             <div class="form-grid">
               <div class="form-group"><label>O que produzir?</label><input type="text" id="prodTitulo" required placeholder="Ex: 3 Massas de Bolo de Chocolate" /></div>
               <div class="form-group"><label>Prazo / Turno</label><input type="text" id="prodPrazo" required placeholder="Ex: Hoje - Tarde" /></div>
               <div class="form-group">
                 <label>Vincular Receita p/ Baixa de Estoque</label>
-                <select id="prodReceitaId"><option value="">-- Sem baixa automática --</option></select>
+                <select id="prodReceitaId" onchange="atualizarPreviaEstoqueProducao()"><option value="">-- Sem baixa automática --</option></select>
+              </div>
+              <div class="form-group">
+                <label>Multiplicador (Lote)</label>
+                <select id="prodMultiplicador" onchange="atualizarPreviaEstoqueProducao()">
+                  <option value="0.5">0,5x (meio lote)</option>
+                  <option value="1" selected>1x (1 receita)</option>
+                  <option value="2">2x (lote duplo)</option>
+                  <option value="3">3x (lote triplo)</option>
+                </select>
               </div>
               <div class="form-group"><label>Observações</label><input type="text" id="prodObs" placeholder="Detalhes de recheio ou decoração" /></div>
             </div>
+            <div id="previaEstoqueProducao" style="display:none; background:var(--fundo); border:1px solid var(--borda); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:0.84rem;"></div>
             <button type="submit" class="btn btn-menta">&#10133; Adicionar à Fila</button>
           </form>
         </div>
@@ -3372,25 +3382,107 @@ if (encomendaAdminEmEdicaoId) {
       baixarCSV(`planilha-pedidos-doce-gastronomia-${hojeISO()}.csv`, [cabecalho.join(";"), ...linhas]);
     }
 
+function avaliarImpactoEstoqueReceita(receitaId, multiplicador = 1) {
+      const rec = db.receitas.find(r => r.id === Number(receitaId));
+      const mult = Math.max(0.1, Number(multiplicador) || 1);
+      if (!rec || !Array.isArray(rec.ingredientes)) return { receita: null, itens: [] };
+
+      const itens = rec.ingredientes.map(ing => {
+        const ins = db.insumos.find(x => x.nome.toLowerCase() === String(ing.nome || "").toLowerCase());
+        if (!ins || !ins.qtdEmb) {
+          return { nome: ing.nome, encontrado: false, necessarioEmb: 0, atual: 0, apos: 0, min: 0, status: "ausente" };
+        }
+        const necessarioEmb = (Number(ing.qtd || 0) * mult) / Number(ins.qtdEmb);
+        const apos = Number((Number(ins.atual || 0) - necessarioEmb).toFixed(2));
+        let status = "ok";
+        if (apos <= 0) status = "zerado";
+        else if (apos <= Number(ins.min || 0)) status = "baixo";
+        return { nome: ins.nome, encontrado: true, necessarioEmb, atual: Number(ins.atual || 0), apos, min: Number(ins.min || 0), status };
+      });
+
+      return { receita: rec, itens };
+    }
+
+    function atualizarPreviaEstoqueProducao() {
+      const box = document.getElementById("previaEstoqueProducao");
+      const recId = document.getElementById("prodReceitaId")?.value || "";
+      const mult = parseFloat(document.getElementById("prodMultiplicador")?.value || "1") || 1;
+      if (!box) return;
+
+      if (!recId) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      const { receita, itens } = avaliarImpactoEstoqueReceita(recId, mult);
+      if (!receita) {
+        box.style.display = "none";
+        return;
+      }
+
+      const linhas = itens.map(it => {
+        if (!it.encontrado) {
+          return `<div style="color:var(--alerta);">• <strong>${it.nome}</strong>: não encontrado no estoque (sem baixa).</div>`;
+        }
+        const cor = it.status === "zerado" ? "var(--perigo)" : (it.status === "baixo" ? "#B45309" : "var(--sucesso)");
+        const alertaTxt = it.status === "zerado"
+          ? " — <strong>vai zerar/faltar!</strong>"
+          : (it.status === "baixo" ? " — <strong>fica abaixo do mínimo!</strong>" : " — ok");
+        return `<div style="color:${cor};">• <strong>${it.nome}</strong>: ${it.atual} → <strong>${Math.max(0, it.apos)} emb.</strong> (mín: ${it.min})${alertaTxt}</div>`;
+      });
+
+      const temAlerta = itens.some(it => it.status === "zerado" || it.status === "baixo");
+      box.style.display = "block";
+      box.style.borderColor = temAlerta ? "#EF9A9A" : "var(--menta-escuro)";
+      box.style.background = temAlerta ? "#FFF5F5" : "var(--menta-claro)";
+      box.innerHTML = `
+        <strong style="display:block; color:var(--marrom); margin-bottom:4px;">
+          Prévia do estoque (${mult}x ${receita.nome}):
+        </strong>
+        ${linhas.join("") || "<div>Sem ingredientes cadastrados nesta receita.</div>"}
+      `;
+    }
+
     function adicionarTarefaProducao(e) {
       e.preventDefault();
       const recIdRaw = document.getElementById("prodReceitaId").value;
+      const multiplicador = parseFloat(document.getElementById("prodMultiplicador")?.value || "1") || 1;
+
+      if (recIdRaw) {
+        const { itens } = avaliarImpactoEstoqueReceita(recIdRaw, multiplicador);
+        const criticos = itens.filter(it => it.status === "zerado" || it.status === "baixo");
+        if (criticos.length > 0) {
+          const resumo = criticos.map(it => `- ${it.nome}: ${it.atual} -> ${Math.max(0, it.apos)} emb. (mín: ${it.min})`).join("\n");
+          if (!confirm(`Atenção ao estoque para o lote ${multiplicador}x:\n\n${resumo}\n\nDeseja adicionar mesmo assim?`)) return;
+        }
+      }
+
       const novaTarefa = {
-        id: Date.now(), titulo: document.getElementById("prodTitulo").value,
-        prazo: document.getElementById("prodPrazo").value, obs: document.getElementById("prodObs").value,
-        receitaId: recIdRaw ? Number(recIdRaw) : null, estoqueBaixado: false, aguardandoConfirmacao: false, etapa: "afazer"
+        id: Date.now(),
+        titulo: document.getElementById("prodTitulo").value,
+        prazo: document.getElementById("prodPrazo").value,
+        obs: document.getElementById("prodObs").value,
+        receitaId: recIdRaw ? Number(recIdRaw) : null,
+        multiplicador,
+        estoqueBaixado: false,
+        aguardandoConfirmacao: false,
+        etapa: "afazer"
       };
       db.producao.push(novaTarefa);
       e.target.reset();
+      document.getElementById("prodMultiplicador").value = "1";
+      atualizarPreviaEstoqueProducao();
+
       compromissoEstadoERP({ syncTarefasProd: [novaTarefa] });
     }
 
-    function aplicarBaixaEstoqueReceita(receitaId) {
-      const rec = db.receitas.find(r => r.id === Number(receitaId));
-      if (!rec || !Array.isArray(rec.ingredientes)) return;
-      rec.ingredientes.forEach(ing => {
-        const ins = db.insumos.find(x => x.nome.toLowerCase() === ing.nome.toLowerCase());
-        if (ins && ins.qtdEmb > 0) ins.atual = Math.max(0, Number((ins.atual - ing.qtd / ins.qtdEmb).toFixed(2)));
+    function aplicarBaixaEstoqueReceita(receitaId, multiplicador = 1) {
+      const { itens } = avaliarImpactoEstoqueReceita(receitaId, multiplicador);
+      itens.forEach(it => {
+        if (!it.encontrado) return;
+        const ins = db.insumos.find(x => x.nome.toLowerCase() === it.nome.toLowerCase());
+        if (ins) ins.atual = Math.max(0, Number((Number(ins.atual || 0) - it.necessarioEmb).toFixed(2)));
       });
     }
 
@@ -3415,8 +3507,10 @@ if (encomendaAdminEmEdicaoId) {
           encAtualizado = enc;
         }
       }
-      item.etapa = novaEtapa;
-      if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) { aplicarBaixaEstoqueReceita(item.receitaId); item.estoqueBaixado = true; }
+if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
+        aplicarBaixaEstoqueReceita(item.receitaId, item.multiplicador || 1);
+        item.estoqueBaixado = true;
+      }
       compromissoEstadoERP({ syncEncomenda: encAtualizado, syncTarefasProd: tarefasAtualizadas });
     }
 
@@ -3678,10 +3772,11 @@ renderizarCatalogoAdmin();
       document.getElementById("countFazendo").innerText = colunas.fazendo.length;
       document.getElementById("countPronto").innerText = colunas.pronto.length;
 
-      const renderCardProd = (p, cls, botoes) => `
+     const renderCardProd = (p, cls, botoes) => `
         <div class="prod-item ${cls}">
           ${p.aguardandoConfirmacao ? `<span class="badge badge-aguardando" style="margin-bottom:6px;">${EMOJI.ampulheta} Aguardando Confirmação</span>` : ""}
-          <h4>${p.titulo}</h4><p>Prazo: <strong>${p.prazo}</strong><br>${p.obs || ""}</p>
+          <h4>${p.titulo}${p.receitaId ? `<span class="prod-lote-tag">${Number(p.multiplicador || 1)}x receita</span>` : ""}</h4>
+          <p>Prazo: <strong>${p.prazo}</strong><br>${p.obs || ""}</p>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">${botoes}<button class="btn btn-sm btn-danger" onclick="excluirProducao(${p.id})">✕</button></div>
         </div>`;
 
@@ -3717,7 +3812,8 @@ renderizarCatalogoAdmin();
       });
 
       document.getElementById("recSelectInsumo").innerHTML = db.insumos.map(i => `<option value="${i.id}">${i.nome} (${formatarMoeda(i.preco)} / ${i.qtdEmb}${i.unidade})</option>`).join("");
-      document.getElementById("prodReceitaId").innerHTML = '<option value="">-- Sem baixa automática --</option>' + db.receitas.map(r => `<option value="${r.id}">${r.nome} (Rende ${r.rendimento})</option>`).join("");
+    document.getElementById("prodReceitaId").innerHTML = '<option value="">-- Sem baixa automática --</option>' + db.receitas.map(r => `<option value="${r.id}">${r.nome} (Rende ${r.rendimento})</option>`).join("");
+      atualizarPreviaEstoqueProducao();
       renderizarListaHTML("listaReceitasSalvas", db.receitas, r => `
         <tr><td><strong>${r.nome}</strong></td><td>${r.rendimento} un/porções</td><td>${formatarMoeda(r.custoTotal)}</td><td><strong>${formatarMoeda(r.precoSugerido)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="excluirReceita(${r.id})">Excluir</button></td></tr>`);
 
