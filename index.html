@@ -765,7 +765,7 @@
               </label>
             </div>
           </h2>
-          <form onsubmit="adicionarOpcaoCardapio(event)">
+          <form id="formProdutoCardapio" onsubmit="adicionarOpcaoCardapio(event)">
             <div class="form-grid">
               <div class="form-group"><label>Nome do Produto / Opção *</label><input type="text" id="optNome" required placeholder="Ex: Bolo Natalino 2kg" /></div>
               <div class="form-group"><label>Rendimento / Descrição Curta</label><input type="text" id="optDesc" placeholder="Ex: Serve 20 fatias • 2kg" /></div>
@@ -785,12 +785,20 @@
                 <input type="text" id="optProcessos" placeholder="Ex: Assar massa, Preparar recheio, Decorar, Embalar" />
               </div>
             </div>
-            <button type="submit" class="btn btn-menta">&#10133; Cadastrar Produto no Cardápio</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="submit" id="btnSubmitProdutoCardapio" class="btn btn-menta">&#10133; Cadastrar Produto no Cardápio</button>
+              <button type="button" id="btnCancelarEdicaoProduto" class="btn btn-danger" style="display:none;" onclick="cancelarEdicaoProdutoCardapio()">&#10005; Cancelar Edição</button>
+            </div>
           </form>
         </div>
 
         <div class="card">
-          <h2 class="section-title">&#128203; Produtos Cadastrados </h2>
+        <h2 class="section-title">
+            <span>&#128203; Produtos Cadastrados</span>
+            <button type="button" id="btnExcluirSelecionadosProdutos" class="btn btn-sm btn-danger" style="display:none;" onclick="excluirProdutosSelecionados()">
+              &#128465; Excluir Selecionados (0)
+            </button>
+          </h2>
           <p style="font-size:0.83rem; color:var(--marrom-claro); margin-bottom:10px;">
             Qualquer alteração feita aqui atualiza automaticamente na nuvem e aparece imediatamente na tela dos clientes.
           </p>
@@ -798,6 +806,9 @@
             <table>
               <thead>
                 <tr>
+                  <th style="width:40px; text-align:center;">
+                    <input type="checkbox" id="chkTodosProdutos" title="Selecionar todos" onchange="toggleSelecionarTodosProdutos(this.checked)" style="width:18px; height:18px; accent-color:var(--menta-escuro); cursor:pointer;" />
+                  </th>
                   <th>Ícone &amp; Produto</th>
                   <th>Descrição / Rendimento</th>
                   <th>Preço (R$)</th>
@@ -2968,13 +2979,19 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       ]);
     }
 
+    let produtoEmEdicaoId = null;
+    let produtosSelecionadosIds = new Set();
+
     function importarPlanilhaProdutosCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const linhas = String(ev.target.result || "").split(/\r?\n/).filter(l => l.trim() !== "");
-        if (linhas.length < 2) return alert("A planilha parece vazia.");
+        if (linhas.length < 2) {
+          event.target.value = "";
+          return alert("A planilha parece vazia.");
+        }
         const sep = linhas[0].includes(";") ? ";" : ",";
         const novos = [];
         for (let i = 1; i < linhas.length; i++) {
@@ -2984,10 +3001,28 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
           novos.push({ id: Date.now() + i, ativo: true, icone: EMOJI.cupcake, nome: cols[0], desc: cols[1] || "", preco, processos: parsearListaProcessos(cols[3] || "") });
         }
         if (novos.length) {
-          db.opcoesCardapio = novos;
+          const desejaApagarExistentes = db.opcoesCardapio.length > 0 && confirm(
+            `A planilha contém ${novos.length} produto(s).\n\n` +
+            `Deseja APAGAR todos os ${db.opcoesCardapio.length} produtos cadastrados atualmente antes de importar?\n\n` +
+            `• OK = Apagar tudo e substituir pela nova planilha\n` +
+            `• Cancelar = Manter os atuais e ADICIONAR os novos`
+          );
+
+          if (desejaApagarExistentes) {
+            db.opcoesCardapio = novos;
+            produtosSelecionadosIds.clear();
+            cancelarEdicaoProdutoCardapio();
+          } else {
+            db.opcoesCardapio = [...db.opcoesCardapio, ...novos];
+          }
+
           compromissoEstadoERP();
           if (typeof window.sincronizarCatalogoFirestore === "function") window.sincronizarCatalogoFirestore(db.opcoesCardapio);
-          alert(`${novos.length} produto(s) importado(s) e sincronizado(s) na nuvem!`);
+          alert(
+            desejaApagarExistentes
+              ? `Lista substituída! ${novos.length} produto(s) importado(s) e sincronizado(s) na nuvem.`
+              : `${novos.length} produto(s) adicionado(s) aos existentes e sincronizado(s) na nuvem!`
+          );
         }
         event.target.value = "";
       };
@@ -3001,17 +3036,58 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
 
     function adicionarOpcaoCardapio(e) {
       e.preventDefault();
-      db.opcoesCardapio.push({
-        id: Date.now(), ativo: true,
+      const dadosProduto = {
         icone: document.getElementById("optIcone").value,
         nome: document.getElementById("optNome").value.trim(),
         desc: document.getElementById("optDesc").value.trim(),
         preco: lerMoedaInput("optPreco"),
         processos: parsearListaProcessos(document.getElementById("optProcessos").value.trim())
-      });
-      e.target.reset();
-      definirMoedaInput("optPreco", 0);
+      };
+
+      if (produtoEmEdicaoId !== null) {
+        const prod = db.opcoesCardapio.find(x => String(x.id) === String(produtoEmEdicaoId));
+        if (prod) {
+          Object.assign(prod, dadosProduto);
+        }
+        cancelarEdicaoProdutoCardapio();
+      } else {
+        db.opcoesCardapio.push({
+          id: Date.now(),
+          ativo: true,
+          ...dadosProduto
+        });
+        e.target.reset();
+        definirMoedaInput("optPreco", 0);
+      }
       salvarCatalogoEAtualizar();
+    }
+
+    function iniciarEdicaoProdutoCardapio(id) {
+      const prod = db.opcoesCardapio.find(x => String(x.id) === String(id));
+      if (!prod) return;
+      produtoEmEdicaoId = prod.id;
+      document.getElementById("optNome").value = prod.nome || "";
+      document.getElementById("optDesc").value = prod.desc || "";
+      definirMoedaInput("optPreco", prod.preco || 0);
+      document.getElementById("optIcone").value = prod.icone || "🎂";
+      document.getElementById("optProcessos").value = Array.isArray(prod.processos) ? prod.processos.join(" | ") : "";
+
+      const btnSubmit = document.getElementById("btnSubmitProdutoCardapio");
+      const btnCancel = document.getElementById("btnCancelarEdicaoProduto");
+      if (btnSubmit) btnSubmit.innerHTML = "&#128190; Salvar Alterações do Produto";
+      if (btnCancel) btnCancel.style.display = "inline-flex";
+
+      document.getElementById("formProdutoCardapio")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelarEdicaoProdutoCardapio() {
+      produtoEmEdicaoId = null;
+      document.getElementById("formProdutoCardapio")?.reset();
+      definirMoedaInput("optPreco", 0);
+      const btnSubmit = document.getElementById("btnSubmitProdutoCardapio");
+      const btnCancel = document.getElementById("btnCancelarEdicaoProduto");
+      if (btnSubmit) btnSubmit.innerHTML = "&#10133; Cadastrar Produto no Cardápio";
+      if (btnCancel) btnCancel.style.display = "none";
     }
 
     function editarProdutoCardapio(id, campo, valor) {
@@ -3032,12 +3108,64 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       salvarCatalogoEAtualizar();
     }
 
-    function removerOpcaoCardapio(id) {
-      if (!confirm("Remover este produto definitivamente do cardápio?")) return;
-      db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
+    function toggleSelecionarProduto(id, checked) {
+      const key = String(id);
+      if (checked) produtosSelecionadosIds.add(key);
+      else produtosSelecionadosIds.delete(key);
+      atualizarBarraSelecaoProdutos();
+    }
+
+    function toggleSelecionarTodosProdutos(checked) {
+      produtosSelecionadosIds.clear();
+      if (checked) {
+        db.opcoesCardapio.forEach(op => produtosSelecionadosIds.add(String(op.id)));
+      }
+      document.querySelectorAll('#tabelaProdutosAdmin input.chk-prod-item').forEach(chk => {
+        chk.checked = checked;
+      });
+      atualizarBarraSelecaoProdutos();
+    }
+
+    function atualizarBarraSelecaoProdutos() {
+      const idsValidos = new Set(db.opcoesCardapio.map(op => String(op.id)));
+      Array.from(produtosSelecionadosIds).forEach(k => {
+        if (!idsValidos.has(k)) produtosSelecionadosIds.delete(k);
+      });
+
+      const qtd = produtosSelecionadosIds.size;
+      const btn = document.getElementById("btnExcluirSelecionadosProdutos");
+      if (btn) {
+        btn.style.display = qtd > 0 ? "inline-flex" : "none";
+        btn.innerHTML = `&#128465; Excluir Selecionados (${qtd})`;
+      }
+      const chkTodos = document.getElementById("chkTodosProdutos");
+      if (chkTodos) {
+        chkTodos.checked = db.opcoesCardapio.length > 0 && qtd === db.opcoesCardapio.length;
+      }
+    }
+
+    function excluirProdutosSelecionados() {
+      const qtd = produtosSelecionadosIds.size;
+      if (qtd === 0) return;
+      if (!confirm(`Remover definitivamente ${qtd} produto(s) selecionado(s) do cardápio?`)) return;
+
+      if (produtoEmEdicaoId !== null && produtosSelecionadosIds.has(String(produtoEmEdicaoId))) {
+        cancelarEdicaoProdutoCardapio();
+      }
+      db.opcoesCardapio = db.opcoesCardapio.filter(x => !produtosSelecionadosIds.has(String(x.id)));
+      produtosSelecionadosIds.clear();
       salvarCatalogoEAtualizar();
     }
 
+    function removerOpcaoCardapio(id) {
+      if (!confirm("Remover este produto definitivamente do cardápio?")) return;
+      if (produtoEmEdicaoId !== null && String(produtoEmEdicaoId) === String(id)) {
+        cancelarEdicaoProdutoCardapio();
+      }
+      produtosSelecionadosIds.delete(String(id));
+      db.opcoesCardapio = db.opcoesCardapio.filter(x => x.id !== id);
+      salvarCatalogoEAtualizar();
+    }
     function confirmarPedidoPelaConfeiteira(id) {
       const enc = db.encomendas.find(x => String(x.id) === String(id));
       if (!enc) return;
@@ -3633,22 +3761,28 @@ if (novaEtapa === "pronto" && item.receitaId && !item.estoqueBaixado) {
 renderizarCatalogoAdmin();
       alternarParcelasAdmin();
 
-      renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
+    renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
         const ativo = op.ativo !== false;
         const procsStr = Array.isArray(op.processos) ? op.processos.join(" | ") : "";
+        const selecionado = produtosSelecionadosIds.has(String(op.id));
         return `
           <tr style="${ativo ? "" : "opacity:0.65; background:#FFF8F8;"}">
+            <td style="text-align:center; vertical-align:middle;">
+              <input type="checkbox" class="chk-prod-item" ${selecionado ? "checked" : ""} onchange="toggleSelecionarProduto(${op.id}, this.checked)" style="width:18px; height:18px; accent-color:var(--menta-escuro); cursor:pointer;" />
+            </td>
             <td><div style="display:flex; align-items:center; gap:6px;"><span style="font-size:1.25rem;">${op.icone || EMOJI.cupcake}</span><input type="text" value="${String(op.nome || "").replace(/"/g, "&quot;")}" style="font-weight:700;" onchange="editarProdutoCardapio(${op.id}, 'nome', this.value)" /></div></td>
             <td><input type="text" value="${String(op.desc || "").replace(/"/g, "&quot;")}" placeholder="Rendimento / detalhes" onchange="editarProdutoCardapio(${op.id}, 'desc', this.value)" /></td>
             <td style="min-width:115px;"><input type="text" inputmode="numeric" value="${Number(op.preco || 0).toFixed(2).replace(".", ",")}" onchange="editarProdutoCardapio(${op.id}, 'preco', this.value)" /></td>
             <td style="min-width:200px;"><input type="text" value="${procsStr.replace(/"/g, "&quot;")}" placeholder="Etapa 1 | Etapa 2" onchange="editarProdutoCardapio(${op.id}, 'processos', this.value)" /></td>
             <td style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
               <span class="badge ${ativo ? "badge-pronto" : "badge-baixo"}">${ativo ? "Ativo no Cardápio" : "Pausado / Esgotado"}</span>
+              <button type="button" class="btn btn-sm btn-menta" onclick="iniciarEdicaoProdutoCardapio(${op.id})">&#9998;&#65039; Editar</button>
               <button type="button" class="btn btn-sm ${ativo ? "btn-rosa" : "btn-menta"}" onclick="alternarAtivoProdutoCardapio(${op.id})">${ativo ? "Pausar Item" : "Ativar Item"}</button>
               <button type="button" class="btn btn-sm btn-danger" onclick="removerOpcaoCardapio(${op.id})">Excluir</button>
             </td>
           </tr>`;
       });
+      atualizarBarraSelecaoProdutos();
 
       renderizarListaHTML("listaDatasBloqueadas", db.datasBloqueadas, d => `
         <span class="badge badge-baixo" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px;">
