@@ -820,10 +820,23 @@
         </div>
       </section>
 
-      <section id="abaEncomendas" class="tab-section">
+    <section id="abaEncomendas" class="tab-section">
         <div class="card">
-          <h2 class="section-title">&#127874; Registrar Encomenda Manualmente</h2>
-          <form onsubmit="salvarEncomenda(event)">
+          <h2 class="section-title" id="tituloFormEncAdmin">&#127874; Registrar Encomenda Manualmente</h2>
+
+          <div id="bannerEdicaoAdmin" class="banner-edicao-cliente">
+            <div>
+              <strong>&#9998;&#65039; Editando encomenda existente</strong><br>
+              <span>Altere os dados abaixo e clique em "Salvar Alterações".</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="cancelarEdicaoEncomendaAdmin()">&#10005; Cancelar Edição</button>
+          </div>
+
+          <form id="formEncomendaAdmin" onsubmit="salvarEncomenda(event)">
+            <label style="display:block; margin-bottom:8px;">1. Selecionar do Catálogo (opcional — preenche descrição e total):</label>
+            <div class="catalogo-grid" id="catalogoAdminGrid"></div>
+
+            <label style="display:block; margin-bottom:8px;">2. Dados do Cliente, Entrega e Pagamento:</label>
             <div class="form-grid">
               <div class="form-group"><label>Cliente</label><input type="text" id="encCliente" required placeholder="Nome do cliente" /></div>
               <div class="form-group"><label>WhatsApp / Contato</label><input type="text" id="encContato" placeholder="81999998888" /></div>
@@ -840,22 +853,31 @@
               <div class="form-group"><label>Produto / Descrição</label><input type="text" id="encProduto" required placeholder="Ex: Bolo + 50 docinhos" /></div>
               <div class="form-group">
                 <label>Forma de Pagamento</label>
-                <select id="encMeioPagamento">
+                <select id="encMeioPagamento" onchange="alternarParcelasAdmin()">
                   <option value="pix" id="optEncMeioPix">Pix (81997012935)</option>
                   <option value="cartao_nubank">Cartão de Crédito (Link de Pagamento)</option>
                 </select>
               </div>
-              <div class="form-group"><label>Parcelas no Cartão</label><select id="encParcelasCartao"></select></div>
+              <div class="form-group" id="grupoEncParcelasCartao" style="display:none;">
+                <label>Parcelas no Cartão</label>
+                <select id="encParcelasCartao"></select>
+              </div>
               <div class="form-group"><label>Valor Total (R$)</label><input type="text" inputmode="numeric" id="encTotal" required placeholder="0,00" /></div>
               <div class="form-group"><label>1ª Parcela / Sinal Pago (R$)</label><input type="text" inputmode="numeric" id="encSinal" value="0,00" placeholder="0,00" /></div>
               <div class="form-group"><label>Link Checkout Cartão (opcional)</label><input type="url" id="encLinkNubank" placeholder="https://..." /></div>
               <div class="form-group"><label>Observação Interna (Só Você Vê)</label><input type="text" id="encObsInterna" placeholder="Ex: Combinou horário especial de retirada" /></div>
             </div>
 
-       <div id="badgeModoManualConfeiteira" class="badge-manual-ativo" style="margin-bottom:14px;">
-  &#9888;&#65039; Encomenda fora do horário padrão (terça a sábado, 9h às 17h).
-</div>
-
+            <div id="badgeModoManualConfeiteira" class="badge-manual-ativo" style="margin-bottom:14px;">
+              &#9888;&#65039; Encomenda fora do horário padrão (terça a sábado, 9h às 17h).
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" id="btnSalvarEncomendaAdmin" class="btn btn-menta">&#10003; Confirmar e Registrar Encomenda</button>
+              <button type="button" class="btn btn-danger" onclick="limparFormularioEncomendaAdmin()">&#128465; Limpar Campos</button>
+            </div>
+          </form>
+        </div>
+>
         <div class="card">
           <h2 class="section-title">
             <span>&#128203; Pedidos Efetuados (Confirme ou Recuse para Notificar no App &amp; WhatsApp)</span>
@@ -3036,47 +3058,222 @@ document.getElementById("reciboClienteConteudo").innerHTML = linhasRecibo
       if (foneCliente) window.open(`https://api.whatsapp.com/send?phone=${foneCliente}&text=${encodeURIComponent(montarMensagemRecusaParaCliente(enc))}`, "_blank", "noopener");
     }
 
+let encomendaAdminEmEdicaoId = null;
+
+    function alternarParcelasAdmin() {
+      const meio = document.getElementById("encMeioPagamento")?.value || "pix";
+      const grupo = document.getElementById("grupoEncParcelasCartao");
+      if (grupo) grupo.style.display = meio === "cartao_nubank" ? "flex" : "none";
+    }
+
+    function renderizarCatalogoAdmin() {
+      const lista = (Array.isArray(db.opcoesCardapio) && db.opcoesCardapio.length > 0)
+        ? db.opcoesCardapio.filter(op => op.ativo !== false)
+        : CATALOGO_PADRAO_INDEX;
+
+      renderizarListaHTML(
+        "catalogoAdminGrid",
+        lista,
+        op => `
+          <div class="opcao-item" id="cardOpAdmin_${op.id}">
+            <div class="opcao-topo">
+              <div style="display:flex; gap:8px; align-items:flex-start;">
+                <span class="opcao-icone">${op.icone || EMOJI.cupcake}</span>
+                <div><strong>${op.nome}</strong><p style="font-size:0.78rem; color:var(--marrom-claro); margin-top:2px;">${op.desc || ""}</p></div>
+              </div>
+              <span class="opcao-preco">${formatarMoeda(op.preco)}</span>
+            </div>
+            <div class="qtd-control">
+              <label style="font-size:0.78rem;">Qtd:</label>
+              <div class="qtd-btns">
+                <button type="button" class="btn-qtd" onclick="alterarQtdCardAdmin(${op.id}, -1)">−</button>
+                <input type="number" min="0" value="0" data-id="${op.id}" oninput="recalcularEscolhaAdmin()" />
+                <button type="button" class="btn-qtd" onclick="alterarQtdCardAdmin(${op.id}, 1)">+</button>
+              </div>
+            </div>
+          </div>`,
+        `<div class="opcao-item" style="grid-column:1/-1; text-align:center; color:var(--marrom-claro);">Nenhum produto ativo no cardápio.</div>`
+      );
+    }
+
+    function alterarQtdCardAdmin(id, delta) {
+      const inp = document.querySelector(`#catalogoAdminGrid input[type="number"][data-id="${id}"]`);
+      if (!inp) return;
+      inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + delta);
+      recalcularEscolhaAdmin();
+    }
+function recalcularEscolhaAdmin() {
+      let totalCatalogo = 0;
+      const itens = [];
+      document.querySelectorAll('#catalogoAdminGrid input[type="number"]').forEach(inp => {
+        const qtd = Math.max(0, parseInt(inp.value, 10) || 0);
+        const op = db.opcoesCardapio.find(x => x.id === Number(inp.dataset.id));
+        document.getElementById(`cardOpAdmin_${Number(inp.dataset.id)}`)?.classList.toggle("selecionado", qtd > 0);
+        if (op && qtd > 0) {
+          totalCatalogo += op.preco * qtd;
+          itens.push(`${qtd}x ${op.nome}`);
+        }
+      });
+
+      if (!itens.length) return;
+
+      const encAtual = encomendaAdminEmEdicaoId
+        ? db.encomendas.find(x => String(x.id) === String(encomendaAdminEmEdicaoId))
+        : null;
+
+      if (encAtual && encAtual.itensQuantidades) {
+        const totalAnteriorCatalogo = Object.entries(encAtual.itensQuantidades).reduce((acc, [idProd, qtdAnt]) => {
+          const opAnt = db.opcoesCardapio.find(x => String(x.id) === String(idProd));
+          return acc + (opAnt ? opAnt.preco * (parseInt(qtdAnt, 10) || 0) : 0);
+        }, 0);
+        const diferenca = totalCatalogo - totalAnteriorCatalogo;
+        const novoTotal = Math.max(0, Number(encAtual.total || 0) + diferenca);
+        definirMoedaInput("encTotal", novoTotal);
+      } else {
+        definirMoedaInput("encTotal", totalCatalogo);
+      }
+
+      const campoProd = document.getElementById("encProduto");
+      if (campoProd && !encomendaAdminEmEdicaoId) {
+        campoProd.value = itens.join(", ");
+      }
+    }
+
+    function editarEncomendaAdmin(id) {
+      const enc = db.encomendas.find(x => String(x.id) === String(id));
+      if (!enc) return;
+
+      encomendaAdminEmEdicaoId = enc.id;
+      document.getElementById("encCliente").value = enc.cliente || "";
+      document.getElementById("encContato").value = enc.contato || "";
+      document.getElementById("encModalidade").value = enc.modalidade || "Retirada no Local";
+      document.getElementById("encEndereco").value = enc.endereco || "";
+      document.getElementById("encData").value = enc.data || "";
+      document.getElementById("encProduto").value = enc.produto || "";
+      document.getElementById("encMeioPagamento").value = enc.meioPagamento || "pix";
+      alternarParcelasAdmin();
+      if (enc.parcelasCartao) document.getElementById("encParcelasCartao").value = String(enc.parcelasCartao);
+      definirMoedaInput("encTotal", enc.total || 0);
+      definirMoedaInput("encSinal", enc.sinal || 0);
+      document.getElementById("encLinkNubank").value = enc.linkNubank || "";
+      document.getElementById("encObsInterna").value = enc.obsInterna || "";
+
+      document.querySelectorAll('#catalogoAdminGrid input[type="number"]').forEach(inp => {
+        const qtd = enc.itensQuantidades?.[String(inp.dataset.id)] || 0;
+        inp.value = String(qtd);
+        document.getElementById(`cardOpAdmin_${Number(inp.dataset.id)}`)?.classList.toggle("selecionado", qtd > 0);
+      });
+
+      document.getElementById("bannerEdicaoAdmin")?.classList.add("ativo");
+      document.getElementById("tituloFormEncAdmin").innerHTML = "&#9998;&#65039; Editar Encomenda";
+      document.getElementById("btnSalvarEncomendaAdmin").innerHTML = "&#128190; Salvar Alterações";
+      atualizarIndicadorHorarioForaPadrao();
+      document.getElementById("formEncomendaAdmin")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelarEdicaoEncomendaAdmin() {
+      encomendaAdminEmEdicaoId = null;
+      document.getElementById("bannerEdicaoAdmin")?.classList.remove("ativo");
+      document.getElementById("tituloFormEncAdmin").innerHTML = "&#127874; Registrar Encomenda Manualmente";
+      document.getElementById("btnSalvarEncomendaAdmin").innerHTML = "&#10003; Confirmar e Registrar Encomenda";
+      limparFormularioEncomendaAdmin();
+    }
+
+    function limparFormularioEncomendaAdmin() {
+      document.getElementById("formEncomendaAdmin")?.reset();
+      document.querySelectorAll('#catalogoAdminGrid input[type="number"]').forEach(inp => {
+        inp.value = "0";
+        document.getElementById(`cardOpAdmin_${Number(inp.dataset.id)}`)?.classList.remove("selecionado");
+      });
+      definirMoedaInput("encTotal", 0);
+      definirMoedaInput("encSinal", 0);
+      alternarParcelasAdmin();
+      atualizarIndicadorHorarioForaPadrao();
+    }
+
 function salvarEncomenda(e) {
       e.preventDefault();
       const data = document.getElementById("encData").value;
       const validacao = validarDisponibilidadeHorarioLoja(data);
-      const foraDoHorarioPadrao = !validacao.permitido;
+      const ehExcecaoManual = !validacao.permitido;
 
-      if (!validacao.permitido && !modoManualAtivo) {
+      if (ehExcecaoManual && !encomendaAdminEmEdicaoId) {
         const confirmarExcecao = confirm(
-          `Este dia/horário está fora do expediente padrão (terça a sábado, 9h às 17h).\n\n` +
-          `Deseja ativar o modo manual da confeiteira e registrar esta encomenda mesmo assim?`
+          "Este dia/horário está fora do expediente padrão (terça a sábado, 9h às 17h).\n\n" +
+          "Deseja ativar o modo manual da confeiteira e registrar esta encomenda mesmo assim?"
         );
         if (!confirmarExcecao) return;
       }
 
-      const id = Date.now();
-      const cliente = document.getElementById("encCliente").value;
-      const contato = document.getElementById("encContato").value;
+      const itensQuantidades = {};
+      document.querySelectorAll('#catalogoAdminGrid input[type="number"]').forEach(inp => {
+        const qtd = Math.max(0, parseInt(inp.value, 10) || 0);
+        if (qtd > 0) itensQuantidades[String(inp.dataset.id)] = qtd;
+      });
+
+      const cliente = document.getElementById("encCliente").value.trim();
+      const contato = document.getElementById("encContato").value.trim();
       const modalidade = document.getElementById("encModalidade").value;
-      const endereco = document.getElementById("encEndereco").value.trim() || (precisaEnderecoEntrega(modalidade) ? "A confirmar" : ENDERECO_LOJA_RETIRADA);
+      const endereco = document.getElementById("encEndereco").value.trim() ||
+        (precisaEnderecoEntrega(modalidade) ? "A confirmar" : ENDERECO_LOJA_RETIRADA);
       const dataPagamento = data.split("T")[0];
-      const produto = document.getElementById("encProduto").value;
+      const produto = document.getElementById("encProduto").value.trim();
       const meioPagamento = document.getElementById("encMeioPagamento").value;
-      const parcelasCartao = meioPagamento === "cartao_nubank" ? Math.min(12, Math.max(1, parseInt(document.getElementById("encParcelasCartao").value, 10) || 1)) : 1;
+      const parcelasCartao = meioPagamento === "cartao_nubank"
+        ? Math.min(12, Math.max(1, parseInt(document.getElementById("encParcelasCartao").value, 10) || 1))
+        : 1;
       const total = lerMoedaInput("encTotal");
       const sinal = lerMoedaInput("encSinal");
       const linkNubank = document.getElementById("encLinkNubank").value.trim();
       const obsDigitada = document.getElementById("encObsInterna").value.trim();
-      const ehExcecaoManual = !validacao.permitido;
-      const obsInterna = ehExcecaoManual ? `[Encomenda fora do horário] ${obsDigitada}`.trim() : obsDigitada;
-      const simCartao = meioPagamento === "cartao_nubank" ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao) : null;
+      const obsInterna = ehExcecaoManual && !obsDigitada.includes("[Encomenda fora do horário]")
+        ? `[Encomenda fora do horário] ${obsDigitada}`.trim()
+        : obsDigitada;
+      const simCartao = meioPagamento === "cartao_nubank"
+        ? calcularSimulacaoCartaoNubank(sinal > 0 ? sinal : total, parcelasCartao)
+        : null;
 
+if (encomendaAdminEmEdicaoId) {
+        const enc = db.encomendas.find(x => String(x.id) === String(encomendaAdminEmEdicaoId));
+        if (enc) {
+          const sinalAnterior = Number(enc.sinal || 0);
+          const diferencaSinal = Number((sinal - sinalAnterior).toFixed(2));
+          if (diferencaSinal !== 0) {
+            db.financeiro.push({
+              id: Date.now(),
+              tipo: diferencaSinal > 0 ? "entrada" : "saida",
+              desc: `Ajuste de sinal (edição): ${cliente}`,
+              valor: Math.abs(diferencaSinal),
+              data: hojeISO()
+            });
+          }
+
+          Object.assign(enc, {
+            cliente, contato, contatoNormalizado: normalizarFoneBR(contato),
+            modalidade, endereco, data, dataPagamento, produto,
+            itensQuantidades: Object.keys(itensQuantidades).length ? itensQuantidades : (enc.itensQuantidades || {}),
+            meioPagamento, parcelasCartao,
+            taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
+            totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
+            linkNubank, total, sinal, obsInterna,
+            lancamentoManualExcecao: ehExcecaoManual
+          });
+          compromissoEstadoERP({ syncEncomenda: enc });
+          cancelarEdicaoEncomendaAdmin();
+          alert("Encomenda atualizada com sucesso!");
+        }
+        return;
+      }
+
+      const id = Date.now();
       const novaEnc = {
-        id, cliente, contato,
-        contatoNormalizado: normalizarFoneBR(contato),
+        id, cliente, contato, contatoNormalizado: normalizarFoneBR(contato),
         modalidade, endereco, data, dataPagamento, meioPagamento, parcelasCartao,
         taxaNubankEstimada: simCartao ? simCartao.taxaPct : 0,
         totalCartaoEstimado: simCartao ? simCartao.totalComTaxa : total,
-        linkNubank, tipoPagamento: "50_50", produto, total, sinal,
+        linkNubank, tipoPagamento: "50_50", produto, itensQuantidades, total, sinal,
         sinalConfirmado: sinal > 0, confirmadoPelaConfeiteira: true,
-        lancamentoManualExcecao: ehExcecaoManual,
-        obsInterna,
+        lancamentoManualExcecao: ehExcecaoManual, obsInterna,
         checklist: [false, false, false, false], status: "Confirmado"
       };
       const novaTarefa = {
@@ -3086,15 +3283,18 @@ function salvarEncomenda(e) {
         obs: precisaEnderecoEntrega(modalidade) ? `${modalidade}: ${endereco}` : `Retirada na loja (${ENDERECO_LOJA_RETIRADA})`,
         receitaId: null, etapa: "afazer"
       };
+
       idsEncomendasConhecidos.add(String(id));
       db.encomendas.push(novaEnc);
       db.producao.push(novaTarefa);
-      if (sinal > 0) db.financeiro.push({ id: id + 2, tipo: "entrada", desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO() });
+      if (sinal > 0) {
+        db.financeiro.push({
+          id: id + 2, tipo: "entrada",
+          desc: `1ª Parcela (Sinal): ${cliente}`, valor: sinal, data: hojeISO()
+        });
+      }
 
-      e.target.reset();
-      atualizarIndicadorHorarioForaPadrao();
-      definirMoedaInput("encTotal", 0);
-      definirMoedaInput("encSinal", 0);
+      limparFormularioEncomendaAdmin();
       compromissoEstadoERP({ syncEncomenda: novaEnc, syncTarefasProd: [novaTarefa] });
       alert("Encomenda confirmada, salva na nuvem e enviada para produção!");
     }
@@ -3337,6 +3537,8 @@ function salvarEncomenda(e) {
       if (rascunhoAtual && !modoAdmin) restaurarRascunhoCliente();
 
       if (!modoAdmin) return;
+renderizarCatalogoAdmin();
+      alternarParcelasAdmin();
 
       renderizarListaHTML("tabelaProdutosAdmin", db.opcoesCardapio, op => {
         const ativo = op.ativo !== false;
@@ -3426,7 +3628,7 @@ function salvarEncomenda(e) {
         return `
           <tr class="${aguardandoConf ? "linha-aguardando-confirmacao" : ""}">
            <td><strong>${(e.lancamentoManualExcecao || !validarDisponibilidadeHorarioLoja(e.data).permitido) ? '&#9888;&#65039; ' : ''}${dataEntStr}</strong>${(e.lancamentoManualExcecao || !validarDisponibilidadeHorarioLoja(e.data).permitido) ? '<br><span class="badge badge-nubank">&#9888;&#65039; Encomenda fora do horário</span>' : ""}<br><small>${precisaEnderecoEntrega(mod) ? formatarRotuloModalidade(mod) + ": " + (e.endereco || "") : `${EMOJI.sacola} Retirada na Loja (${ENDERECO_LOJA_RETIRADA})`}</small></td>
-             </td>
+           
 <td> ${ehCartao ? `<span class="badge badge-nubank">${EMOJI.cartao} Cartão Link (${simCartao.parcelas}x de ${formatarMoeda(simCartao.valorParcela)})</span><br>` : `<span class="badge badge-pronto">Pix (${chavePix})</span><br>`}
               Total: <strong>${formatarMoeda(e.total)}</strong><br>
               1ª: ${formatarMoeda(e.sinal)} ${e.sinalConfirmado ? EMOJI.check : ""}<br>
@@ -3449,6 +3651,7 @@ function salvarEncomenda(e) {
               </div>
             </td>
             <td style="display:flex; flex-direction:column; gap:5px;">
+<button type="button" class="btn btn-sm btn-rosa" onclick="editarEncomendaAdmin(${e.id})">&#9998;&#65039; Editar Pedido</button>
               ${aguardandoConf
                 ? `<button type="button" class="btn btn-sm btn-confirmar-destaque" onclick="confirmarPedidoPelaConfeiteira(${e.id})">&#10004; Confirmar &amp; Avisar Zap</button>
                    <button type="button" class="btn btn-sm btn-danger" onclick="recusarPedidoPelaConfeiteira(${e.id})">&#10005; Recusar &amp; Avisar Zap</button>`
